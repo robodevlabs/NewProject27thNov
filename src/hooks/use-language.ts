@@ -30,6 +30,8 @@ export function setStoredLanguage(lang: Language): void {
   }
   window.localStorage.setItem(STORAGE_KEY, lang);
   document.documentElement.lang = lang;
+  document.documentElement.dataset.lang = lang;
+  document.documentElement.dataset.i18nReady = '1';
   window.dispatchEvent(new CustomEvent<Language>(LANGUAGE_EVENT, { detail: lang }));
 }
 
@@ -73,6 +75,11 @@ export function useLanguage() {
     const initial = readStoredLanguage();
     setLanguageState(initial);
     document.documentElement.lang = initial;
+    document.documentElement.dataset.lang = initial;
+    // Reveal body synchronously after React applies the stored language
+    requestAnimationFrame(() => {
+      document.documentElement.dataset.i18nReady = '1';
+    });
 
     const handleLanguageChange = (event: Event) => {
       const custom = event as CustomEvent<Language>;

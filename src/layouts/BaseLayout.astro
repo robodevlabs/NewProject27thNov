@@ -133,6 +133,35 @@ const pageTitle = title === SITE_CONFIG.name ? title : `${title} — ${SITE_CONF
       rel="stylesheet"
     />
     <title>{pageTitle}</title>
+    <script is:inline>
+      (function () {
+        try {
+          var lang = localStorage.getItem('brb_language') === 'ne' ? 'ne' : 'en';
+          var root = document.documentElement;
+          root.lang = lang;
+          root.dataset.lang = lang;
+          if (lang === 'ne') {
+            window.setTimeout(function () {
+              root.dataset.i18nReady = '1';
+            }, 300);
+          }
+        } catch (e) {}
+      })();
+      document.addEventListener('astro:after-swap', function () {
+        try {
+          var lang = localStorage.getItem('brb_language') === 'ne' ? 'ne' : 'en';
+          var root = document.documentElement;
+          root.lang = lang;
+          root.dataset.lang = lang;
+          root.dataset.i18nReady = '1';
+        } catch (e) {}
+      });
+    </script>
+    <style is:inline>
+      html[data-lang='ne']:not([data-i18n-ready='1']) body {
+        opacity: 0;
+      }
+    </style>
     {enableTransitions && <ClientRouter />}
   </head>
   <body class="flex min-h-screen flex-col bg-brand-bg text-brand-text antialiased">

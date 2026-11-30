@@ -26,6 +26,7 @@ interface DesktopFlowCanvasProps {
   nodes: AppTreeNode[];
   edges: Edge[];
   focusNodeId: string | null;
+  focusTrigger: number;
   fitTrigger: number;
   onReturnToRoot: () => void;
 }
@@ -34,6 +35,7 @@ export function DesktopFlowCanvas({
   nodes,
   edges,
   focusNodeId,
+  focusTrigger,
   fitTrigger,
   onReturnToRoot,
 }: DesktopFlowCanvasProps) {
@@ -42,6 +44,12 @@ export function DesktopFlowCanvas({
     AppTreeNode,
     Edge
   > | null>(null);
+
+  const nodesRef = React.useRef(nodes);
+  nodesRef.current = nodes;
+
+  const edgesRef = React.useRef(edges);
+  edgesRef.current = edges;
 
   React.useEffect(() => {
     if (!rfInstance) return;
@@ -53,19 +61,37 @@ export function DesktopFlowCanvas({
 
   React.useEffect(() => {
     if (!rfInstance || !focusNodeId) return;
-    const target = nodes.find((n) => n.id === focusNodeId);
-    if (!target) return;
 
     const timer = window.setTimeout(() => {
-      rfInstance.setCenter(
-        target.position.x + TREE_NODE_WIDTH / 2,
-        target.position.y + TREE_NODE_HEIGHT / 2,
-        { zoom: 0.9, duration: 400 }
-      );
-    }, 60);
+      const currentNodes = nodesRef.current;
+      const currentEdges = edgesRef.current;
+      const target = currentNodes.find((n) => n.id === focusNodeId);
+      if (!target) return;
+
+      const childIds = currentEdges
+        .filter((e) => e.source === focusNodeId)
+        .map((e) => e.target)
+        .filter((id) => currentNodes.some((n) => n.id === id));
+
+      if (childIds.length > 0) {
+        rfInstance.fitView({
+          nodes: [{ id: focusNodeId }, ...childIds.map((id) => ({ id }))],
+          padding: 0.28,
+          duration: 420,
+          maxZoom: 0.92,
+          minZoom: 0.35,
+        });
+      } else {
+        rfInstance.setCenter(
+          target.position.x + TREE_NODE_WIDTH / 2,
+          target.position.y + TREE_NODE_HEIGHT / 2,
+          { zoom: 0.9, duration: 400 }
+        );
+      }
+    }, 80);
 
     return () => window.clearTimeout(timer);
-  }, [rfInstance, focusNodeId, nodes]);
+  }, [rfInstance, focusNodeId, focusTrigger]);
 
   return (
     <div className="relative h-full w-full bg-brand-bg">

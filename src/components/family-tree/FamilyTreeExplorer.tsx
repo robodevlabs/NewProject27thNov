@@ -39,6 +39,7 @@ export function FamilyTreeExplorer() {
   const [activeGenFilter, setActiveGenFilter] = React.useState<number | 'all'>('all');
   const [activeBranchFilter, setActiveBranchFilter] = React.useState<number | 'all'>('all');
   const [focusNodeId, setFocusNodeId] = React.useState<string | null>(null);
+  const [focusTrigger, setFocusTrigger] = React.useState(0);
   const [fitTrigger, setFitTrigger] = React.useState(0);
 
   // Restore ?branch= or ?focus= navigation context on mount
@@ -113,15 +114,22 @@ export function FamilyTreeExplorer() {
   );
 
   const handleToggleExpand = React.useCallback((id: string) => {
+    setSelectedId(id);
     setExpandedIds((prev) => {
       const next = new Set(prev);
       if (next.has(id)) {
         next.delete(id);
       } else {
+        const path = getDemoAncestryPath(id);
+        for (const ancestor of path) {
+          next.add(ancestor.id);
+        }
         next.add(id);
       }
       return next;
     });
+    setFocusNodeId(id);
+    setFocusTrigger((c) => c + 1);
   }, []);
 
   const handleFocusMember = React.useCallback((id: string) => {
@@ -135,6 +143,7 @@ export function FamilyTreeExplorer() {
       return next;
     });
     setFocusNodeId(id);
+    setFocusTrigger((c) => c + 1);
   }, []);
 
   const handleOpenProfile = React.useCallback((id: string) => {
@@ -166,6 +175,7 @@ export function FamilyTreeExplorer() {
       setSelectedId(branchNode.id);
       setExpandedIds(new Set([ROOT_ANCESTOR_ID, branchNode.id]));
       setFocusNodeId(branchNode.id);
+      setFocusTrigger((c) => c + 1);
     }
   };
 
@@ -376,20 +386,21 @@ export function FamilyTreeExplorer() {
             nodes={nodes}
             edges={edges}
             focusNodeId={focusNodeId}
+            focusTrigger={focusTrigger}
             fitTrigger={fitTrigger}
             onReturnToRoot={handleReturnToRoot}
           />
         </div>
 
         {/* Mobile: Clean Vertical Expandable Portrait Tree */}
-        <div className="h-full overflow-y-auto p-4 md:hidden">
-          <p className="mb-3 text-xs text-brand-muted">{t.tree.mobileHint}</p>
+        <div className="h-full overflow-y-auto px-3.5 py-3 md:hidden">
           <MobileVerticalTree
             expandedIds={expandedIds}
             selectedId={selectedId}
             matchedIds={matchedIds}
             activeBranchFilter={activeBranchFilter}
             activeGenFilter={activeGenFilter}
+            onSelectBranch={handleBranchChange}
             onToggleExpand={handleToggleExpand}
             onOpenProfile={handleOpenProfile}
           />

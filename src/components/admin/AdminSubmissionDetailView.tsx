@@ -7,7 +7,7 @@ import {
   approveSubmission,
   getSubmissionById,
   transitionSubmissionStatus,
-  updateSubmissionMember,
+  updateSubmissionMemberAdmin,
   type SubmissionDetail,
 } from '@/services/admin.service';
 import type { SubmissionMember } from '@/types/genealogy';
@@ -111,7 +111,7 @@ export function AdminSubmissionDetailView({ currentPath }: AdminSubmissionDetail
   const handleSaveMember = async (memberId: string) => {
     setSavingMember(true);
     setError(null);
-    const { error: err } = await updateSubmissionMember(memberId, {
+    const { error: err } = await updateSubmissionMemberAdmin(submissionId, memberId, {
       full_name: memberDraft.full_name?.trim() || undefined,
       full_name_ne: memberDraft.full_name_ne?.trim() || null,
       bansha_number: memberDraft.bansha_number?.trim() || null,

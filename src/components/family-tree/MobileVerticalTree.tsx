@@ -1,4 +1,5 @@
-import { ChevronDown, ChevronRight } from 'lucide-react';
+import * as React from 'react';
+import { ChevronDown, ChevronRight, User } from 'lucide-react';
 import {
   getDemoChildren,
   getDemoMemberById,
@@ -6,8 +7,14 @@ import {
   ROOT_ANCESTOR_ID,
   type FamilyMember,
 } from '@/data/demo-family';
-import { formatLocaleNumber, useLanguage } from '@/hooks/use-language';
+import {
+  formatGenerationHeader,
+  formatLocaleNumber,
+  useLanguage,
+} from '@/hooks/use-language';
 import { cn } from '@/lib/utils/cn';
+
+const BRANCHES = [1, 2, 3, 4, 5, 6] as const;
 
 interface MobileVerticalTreeProps {
   expandedIds: Set<string>;
@@ -15,13 +22,21 @@ interface MobileVerticalTreeProps {
   matchedIds: Set<string>;
   activeBranchFilter: number | 'all';
   activeGenFilter: number | 'all';
+  onSelectBranch: (branch: string) => void;
   onToggleExpand: (id: string) => void;
   onOpenProfile: (id: string) => void;
 }
 
-interface MobileTreeItemProps extends MobileVerticalTreeProps {
+interface MobileTreeItemProps {
   member: FamilyMember;
   depth: number;
+  expandedIds: Set<string>;
+  selectedId: string | null;
+  matchedIds: Set<string>;
+  activeBranchFilter: number | 'all';
+  activeGenFilter: number | 'all';
+  onToggleExpand: (id: string) => void;
+  onOpenProfile: (id: string) => void;
 }
 
 function MobileTreeItem({
@@ -36,6 +51,7 @@ function MobileTreeItem({
   onOpenProfile,
 }: MobileTreeItemProps) {
   const { language, t } = useLanguage();
+  const cardRef = React.useRef<HTMLDivElement | null>(null);
 
   const rawChildren = getDemoChildren(member.id);
   const visibleChildren =
@@ -53,13 +69,28 @@ function MobileTreeItem({
   const displayName = getMemberDisplayName(member, language);
   const photoSrc = member.photo ?? '/images/oldman.png';
 
+  // Smoothly scroll newly selected/expanded card into view on mobile
+  React.useEffect(() => {
+    if (isSelected && cardRef.current) {
+      cardRef.current.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  }, [isSelected]);
+
   return (
-    <div className={cn(depth > 0 && 'ml-3.5 border-l border-brand-border pl-3')}>
+    <div
+      className={cn(
+        depth > 0 && 'ml-3 border-l-2 border-brand-border/80 pl-3',
+        depth > 0 && isExpanded && 'border-brand-accent/60'
+      )}
+    >
       <div
+        ref={cardRef}
         className={cn(
-          'flex items-center justify-between gap-3 rounded-lg border p-2.5 transition-colors',
-          isRoot && 'border-brand-primary bg-brand-primary text-brand-surface',
-          !isRoot && isSelected && 'border-brand-accent bg-brand-surface ring-2 ring-brand-accent/30',
+          'flex items-center justify-between gap-2.5 rounded-xl border p-2.5 transition-all',
+          isRoot && 'border-brand-primary bg-brand-primary text-brand-surface shadow-xs',
+          !isRoot &&
+            isSelected &&
+            'border-brand-accent bg-brand-surface ring-2 ring-brand-accent/30 shadow-xs',
           !isRoot && !isSelected && isMatched && 'border-brand-accent bg-brand-accent/10',
           !isRoot && !isSelected && !isMatched && 'border-brand-border bg-brand-surface',
           isGenDimmed && 'opacity-45'
@@ -71,7 +102,12 @@ function MobileTreeItem({
           className="flex min-w-0 flex-1 items-center gap-3 text-left"
         >
           {/* Fixed-aspect portrait thumbnail */}
-          <div className="h-14 w-12 shrink-0 overflow-hidden rounded-md border border-brand-border bg-brand-bg">
+          <div
+            className={cn(
+              'h-15 w-12 shrink-0 overflow-hidden rounded-lg border bg-brand-bg',
+              isRoot ? 'border-brand-surface/30' : 'border-brand-border'
+            )}
+          >
             <img
               src={photoSrc}
               alt={displayName}
@@ -83,20 +119,32 @@ function MobileTreeItem({
           <div className="min-w-0 flex-1">
             <p
               className={cn(
-                'truncate text-sm font-semibold',
+                'truncate text-sm font-semibold leading-snug',
                 isRoot ? 'text-brand-surface' : 'text-brand-primary'
               )}
             >
               {displayName}
             </p>
-            <p
-              className={cn(
-                'mt-0.5 text-xs font-medium',
-                isRoot ? 'text-brand-accent' : 'text-brand-muted'
-              )}
-            >
-              {t.tree.generationPrefix} {formatLocaleNumber(member.generationNo, language)}
-            </p>
+            <div className="mt-1 flex items-center gap-2">
+              <span
+                className={cn(
+                  'inline-flex items-center rounded-sm px-1.5 py-0.5 text-[11px] font-medium',
+                  isRoot
+                    ? 'bg-brand-surface/15 text-brand-accent'
+                    : 'bg-brand-bg text-brand-muted'
+                )}
+              >
+                {formatGenerationHeader(member.generationNo, language)}
+              </span>
+              <span
+                className={cn(
+                  'inline-flex items-center gap-0.5 text-[11px]',
+                  isRoot ? 'text-brand-surface/75' : 'text-brand-muted'
+                )}
+              >
+                <User className="h-3 w-3" aria-hidden="true" />
+              </span>
+            </div>
           </div>
         </button>
 
@@ -107,12 +155,15 @@ function MobileTreeItem({
             aria-expanded={isExpanded}
             aria-label={isExpanded ? t.tree.collapseBranch : t.tree.expandBranch}
             className={cn(
-              'inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md border',
+              'inline-flex h-10 min-w-12 shrink-0 items-center justify-center gap-1 rounded-lg border px-2 text-xs font-semibold transition-colors',
               isRoot
-                ? 'border-brand-surface/30 text-brand-surface'
-                : 'border-brand-border bg-brand-bg text-brand-primary'
+                ? 'border-brand-surface/30 bg-brand-surface/10 text-brand-surface hover:bg-brand-surface/20'
+                : isExpanded
+                ? 'border-brand-accent bg-brand-accent/15 text-brand-primary'
+                : 'border-brand-border bg-brand-bg text-brand-primary hover:border-brand-accent'
             )}
           >
+            <span>{formatLocaleNumber(visibleChildren.length, language)}</span>
             {isExpanded ? (
               <ChevronDown className="h-4 w-4" aria-hidden="true" />
             ) : (
@@ -123,7 +174,7 @@ function MobileTreeItem({
       </div>
 
       {isExpanded && visibleChildren.length > 0 && (
-        <div className="mt-2 space-y-2">
+        <div className="mt-2.5 space-y-2.5">
           {visibleChildren.map((child) => (
             <MobileTreeItem
               key={child.id}
@@ -144,13 +195,56 @@ function MobileTreeItem({
   );
 }
 
-export function MobileVerticalTree(props: MobileVerticalTreeProps) {
+export function MobileVerticalTree({
+  activeBranchFilter,
+  onSelectBranch,
+  ...rest
+}: MobileVerticalTreeProps) {
+  const { language, t } = useLanguage();
   const root = getDemoMemberById(ROOT_ANCESTOR_ID);
   if (!root) return null;
 
   return (
-    <div className="space-y-2 pb-12">
-      <MobileTreeItem member={root} depth={0} {...props} />
+    <div className="space-y-3 pb-14">
+      {/* Mobile Quick Branch Pills */}
+      <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+        <button
+          type="button"
+          onClick={() => onSelectBranch('all')}
+          className={cn(
+            'shrink-0 rounded-full border px-3 py-1 text-xs font-medium transition-colors',
+            activeBranchFilter === 'all'
+              ? 'border-brand-primary bg-brand-primary text-brand-surface'
+              : 'border-brand-border bg-brand-surface text-brand-muted'
+          )}
+        >
+          {t.tree.allBranches}
+        </button>
+        {BRANCHES.map((b) => (
+          <button
+            key={b}
+            type="button"
+            onClick={() => onSelectBranch(String(b))}
+            className={cn(
+              'shrink-0 rounded-full border px-3 py-1 text-xs font-medium transition-colors',
+              activeBranchFilter === b
+                ? 'border-brand-primary bg-brand-primary text-brand-surface'
+                : 'border-brand-border bg-brand-surface text-brand-muted'
+            )}
+          >
+            {t.tree.branchPrefix} {formatLocaleNumber(b, language)}
+          </button>
+        ))}
+      </div>
+
+      <p className="text-[11px] text-brand-muted">{t.tree.mobileHint}</p>
+
+      <MobileTreeItem
+        member={root}
+        depth={0}
+        activeBranchFilter={activeBranchFilter}
+        {...rest}
+      />
     </div>
   );
 }
