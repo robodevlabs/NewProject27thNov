@@ -1,40 +1,85 @@
+import * as React from 'react';
 import { ArrowRight } from 'lucide-react';
 import { ADMIN_ROUTES } from '@/constants/routes';
-import { DEMO_FAMILY_MEMBERS } from '@/data/demo-family';
-import { DEMO_SUBMISSIONS } from '@/data/demo-submissions';
 import { formatLocaleNumber, useLanguage } from '@/hooks/use-language';
 import { AdminShell } from '@/components/layout/AdminShell';
+import {
+  getDashboardStats,
+  getRecentSubmissions,
+  getRecentAuditLogs,
+} from '@/services/admin.service';
+import type { AdminDashboardStats, Submission, AuditLog } from '@/types/genealogy';
+import { cn } from '@/lib/utils/cn';
 
 interface AdminOverviewViewProps {
   currentPath: string;
 }
 
+function StatusBadge({ status }: { status: string }) {
+  const { t } = useLanguage();
+  const label = (t.admin.statusLabels as Record<string, string>)[status] ?? status;
+  const isPositive = status === 'approved';
+  return (
+    <span
+      className={cn(
+        'inline-flex rounded-sm border px-2 py-0.5 text-xs font-medium',
+        isPositive
+          ? 'border-brand-primary/25 bg-brand-primary/10 text-brand-primary'
+          : 'border-brand-accent/40 bg-brand-accent/15 text-brand-primary'
+      )}
+    >
+      {label}
+    </span>
+  );
+}
+
 export function AdminOverviewView({ currentPath }: AdminOverviewViewProps) {
   const { language, t } = useLanguage();
 
-  const pendingCount = DEMO_SUBMISSIONS.filter(
-    (s) => s.status === 'pending' || s.status === 'under_review'
-  ).length;
-  const approvedCount = DEMO_SUBMISSIONS.filter((s) => s.status === 'approved').length;
+  const [stats, setStats] = React.useState<AdminDashboardStats | null>(null);
+  const [recentSubs, setRecentSubs] = React.useState<Submission[]>([]);
+  const [recentLogs, setRecentLogs] = React.useState<AuditLog[]>([]);
+  const [loadError, setLoadError] = React.useState(false);
+  const [loading, setLoading] = React.useState(true);
 
-  const stats = [
-    {
-      label: t.admin.overview.statTotalMembers,
-      value: formatLocaleNumber(DEMO_FAMILY_MEMBERS.length, language),
-    },
-    {
-      label: t.admin.overview.statPendingSubmissions,
-      value: formatLocaleNumber(pendingCount, language),
-    },
-    {
-      label: t.admin.overview.statApprovedSubmissions,
-      value: formatLocaleNumber(approvedCount, language),
-    },
-    {
-      label: t.admin.overview.statGenerations,
-      value: `${formatLocaleNumber(19, language)}–${formatLocaleNumber(26, language)}`,
-    },
-  ];
+  React.useEffect(() => {
+    let mounted = true;
+    Promise.all([getDashboardStats(), getRecentSubmissions(5), getRecentAuditLogs(8)]).then(
+      ([s, subs, logs]) => {
+        if (!mounted) return;
+        if (!s) setLoadError(true);
+        setStats(s);
+        setRecentSubs(subs);
+        setRecentLogs(logs);
+        setLoading(false);
+      }
+    );
+    return () => { mounted = false; };
+  }, []);
+
+  const statCards = stats
+    ? [
+        {
+          label: t.admin.overview.statTotalMembers,
+          value: formatLocaleNumber(stats.approved_members_count, language),
+        },
+        {
+          label: t.admin.overview.statPendingSubmissions,
+          value: formatLocaleNumber(stats.pending_submissions_count, language),
+        },
+        {
+          label: t.admin.overview.statApprovedSubmissions,
+          value: formatLocaleNumber(stats.approved_submissions_count, language),
+        },
+        {
+          label: t.admin.overview.statGenerations,
+          value:
+            stats.min_generation != null && stats.max_generation != null
+              ? `${formatLocaleNumber(stats.min_generation, language)}–${formatLocaleNumber(stats.max_generation, language)}`
+              : '—',
+        },
+      ]
+    : [];
 
   return (
     <AdminShell currentPath={currentPath}>
@@ -44,67 +89,115 @@ export function AdminOverviewView({ currentPath }: AdminOverviewViewProps) {
           <p className="mt-1 text-sm text-brand-muted">{t.admin.overview.subtitle}</p>
         </header>
 
+        {loadError && (
+          <div className="rounded-md border border-red-200 bg-red-50 px-4 py-2.5 text-xs text-red-700">
+            {t.admin.errorLoadingData}
+          </div>
+        )}
+
+        {/* Stat cards */}
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {stats.map((stat) => (
-            <div
-              key={stat.label}
-              className="rounded-lg border border-brand-border bg-brand-surface p-5"
-            >
-              <p className="text-xs font-medium text-brand-muted">{stat.label}</p>
-              <p className="mt-2 text-2xl font-bold text-brand-primary">{stat.value}</p>
-            </div>
-          ))}
+          {loading
+            ? Array.from({ length: 4 }).map((_, i) => (
+                <div key={i} className="h-24 animate-pulse rounded-lg border border-brand-border bg-brand-surface" />
+              ))
+            : statCards.map((s) => (
+                <div key={s.label} className="rounded-lg border border-brand-border bg-brand-surface p-5">
+                  <p className="text-xs font-medium text-brand-muted">{s.label}</p>
+                  <p className="mt-2 text-2xl font-bold text-brand-primary">{s.value}</p>
+                </div>
+              ))}
         </div>
 
-        <section className="rounded-lg border border-brand-border bg-brand-surface">
-          <div className="flex items-center justify-between border-b border-brand-border px-5 py-4">
-            <h2 className="text-base font-semibold text-brand-primary">
-              {t.admin.overview.recentSubmissions}
-            </h2>
-            <a
-              href={ADMIN_ROUTES.submissions}
-              className="inline-flex items-center gap-1 text-xs font-medium text-brand-primary hover:text-brand-accent"
-            >
-              {t.admin.overview.viewAll}
-              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-            </a>
-          </div>
+        <div className="grid gap-6 lg:grid-cols-2">
+          {/* Recent submissions */}
+          <section className="rounded-lg border border-brand-border bg-brand-surface">
+            <div className="flex items-center justify-between border-b border-brand-border px-5 py-4">
+              <h2 className="text-base font-semibold text-brand-primary">
+                {t.admin.overview.recentSubmissions}
+              </h2>
+              <a
+                href={ADMIN_ROUTES.submissions}
+                className="inline-flex items-center gap-1 text-xs font-medium text-brand-primary hover:text-brand-accent"
+              >
+                {t.admin.overview.viewAll}
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+            </div>
+            <div className="divide-y divide-brand-border">
+              {loading ? (
+                Array.from({ length: 3 }).map((_, i) => (
+                  <div key={i} className="h-14 animate-pulse px-5 py-3" />
+                ))
+              ) : recentSubs.length === 0 ? (
+                <p className="px-5 py-6 text-center text-sm text-brand-muted">
+                  {t.admin.overview.noSubmissions}
+                </p>
+              ) : (
+                recentSubs.map((sub) => (
+                  <a
+                    key={sub.id}
+                    href={ADMIN_ROUTES.submissionDetail(sub.id)}
+                    className="flex items-center justify-between gap-4 px-5 py-3 hover:bg-brand-bg/50"
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-medium text-brand-text">
+                        {sub.submitter_name}
+                      </p>
+                      <p className="text-xs text-brand-muted">
+                        {new Date(sub.created_at).toLocaleDateString()}
+                      </p>
+                    </div>
+                    <StatusBadge status={sub.status} />
+                  </a>
+                ))
+              )}
+            </div>
+          </section>
 
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="border-b border-brand-border bg-brand-bg/60 text-xs text-brand-muted">
-                <tr>
-                  <th className="px-5 py-3 font-medium">{t.admin.submissions.columns.id}</th>
-                  <th className="px-5 py-3 font-medium">{t.admin.submissions.columns.submitter}</th>
-                  <th className="px-5 py-3 font-medium">{t.admin.submissions.columns.branch}</th>
-                  <th className="px-5 py-3 font-medium">{t.admin.submissions.columns.status}</th>
-                  <th className="px-5 py-3 font-medium">{t.admin.submissions.columns.submittedAt}</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-brand-border">
-                {DEMO_SUBMISSIONS.map((sub) => (
-                  <tr key={sub.id} className="hover:bg-brand-bg/40">
-                    <td className="px-5 py-3 font-mono text-xs text-brand-primary">{sub.id}</td>
-                    <td className="px-5 py-3 text-brand-text">{sub.submitterName}</td>
-                    <td className="px-5 py-3 text-brand-muted">{sub.targetBranchLabel}</td>
-                    <td className="px-5 py-3">
-                      <span
-                        className={
-                          sub.status === 'approved'
-                            ? 'inline-flex rounded-sm border border-brand-primary/25 bg-brand-primary/10 px-2 py-0.5 text-xs font-medium text-brand-primary'
-                            : 'inline-flex rounded-sm border border-brand-accent/40 bg-brand-accent/15 px-2 py-0.5 text-xs font-medium text-brand-primary'
-                        }
-                      >
-                        {t.admin.statusLabels[sub.status]}
+          {/* Recent activity */}
+          <section className="rounded-lg border border-brand-border bg-brand-surface">
+            <div className="flex items-center justify-between border-b border-brand-border px-5 py-4">
+              <h2 className="text-base font-semibold text-brand-primary">
+                {t.admin.overview.recentActivity}
+              </h2>
+              <a
+                href={ADMIN_ROUTES.activity}
+                className="inline-flex items-center gap-1 text-xs font-medium text-brand-primary hover:text-brand-accent"
+              >
+                {t.admin.overview.viewAllActivity}
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+            </div>
+            <div className="divide-y divide-brand-border">
+              {loading ? (
+                Array.from({ length: 3 }).map((_, i) => (
+                  <div key={i} className="h-14 animate-pulse px-5 py-3" />
+                ))
+              ) : recentLogs.length === 0 ? (
+                <p className="px-5 py-6 text-center text-sm text-brand-muted">
+                  {t.admin.overview.noActivity}
+                </p>
+              ) : (
+                recentLogs.map((log) => (
+                  <div key={log.id} className="px-5 py-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="rounded-sm border border-brand-border px-1.5 py-0.5 font-mono text-xs text-brand-primary">
+                        {log.action}
                       </span>
-                    </td>
-                    <td className="px-5 py-3 text-xs text-brand-muted">{sub.submittedAt}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </section>
+                      <span className="text-xs text-brand-muted">
+                        {new Date(log.created_at).toLocaleDateString()}
+                      </span>
+                    </div>
+                    {log.description && (
+                      <p className="mt-0.5 truncate text-xs text-brand-muted">{log.description}</p>
+                    )}
+                  </div>
+                ))
+              )}
+            </div>
+          </section>
+        </div>
       </div>
     </AdminShell>
   );

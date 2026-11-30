@@ -7,9 +7,13 @@ import {
   Users,
   X,
   ArrowLeft,
+  ClipboardList,
+  Settings,
+  LogOut,
 } from 'lucide-react';
 import { ADMIN_ROUTES, PUBLIC_ROUTES } from '@/constants/routes';
 import { useLanguage } from '@/hooks/use-language';
+import { useAdminAuth } from '@/hooks/use-admin-auth';
 import { LanguageSwitch } from '@/components/navigation/LanguageSwitch';
 import { cn } from '@/lib/utils/cn';
 
@@ -20,7 +24,22 @@ interface AdminShellProps {
 
 export function AdminShell({ currentPath, children }: AdminShellProps) {
   const { t } = useLanguage();
+  const { session, adminProfile, loading, signOut } = useAdminAuth();
   const [mobileOpen, setMobileOpen] = React.useState(false);
+  const [signingOut, setSigningOut] = React.useState(false);
+
+  // Auth guard: redirect to sign-in if not authenticated
+  React.useEffect(() => {
+    if (!loading && !session) {
+      window.location.href = ADMIN_ROUTES.signIn;
+    }
+  }, [loading, session]);
+
+  const handleSignOut = async () => {
+    if (!confirm(t.admin.logoutConfirm)) return;
+    setSigningOut(true);
+    await signOut();
+  };
 
   const navItems = [
     {
@@ -43,12 +62,31 @@ export function AdminShell({ currentPath, children }: AdminShellProps) {
       href: ADMIN_ROUTES.familyTree,
       icon: GitFork,
     },
+    {
+      label: t.admin.nav.activity,
+      href: ADMIN_ROUTES.activity,
+      icon: ClipboardList,
+    },
+    {
+      label: t.admin.nav.settings,
+      href: ADMIN_ROUTES.settings,
+      icon: Settings,
+    },
   ];
 
   const isActive = (href: string) =>
     href === ADMIN_ROUTES.overview
       ? currentPath === ADMIN_ROUTES.overview
       : currentPath === href || currentPath.startsWith(`${href}/`);
+
+  // Loading / unauthenticated — render nothing (redirect pending)
+  if (loading || !session) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-brand-bg">
+        <span className="text-sm text-brand-muted">{t.admin.loadingData}</span>
+      </div>
+    );
+  }
 
   return (
     <div className="flex min-h-screen flex-col bg-brand-bg">
@@ -78,6 +116,17 @@ export function AdminShell({ currentPath, children }: AdminShellProps) {
 
           <div className="flex items-center gap-3">
             <LanguageSwitch />
+
+            {/* Admin display name */}
+            {adminProfile && (
+              <span className="hidden text-xs font-medium text-brand-muted sm:block">
+                {adminProfile.display_name}
+                <span className="ml-1.5 rounded-sm border border-brand-border px-1.5 py-0.5 font-mono uppercase">
+                  {adminProfile.role}
+                </span>
+              </span>
+            )}
+
             <a
               href={PUBLIC_ROUTES.home}
               className="hidden items-center gap-1.5 rounded-md border border-brand-border px-2.5 py-1.5 text-xs font-medium text-brand-muted hover:bg-brand-bg hover:text-brand-primary sm:inline-flex"
@@ -85,6 +134,16 @@ export function AdminShell({ currentPath, children }: AdminShellProps) {
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
               {t.nav.publicSite}
             </a>
+
+            <button
+              type="button"
+              onClick={handleSignOut}
+              disabled={signingOut}
+              className="inline-flex items-center gap-1.5 rounded-md border border-brand-border px-2.5 py-1.5 text-xs font-medium text-brand-muted hover:bg-brand-bg hover:text-brand-primary disabled:opacity-50"
+            >
+              <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+              <span className="hidden sm:block">{t.admin.logout}</span>
+            </button>
           </div>
         </div>
       </header>
@@ -118,7 +177,10 @@ export function AdminShell({ currentPath, children }: AdminShellProps) {
 
         {/* Mobile Sidebar Drawer */}
         {mobileOpen && (
-          <div className="fixed inset-0 top-14 z-30 bg-brand-primary/20 lg:hidden" onClick={() => setMobileOpen(false)}>
+          <div
+            className="fixed inset-0 top-14 z-30 bg-brand-primary/20 lg:hidden"
+            onClick={() => setMobileOpen(false)}
+          >
             <aside
               className="h-full w-64 border-r border-brand-border bg-brand-surface p-4"
               onClick={(e) => e.stopPropagation()}
@@ -158,9 +220,6 @@ export function AdminShell({ currentPath, children }: AdminShellProps) {
         )}
 
         <main id="main-content" className="min-w-0 flex-1 space-y-6">
-          <div className="rounded-md border border-brand-accent/40 bg-brand-accent/10 px-4 py-2.5 text-xs text-brand-primary">
-            {t.admin.previewNotice}
-          </div>
           {children}
         </main>
       </div>

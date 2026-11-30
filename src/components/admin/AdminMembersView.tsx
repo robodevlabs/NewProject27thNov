@@ -1,37 +1,66 @@
 import * as React from 'react';
 import { Search } from 'lucide-react';
-import {
-  DEMO_FAMILY_MEMBERS,
-  getMemberDisplayName,
-} from '@/data/demo-family';
 import { formatLocaleNumber, useLanguage } from '@/hooks/use-language';
 import { AdminShell } from '@/components/layout/AdminShell';
+import { listPersons, archivePersonAdmin } from '@/services/admin.service';
+import { ADMIN_ROUTES } from '@/constants/routes';
+import type { PublicPerson } from '@/types/genealogy';
 import { cn } from '@/lib/utils/cn';
 
 interface AdminMembersViewProps {
   currentPath: string;
 }
 
+const PAGE_SIZE = 20;
+
 export function AdminMembersView({ currentPath }: AdminMembersViewProps) {
   const { language, t } = useLanguage();
   const [query, setQuery] = React.useState('');
+  const [debouncedQuery, setDebouncedQuery] = React.useState('');
   const [genFilter, setGenFilter] = React.useState<number | 'all'>('all');
-  const [selectedId, setSelectedId] = React.useState(DEMO_FAMILY_MEMBERS[0]?.id ?? '');
+  const [page, setPage] = React.useState(1);
+  const [data, setData] = React.useState<PublicPerson[]>([]);
+  const [count, setCount] = React.useState(0);
+  const [loading, setLoading] = React.useState(true);
+  const [loadError, setLoadError] = React.useState(false);
 
-  const filtered = React.useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return DEMO_FAMILY_MEMBERS.filter((m) => {
-      if (genFilter !== 'all' && m.generationNo !== genFilter) return false;
-      if (!q) return true;
-      return (
-        m.fullName.toLowerCase().includes(q) ||
-        (m.fullNameNe?.toLowerCase().includes(q) ?? false) ||
-        (m.bangshaNumber?.toLowerCase().includes(q) ?? false)
-      );
-    });
-  }, [query, genFilter]);
+  // Archive state
+  const [archivingId, setArchivingId] = React.useState<string | null>(null);
+  const [archiveReason, setArchiveReason] = React.useState('');
+  const [archiveError, setArchiveError] = React.useState<string | null>(null);
 
-  const selected = DEMO_FAMILY_MEMBERS.find((m) => m.id === selectedId) ?? filtered[0] ?? null;
+  React.useEffect(() => {
+    const id = setTimeout(() => setDebouncedQuery(query), 400);
+    return () => clearTimeout(id);
+  }, [query]);
+
+  React.useEffect(() => { setPage(1); }, [genFilter, debouncedQuery]);
+
+  const load = React.useCallback(() => {
+    setLoading(true);
+    listPersons({ search: debouncedQuery, generation: genFilter, page, pageSize: PAGE_SIZE })
+      .then(({ data: d, count: c }) => {
+        setData(d);
+        setCount(c);
+        setLoading(false);
+      })
+      .catch(() => { setLoadError(true); setLoading(false); });
+  }, [debouncedQuery, genFilter, page]);
+
+  React.useEffect(() => { load(); }, [load]);
+
+  const totalPages = Math.max(1, Math.ceil(count / PAGE_SIZE));
+
+  const handleArchive = async (person: PublicPerson) => {
+    if (!confirm(`${t.admin.members.archiveModal.title}: ${person.full_name}?`)) return;
+    const reason = window.prompt(t.admin.members.archiveModal.reasonLabel) ?? undefined;
+    setArchivingId(person.id);
+    setArchiveError(null);
+    const { error } = await archivePersonAdmin(person.id, reason);
+    setArchivingId(null);
+    if (error) { setArchiveError(error); return; }
+    load();
+  };
 
   return (
     <AdminShell currentPath={currentPath}>
@@ -66,7 +95,7 @@ export function AdminMembersView({ currentPath }: AdminMembersViewProps) {
             className="h-10 rounded-md border border-brand-border bg-brand-surface px-3 text-sm text-brand-text sm:w-48"
           >
             <option value="all">{t.tree.allGenerations}</option>
-            {[19, 20, 21, 22, 23, 24, 25, 26].map((g) => (
+            {Array.from({ length: 20 }, (_, i) => i + 19).map((g) => (
               <option key={g} value={g}>
                 {t.tree.generationPrefix} {formatLocaleNumber(g, language)}
               </option>
@@ -74,100 +103,113 @@ export function AdminMembersView({ currentPath }: AdminMembersViewProps) {
           </select>
         </div>
 
-        <div className="grid gap-6 lg:grid-cols-12">
-          <div className="max-h-[520px] overflow-auto rounded-lg border border-brand-border bg-brand-surface lg:col-span-7">
-            <table className="w-full text-left text-sm">
-              <thead className="sticky top-0 border-b border-brand-border bg-brand-bg text-xs text-brand-muted">
-                <tr>
-                  <th className="px-4 py-3 font-medium">{t.tree.banshaLabel}</th>
-                  <th className="px-4 py-3 font-medium">{t.member.profileEyebrow}</th>
-                  <th className="px-4 py-3 font-medium">{t.tree.generationLabel}</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-brand-border">
-                {filtered.map((m) => (
-                  <tr
-                    key={m.id}
-                    onClick={() => setSelectedId(m.id)}
-                    className={cn(
-                      'cursor-pointer transition-colors',
-                      selected?.id === m.id ? 'bg-brand-accent/10' : 'hover:bg-brand-bg/50'
-                    )}
-                  >
-                    <td className="px-4 py-2.5 font-mono text-xs text-brand-primary">
-                      {m.bangshaNumber}
-                    </td>
-                    <td className="px-4 py-2.5 font-medium text-brand-text">
-                      {getMemberDisplayName(m, language)}
-                    </td>
-                    <td className="px-4 py-2.5 text-xs text-brand-muted">
-                      {formatLocaleNumber(m.generationNo, language)}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+        {(loadError || archiveError) && (
+          <div className="rounded-md border border-red-200 bg-red-50 px-4 py-2.5 text-xs text-red-700">
+            {archiveError ?? t.admin.errorLoadingData}
           </div>
+        )}
 
-          <section className="rounded-lg border border-brand-border bg-brand-surface p-5 lg:col-span-5">
-            {selected ? (
-              <div className="space-y-4">
-                <div className="border-b border-brand-border pb-3">
-                  <p className="text-xs font-medium uppercase tracking-wider text-brand-accent">
-                    {t.admin.members.editPreviewTitle}
-                  </p>
-                  <h2 className="mt-1 text-base font-semibold text-brand-primary">
-                    {getMemberDisplayName(selected, language)}
-                  </h2>
-                </div>
-
-                <div className="space-y-3">
-                  <div>
-                    <label className="block text-xs font-medium text-brand-muted">
-                      Full Name (EN)
-                    </label>
-                    <input
-                      type="text"
-                      readOnly
-                      value={selected.fullName}
-                      className="mt-1 h-9 w-full rounded-md border border-brand-border bg-brand-bg px-3 text-sm text-brand-text"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-medium text-brand-muted">
-                      {t.member.banshaNumber}
-                    </label>
-                    <input
-                      type="text"
-                      readOnly
-                      value={selected.bangshaNumber}
-                      className="mt-1 h-9 w-full rounded-md border border-brand-border bg-brand-bg px-3 font-mono text-sm text-brand-text"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-medium text-brand-muted">
-                      {t.member.dateOfBirth}
-                    </label>
-                    <input
-                      type="text"
-                      readOnly
-                      value={selected.dateOfBirth ?? t.tree.dobUnknown}
-                      className="mt-1 h-9 w-full rounded-md border border-brand-border bg-brand-bg px-3 text-sm text-brand-text"
-                    />
-                  </div>
-                </div>
-
-                <button
-                  type="button"
-                  disabled
-                  className="h-9 rounded-md bg-brand-primary px-4 text-xs font-medium text-brand-surface opacity-60"
-                >
-                  {t.admin.members.savePreview}
-                </button>
-              </div>
-            ) : null}
-          </section>
+        <div className="overflow-x-auto rounded-lg border border-brand-border bg-brand-surface">
+          <table className="w-full text-left text-sm">
+            <thead className="border-b border-brand-border bg-brand-bg/60 text-xs text-brand-muted">
+              <tr>
+                <th className="px-4 py-3 font-medium">{t.member.fullNameEn}</th>
+                <th className="px-4 py-3 font-medium">{t.tree.generationLabel}</th>
+                <th className="px-4 py-3 font-medium">{t.member.banshaNumber}</th>
+                <th className="px-4 py-3 font-medium">{t.admin.submissions.columns.status}</th>
+                <th className="px-4 py-3" />
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-brand-border">
+              {loading
+                ? Array.from({ length: 5 }).map((_, i) => (
+                    <tr key={i}>
+                      <td colSpan={5} className="px-4 py-3">
+                        <div className="h-5 animate-pulse rounded bg-brand-border" />
+                      </td>
+                    </tr>
+                  ))
+                : data.length === 0
+                ? (
+                    <tr>
+                      <td colSpan={5} className="px-4 py-10 text-center text-sm text-brand-muted">
+                        {t.admin.emptyState}
+                      </td>
+                    </tr>
+                  )
+                : data.map((m) => (
+                    <tr key={m.id} className="hover:bg-brand-bg/40">
+                      <td className="px-4 py-3">
+                        <p className="font-medium text-brand-text">{m.full_name}</p>
+                        {m.full_name_ne && (
+                          <p className="text-xs text-brand-muted">{m.full_name_ne}</p>
+                        )}
+                      </td>
+                      <td className="px-4 py-3 text-xs text-brand-muted">
+                        {formatLocaleNumber(m.generation_number, language)}
+                      </td>
+                      <td className="px-4 py-3 font-mono text-xs text-brand-primary">
+                        {m.bansha_number ?? '—'}
+                      </td>
+                      <td className="px-4 py-3">
+                        <span className="inline-flex rounded-sm border border-brand-border px-2 py-0.5 text-xs font-medium text-brand-muted">
+                          {m.approval_status}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3">
+                        <div className="flex items-center justify-end gap-2">
+                          <a
+                            href={ADMIN_ROUTES.memberDetail(m.id)}
+                            className="text-xs font-medium text-brand-primary hover:text-brand-accent"
+                          >
+                            {t.admin.members.editBtn}
+                          </a>
+                          <button
+                            type="button"
+                            onClick={() => handleArchive(m)}
+                            disabled={archivingId === m.id}
+                            className={cn(
+                              'text-xs font-medium text-brand-muted hover:text-red-600 disabled:opacity-40'
+                            )}
+                          >
+                            {archivingId === m.id ? '…' : t.admin.members.archiveBtn}
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+            </tbody>
+          </table>
         </div>
+
+        {totalPages > 1 && (
+          <div className="flex items-center justify-between gap-4">
+            <span className="text-xs text-brand-muted">
+              {formatLocaleNumber(count, language)} total
+            </span>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={() => setPage((p) => Math.max(1, p - 1))}
+                disabled={page === 1}
+                className="rounded-md border border-brand-border px-3 py-1.5 text-xs font-medium text-brand-muted disabled:opacity-40"
+              >
+                Previous
+              </button>
+              <span className="flex items-center px-2 text-xs text-brand-muted">
+                {formatLocaleNumber(page, language)} / {formatLocaleNumber(totalPages, language)}
+              </span>
+              <button
+                type="button"
+                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                disabled={page === totalPages}
+                className="rounded-md border border-brand-border px-3 py-1.5 text-xs font-medium text-brand-muted disabled:opacity-40"
+              >
+                Next
+              </button>
+            </div>
+          </div>
+        )}
       </div>
     </AdminShell>
   );

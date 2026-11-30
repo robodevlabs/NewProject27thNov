@@ -1,0 +1,8 @@
+---
+import AdminLayout from '@/layouts/AdminLayout.astro';
+import { AdminSubmissionDetailView } from '@/components/admin/AdminSubmissionDetailView';
+---
+
+<AdminLayout title="Submission Detail">
+  <AdminSubmissionDetailView client:load currentPath="/admin/submissions" />
+</AdminLayout>

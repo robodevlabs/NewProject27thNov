@@ -1,0 +1,8 @@
+---
+import AdminLayout from '@/layouts/AdminLayout.astro';
+import { AdminActivityView } from '@/components/admin/AdminActivityView';
+---
+
+<AdminLayout title="Activity Log">
+  <AdminActivityView client:load currentPath="/admin/activity" />
+</AdminLayout>

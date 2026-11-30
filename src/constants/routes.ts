@@ -10,8 +10,12 @@ export const ADMIN_ROUTES = {
   overview: '/admin',
   signIn: '/admin/sign-in',
   submissions: '/admin/submissions',
+  submissionDetail: (id: string) => `/admin/submissions/detail?id=${encodeURIComponent(id)}`,
   members: '/admin/members',
+  memberDetail: (id: string) => `/admin/members/detail?id=${encodeURIComponent(id)}`,
   familyTree: '/admin/family-tree',
+  activity: '/admin/activity',
+  settings: '/admin/settings',
 } as const;
 
 export interface NavItem {
@@ -31,4 +35,6 @@ export const ADMIN_NAV_ITEMS: readonly NavItem[] = [
   { label: 'Submissions', href: ADMIN_ROUTES.submissions },
   { label: 'Members', href: ADMIN_ROUTES.members },
   { label: 'Family Tree', href: ADMIN_ROUTES.familyTree },
+  { label: 'Activity', href: ADMIN_ROUTES.activity },
+  { label: 'Settings', href: ADMIN_ROUTES.settings },
 ];

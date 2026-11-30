@@ -1,0 +1,8 @@
+---
+import AdminLayout from '@/layouts/AdminLayout.astro';
+import { AdminMemberDetailView } from '@/components/admin/AdminMemberDetailView';
+---
+
+<AdminLayout title="Edit Member">
+  <AdminMemberDetailView client:load currentPath="/admin/members" />
+</AdminLayout>
