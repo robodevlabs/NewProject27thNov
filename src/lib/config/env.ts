@@ -9,10 +9,19 @@ const publicEnvSchema = z.object({
 
 export type PublicEnv = z.infer<typeof publicEnvSchema>;
 
+// Public Supabase fallback values (safe for browser exposure; RLS enforces all permissions).
+// Deployment platforms can still override these via PUBLIC_SUPABASE_* environment variables.
+const FALLBACK_SUPABASE_URL = 'https://khmpwbonosxjxawwcbbj.supabase.co';
+const FALLBACK_SUPABASE_PUBLISHABLE_KEY =
+  'sb_publishable_3VCqKgWgzRAiNh_YSzWh7w_9Az43R9H';
+
 function readRawPublicEnv(): Record<string, string | undefined> {
   return {
-    PUBLIC_SUPABASE_URL: import.meta.env.PUBLIC_SUPABASE_URL,
-    PUBLIC_SUPABASE_PUBLISHABLE_KEY: import.meta.env.PUBLIC_SUPABASE_PUBLISHABLE_KEY,
+    PUBLIC_SUPABASE_URL:
+      import.meta.env.PUBLIC_SUPABASE_URL || FALLBACK_SUPABASE_URL,
+    PUBLIC_SUPABASE_PUBLISHABLE_KEY:
+      import.meta.env.PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
+      FALLBACK_SUPABASE_PUBLISHABLE_KEY,
   };
 }
 
