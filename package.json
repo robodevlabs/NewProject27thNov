@@ -2,7 +2,7 @@
   "name": "basistra-rishi-banshawali",
   "version": "0.1.0",
   "private": true,
-  "description": "Digital genealogy platform for Basistra Rishi Banshawali — preserving family lineage, historical records, and community-contributed generations.",
+  "description": "Digital genealogy platform for Basistra Rishi Bamsawali — preserving family lineage, historical records, and community-contributed generations.",
   "type": "module",
   "scripts": {
     "dev": "astro dev",

@@ -63,7 +63,7 @@ const RAW_DEMO_MEMBERS: RawMember[] = [
     gender: 'Male',
     photo: DEMO_PHOTO,
     biography:
-      'Foundational patriarch of the Basistra Rishi Banshawali digital archive (19th Generation). Verified historical details are preserved in the archival records.',
+      'Foundational patriarch of the Basistra Rishi Bamsawali digital archive (19th Generation). Verified historical details are preserved in the archival records.',
     historicalNotes:
       'Six primary ancestral branches descend from Sirapati Rishi in the 20th generation.',
     sortYear: null,

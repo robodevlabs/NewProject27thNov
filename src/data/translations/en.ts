@@ -1,7 +1,7 @@
 export const en = {
   site: {
-    name: 'Basistra Rishi Banshawali',
-    shortName: 'Banshawali Archive',
+    name: 'Basistra Rishi Bamsawali',
+    shortName: 'Bamsawali Archive',
     tagline: 'Digital Family Genealogy Archive',
     demoNotice:
       'Demonstration Preview — Generations 21–26 shown below use clearly marked fictional placeholder records.',
@@ -27,7 +27,7 @@ export const en = {
   },
   home: {
     eyebrow: 'Heritage Digital Archive',
-    heroTitle: 'Preserving the Lineage of Basistra Rishi Banshawali',
+    heroTitle: 'Preserving the Lineage of Basistra Rishi Bamsawali',
     heroBody:
       'An enduring digital record beginning with Sirapati Rishi in the 19th generation, uniting historical family manuscripts with verified descendant contributions across generations.',
     exploreCta: 'Explore Family Tree',
@@ -57,7 +57,7 @@ export const en = {
     eyebrow: 'Historical Archive',
     title: 'History of Sirapati Rishi & Family Lineage',
     intro:
-      'This section preserves the documented origins, oral traditions, and generational milestones of the Basistra Rishi Banshawali. Content below is structured with clearly marked placeholders awaiting final historical review.',
+      'This section preserves the documented origins, oral traditions, and generational milestones of the Basistra Rishi Bamsawali. Content below is structured with clearly marked placeholders awaiting final historical review.',
     profileLabel: '19th Generation Root',
     sirapatiName: 'Sirapati Rishi',
     photoPlaceholder: 'Archival Photograph Placeholder',
@@ -66,7 +66,7 @@ export const en = {
       'Verified biographical narrative, ancestral origin details, and primary source citations for Sirapati Rishi will be added here upon completion of historical verification.',
     backgroundTitle: 'Family Background & Manuscripts (Placeholder)',
     backgroundBody:
-      'Traditional Banshawali scrolls and family records trace the lineage through Generations 19 to 22. Verified transcripts and scanned manuscript references will be archived in this section.',
+      'Traditional Bamsawali scrolls and family records trace the lineage through Generations 19 to 22. Verified transcripts and scanned manuscript references will be archived in this section.',
     sixChildrenTitle: 'The Six Children (Generation 20)',
     sixChildrenSubtitle:
       'Each of the six children of Sirapati Rishi forms a primary ancestral branch in the family tree.',
@@ -107,7 +107,7 @@ export const en = {
     closePanel: 'Close detail panel',
     dobLabel: 'Date of Birth',
     dobUnknown: 'Unknown',
-    banshaLabel: 'Bansha No.',
+    banshaLabel: 'Bamsa No.',
     generationLabel: 'Generation',
     parentLabel: 'Lineage Parent',
     directDescendants: 'Direct Descendants',
@@ -123,7 +123,7 @@ export const en = {
     profileEyebrow: 'Archival Member Record',
     photoPlaceholder: 'No photograph on file',
     generation: 'Generation',
-    banshaNumber: 'Bansha Number',
+    banshaNumber: 'Bamsa Number',
     memberId: 'Member ID',
     dateOfBirth: 'Date of Birth',
     dateOfDeath: 'Date of Death',
@@ -252,7 +252,7 @@ export const en = {
     editStepBtn: 'Edit',
     submittedTitle: 'Lineage Submission Received',
     submittedDesc:
-      'Thank you for contributing to the Basistra Rishi Banshawali archive. An administrator will review your submission before publishing it to the family tree.',
+      'Thank you for contributing to the Basistra Rishi Bamsawali archive. An administrator will review your submission before publishing it to the family tree.',
     submissionRefLabel: 'Reference ID',
     registerAnotherBtn: 'Register Another Lineage',
     viewTreeBtn: 'Explore Family Tree',
@@ -358,7 +358,7 @@ export const en = {
     members: {
       title: 'Family Member Directory',
       subtitle: 'Search, filter, edit and archive verified family members.',
-      searchPlaceholder: 'Search members by name or Bansha no…',
+      searchPlaceholder: 'Search members by name or Bamsa no…',
       editBtn: 'Edit',
       archiveBtn: 'Archive',
       archiveModal: {
@@ -378,7 +378,7 @@ export const en = {
     },
     tree: {
       title: 'Administrative Family Tree',
-      subtitle: 'Full lineage inspection view with Bansha numbers and branch controls.',
+      subtitle: 'Full lineage inspection view with Bamsa numbers and branch controls.',
     },
     activity: {
       title: 'Activity Log',

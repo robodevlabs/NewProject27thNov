@@ -1,4 +1,4 @@
-# Basistra Rishi Banshawali
+# Basistra Rishi Bamsawali
 
 A long-term digital genealogy platform built with **RoboDev Labs** to preserve the lineage of **Sirapati Rishi** (19th generation), provide an interactive family tree, allow descendants to register missing generations, and equip administrators with verification and approval tools.
 
@@ -12,7 +12,7 @@ A long-term digital genealogy platform built with **RoboDev Labs** to preserve t
 ## Project Structure
 
 ```text
-basistra-rishi-banshawali/
+basistra-rishi-bamsawali/
 ├── public/                 # Static assets and favicon
 ├── src/
 │   ├── components/         # UI primitives, layout chrome, and domain components

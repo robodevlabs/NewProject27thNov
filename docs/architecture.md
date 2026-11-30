@@ -1,8 +1,8 @@
-# Architecture — Basistra Rishi Banshawali
+# Architecture — Basistra Rishi Bamsawali
 
 ## Overview
 
-**Basistra Rishi Banshawali** is a serverless, long-term digital genealogy platform built with **Astro**, **React**, **TypeScript**, **Tailwind CSS**, and **Supabase**.
+**Basistra Rishi Bamsawali** is a serverless, long-term digital genealogy platform built with **Astro**, **React**, **TypeScript**, **Tailwind CSS**, and **Supabase**.
 
 - **Astro** renders the public archival pages, layouts, and route structure with minimal JavaScript overhead.
 - **React** powers interactive islands (navigation drawer, future family-tree explorer, multi-step descendant registration, and administrative review tools).

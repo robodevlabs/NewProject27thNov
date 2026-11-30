@@ -418,7 +418,7 @@ export function AdminSubmissionDetailView({ currentPath }: AdminSubmissionDetail
                             </div>
                             <div>
                               <label className="block text-xs font-medium text-brand-muted">
-                                Bansha Number
+                                Bamsa Number
                               </label>
                               <input
                                 type="text"

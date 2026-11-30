@@ -1,4 +1,4 @@
-# Implementation Roadmap — Basistra Rishi Banshawali
+# Implementation Roadmap — Basistra Rishi Bamsawali
 
 ## Phase 0: Project Initialization (Completed)
 - Initialize Astro, React, TypeScript (strict), Tailwind CSS, shadcn/ui-compatible primitives, and Lucide React.

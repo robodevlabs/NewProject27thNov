@@ -2,9 +2,9 @@
 
 The following data-model and architectural questions must be confirmed with family historians and RoboDev Labs before authoring Phase 1 migrations:
 
-1. **Bansha Numbering Rules**
-   - How are Bansha numbers formatted and assigned across generations?
-   - Are Bansha numbers unique per person, optional for newly submitted generations, or assigned only upon admin approval?
+1. **Bamsa Numbering Rules**
+   - How are Bamsa numbers formatted and assigned across generations?
+   - Are Bamsa numbers unique per person, optional for newly submitted generations, or assigned only upon admin approval?
 
 2. **Date Representation & Calendar System**
    - Will birth/death dates be stored in Gregorian (`date`), Bikram Sambat (`BS`), or both?

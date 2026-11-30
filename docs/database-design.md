@@ -1,10 +1,10 @@
-# Database Design — Basistra Rishi Banshawali
+# Database Design — Basistra Rishi Bamsawali
 
 ## Core Architectural Principles
 
 1. **Relational Adjacency Model:** Every individual is an independent row in `persons` with a UUID primary key (`id`) and a self-referencing `parent_id` UUID foreign key.
 2. **Unlimited Generations:** The schema supports arbitrary generational depth (starting at Generation 19 with Sirapati Rishi, Generation 20 with his six children, Generations 21–22 from archival import, and Generations 23+ via submissions) without schema changes or nested JSON blobs.
-3. **Bansha Number as Text:** Family-assigned Bansha numbers are stored as `text` (`bansha_number`) and are **never** used as database primary keys or foreign keys.
+3. **Bamsa Number as Text:** Family-assigned Bamsa numbers are stored as `text` (`bansha_number`) and are **never** used as database primary keys or foreign keys.
 4. **Public/Private Separation:** Public biographical data lives in `persons`; sensitive contact details live in `person_private_details` with strict admin-only RLS.
 5. **Auditability:** All administrative approvals and modifications are recorded in `audit_logs`.
 
@@ -13,7 +13,7 @@
 ### 1. `persons`
 Canonical record for every approved (or archived) family member.
 - `id` (`uuid`, PK) — Immutable database identity.
-- `bansha_number` (`text`, nullable) — Family-assigned Bansha identifier.
+- `bansha_number` (`text`, nullable) — Family-assigned Bamsa identifier.
 - `generation_number` (`integer`, not null) — Generation index (e.g., `19` for Sirapati Rishi).
 - `parent_id` (`uuid`, nullable, FK -> `persons.id`) — Biological or designated lineage parent.
 - `full_name` (`text`, not null)
