@@ -1,171 +1,381 @@
 import * as React from 'react';
-import { CheckCircle2 } from 'lucide-react';
-import { DEMO_FAMILY_MEMBERS, getMemberDisplayName } from '@/data/demo-family';
-import { formatLocaleNumber, useLanguage } from '@/hooks/use-language';
+import { ArrowLeft, ArrowRight, CheckCircle2 } from 'lucide-react';
+import { PUBLIC_ROUTES } from '@/constants/routes';
+import { getDemoChildren, getDemoMemberById } from '@/data/demo-family';
+import { useLanguage } from '@/hooks/use-language';
+import { isSupabaseConfigured } from '@/lib/config/env';
+import { createSubmission } from '@/services/submissions.service';
+import { StepAncestorSelect } from './StepAncestorSelect';
+import { StepBranchSelect } from './StepBranchSelect';
+import { StepMissingGenerations } from './StepMissingGenerations';
+import { StepPersonalDetails } from './StepPersonalDetails';
+import { StepProgressBar } from './StepProgressBar';
+import { StepReviewSubmit } from './StepReviewSubmit';
+import type { ApplicantContact, DraftGenerationMember, RegistrationStep } from './types';
+
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function createDraftMember(generationNo: number): DraftGenerationMember {
+  return {
+    clientId: crypto.randomUUID(),
+    generationNo,
+    fullName: '',
+    fullNameNe: '',
+    birthDate: '',
+    birthDatePrecision: 'unknown',
+    livingStatus: 'living',
+  };
+}
 
 export function ContributePageView() {
-  const { language, t } = useLanguage();
-  const [previewSubmitted, setPreviewSubmitted] = React.useState(false);
+  const { t } = useLanguage();
 
-  const sixBranches = DEMO_FAMILY_MEMBERS.filter((m) => m.generationNo === 20);
+  const [currentStep, setCurrentStep] = React.useState<RegistrationStep>(1);
+  const [maxCompletedStep, setMaxCompletedStep] = React.useState<number>(0);
+
+  // Step 1 & 2 state: ordered IDs starting at selected 20th-gen branch
+  const [ancestorChain, setAncestorChain] = React.useState<string[]>([]);
+  const [stepError, setStepError] = React.useState<string | null>(null);
+  const [showStep4Validation, setShowStep4Validation] = React.useState(false);
+
+  // Step 3 & 4 state
+  const [members, setMembers] = React.useState<DraftGenerationMember[]>([]);
+  const [contact, setContact] = React.useState<ApplicantContact>({ email: '', phone: '' });
+
+  // Step 5 submission state
+  const [isSubmitting, setIsSubmitting] = React.useState(false);
+  const [submitError, setSubmitError] = React.useState<string | null>(null);
+  const [submittedRefId, setSubmittedRefId] = React.useState<string | null>(null);
+
+  const selectedBranchId = ancestorChain[0] ?? null;
+  const anchorAncestorId = ancestorChain[ancestorChain.length - 1] ?? null;
+  const anchorAncestor = anchorAncestorId ? getDemoMemberById(anchorAncestorId) : undefined;
+
+  // Ensure Step 3 always starts with at least 1 generation directly below anchorAncestor
+  const syncMembersToAnchor = React.useCallback((anchorGen: number) => {
+    setMembers((prev) => {
+      const startGen = anchorGen + 1;
+      if (prev.length === 0) {
+        return [createDraftMember(startGen)];
+      }
+      return prev.map((item, index) => ({
+        ...item,
+        generationNo: startGen + index,
+      }));
+    });
+  }, []);
+
+  const handleSelectBranch = (branchId: string) => {
+    setStepError(null);
+    if (branchId !== selectedBranchId) {
+      setAncestorChain([branchId]);
+    }
+  };
+
+  const handleChangeAncestorChain = (nextChain: string[]) => {
+    setStepError(null);
+    setAncestorChain(nextChain);
+  };
+
+  const handleAddGeneration = () => {
+    if (!anchorAncestor) return;
+    setMembers((prev) => {
+      const nextGen =
+        prev.length > 0
+          ? (prev[prev.length - 1]?.generationNo ?? anchorAncestor.generationNo) + 1
+          : anchorAncestor.generationNo + 1;
+      return [...prev, createDraftMember(nextGen)];
+    });
+  };
+
+  const handleRemoveLastGeneration = () => {
+    setMembers((prev) => (prev.length > 1 ? prev.slice(0, -1) : prev));
+  };
+
+  const handleUpdateMember = (clientId: string, patch: Partial<DraftGenerationMember>) => {
+    setMembers((prev) =>
+      prev.map((m) => (m.clientId === clientId ? { ...m, ...patch } : m))
+    );
+  };
+
+  const handleUpdateContact = (patch: Partial<ApplicantContact>) => {
+    setContact((prev) => ({ ...prev, ...patch }));
+  };
+
+  const handleContinue = () => {
+    setStepError(null);
+
+    if (currentStep === 1) {
+      if (!selectedBranchId) {
+        setStepError(t.contribute.selectBranchError);
+        return;
+      }
+      setMaxCompletedStep((m) => Math.max(m, 1));
+      setCurrentStep(2);
+      return;
+    }
+
+    if (currentStep === 2) {
+      if (!anchorAncestor) {
+        setStepError(t.contribute.selectAncestorError);
+        return;
+      }
+      // If 20th-gen branch has recorded 21st-gen children and none was selected yet, require selecting 21st-gen
+      const branchHasChildren = selectedBranchId
+        ? getDemoChildren(selectedBranchId).length > 0
+        : false;
+      if (branchHasChildren && ancestorChain.length < 2) {
+        setStepError(t.contribute.selectAncestorError);
+        return;
+      }
+      syncMembersToAnchor(anchorAncestor.generationNo);
+      setMaxCompletedStep((m) => Math.max(m, 2));
+      setCurrentStep(3);
+      return;
+    }
+
+    if (currentStep === 3) {
+      setMaxCompletedStep((m) => Math.max(m, 3));
+      setShowStep4Validation(false);
+      setCurrentStep(4);
+      return;
+    }
+
+    if (currentStep === 4) {
+      setShowStep4Validation(true);
+      const hasInvalidName = members.some((m) => m.fullName.trim().length < 2);
+      if (hasInvalidName) {
+        setStepError(t.contribute.requiredFieldError);
+        return;
+      }
+      const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact.email.trim());
+      if (!emailValid) {
+        setStepError(t.contribute.invalidEmailError);
+        return;
+      }
+      setMaxCompletedStep((m) => Math.max(m, 4));
+      setCurrentStep(5);
+    }
+  };
+
+  const handleBack = () => {
+    setStepError(null);
+    if (currentStep > 1) {
+      setCurrentStep((s) => (s - 1) as RegistrationStep);
+    }
+  };
+
+  const handleSubmit = async () => {
+    if (!anchorAncestor || members.length === 0) return;
+
+    const applicant = members[members.length - 1];
+    if (!applicant) return;
+
+    setIsSubmitting(true);
+    setSubmitError(null);
+
+    try {
+      const targetParentUuid = UUID_REGEX.test(anchorAncestor.id) ? anchorAncestor.id : null;
+
+      if (isSupabaseConfigured()) {
+        const submission = await createSubmission({
+          submitterName: applicant.fullName.trim(),
+          submitterEmail: contact.email.trim(),
+          submitterPhone: contact.phone.trim() || null,
+          targetParentPersonId: targetParentUuid,
+          members: members.map((member, index) => ({
+            fullName: member.fullName.trim(),
+            generationNumber: member.generationNo,
+            parentPersonId: index === 0 ? targetParentUuid : null,
+            birthDate: member.birthDate.trim() || null,
+            birthDatePrecision: member.birthDatePrecision,
+            contactEmail: index === members.length - 1 ? contact.email.trim() : null,
+            contactPhone:
+              index === members.length - 1 ? contact.phone.trim() || null : null,
+          })),
+        });
+        setSubmittedRefId(submission.id);
+      } else {
+        setSubmittedRefId(crypto.randomUUID());
+      }
+    } catch (err) {
+      setSubmitError(err instanceof Error ? err.message : t.contribute.submitErrorFallback);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleReset = () => {
+    setCurrentStep(1);
+    setMaxCompletedStep(0);
+    setAncestorChain([]);
+    setMembers([]);
+    setContact({ email: '', phone: '' });
+    setStepError(null);
+    setSubmitError(null);
+    setSubmittedRefId(null);
+    setShowStep4Validation(false);
+  };
+
+  if (submittedRefId) {
+    return (
+      <div className="mx-auto max-w-3xl px-4 py-14 sm:px-6 lg:px-8">
+        <div className="rounded-lg border border-brand-border bg-brand-surface p-8 text-center sm:p-10">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-brand-accent/40 bg-brand-accent/10 text-brand-accent">
+            <CheckCircle2 className="h-6 w-6" aria-hidden="true" />
+          </div>
+          <h1 className="mt-4 text-2xl font-bold text-brand-primary sm:text-3xl">
+            {t.contribute.submittedTitle}
+          </h1>
+          <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-brand-muted">
+            {t.contribute.submittedDesc}
+          </p>
+
+          <div className="mt-6 inline-flex items-center gap-2 rounded-md border border-brand-border bg-brand-bg px-4 py-2 text-xs">
+            <span className="text-brand-muted">{t.contribute.submissionRefLabel}:</span>
+            <code className="font-mono font-semibold text-brand-primary">
+              {submittedRefId.slice(0, 8).toUpperCase()}
+            </code>
+          </div>
+
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+            <button
+              type="button"
+              onClick={handleReset}
+              className="inline-flex h-10 items-center justify-center rounded-md border border-brand-border bg-brand-surface px-4 text-sm font-medium text-brand-primary hover:border-brand-accent"
+            >
+              {t.contribute.registerAnotherBtn}
+            </button>
+            <a
+              href={PUBLIC_ROUTES.familyTree}
+              className="inline-flex h-10 items-center justify-center rounded-md bg-brand-primary px-5 text-sm font-medium text-brand-surface no-underline hover:bg-brand-primary/90"
+            >
+              {t.contribute.viewTreeBtn}
+            </a>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8">
-      <header className="border-b border-brand-border pb-8">
-        <div className="inline-flex items-center gap-2 rounded-sm border border-brand-accent/40 bg-brand-accent/10 px-2.5 py-1 text-xs font-medium text-brand-primary">
-          {t.contribute.previewBadge}
-        </div>
-        <h1 className="mt-3 text-3xl font-bold text-brand-primary sm:text-4xl">
+    <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
+      {/* Page Header */}
+      <header className="border-b border-brand-border pb-6">
+        <p className="text-xs font-semibold uppercase tracking-widest text-brand-accent">
+          {t.contribute.eyebrow}
+        </p>
+        <h1 className="mt-2 text-3xl font-bold tracking-tight text-brand-primary sm:text-4xl">
           {t.contribute.title}
         </h1>
-        <p className="mt-3 max-w-2xl text-sm leading-relaxed text-brand-muted sm:text-base">
+        <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-brand-muted sm:text-base">
           {t.contribute.subtitle}
         </p>
       </header>
 
-      {/* 3-Step Guide */}
-      <section className="mt-10">
-        <h2 className="text-xl font-semibold text-brand-primary">
-          {t.contribute.howItWorksTitle}
-        </h2>
-        <div className="mt-5 grid gap-4 md:grid-cols-3">
-          {(t.contribute.steps as readonly { step: string; title: string; description: string }[]).map((item) => (
-            <div
-              key={item.step}
-              className="rounded-lg border border-brand-border bg-brand-surface p-5"
-            >
-              <span className="text-xs font-bold tracking-wider text-brand-accent">
-                {item.step}
-              </span>
-              <h3 className="mt-2 text-base font-semibold text-brand-primary">{item.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-brand-muted">
-                {item.description}
-              </p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* Mock Registration Form Preview */}
-      <section className="mt-10 rounded-lg border border-brand-border bg-brand-surface p-6 sm:p-8">
-        <h2 className="text-xl font-semibold text-brand-primary">
-          {t.contribute.formPreviewTitle}
-        </h2>
-        <p className="mt-1 text-sm text-brand-muted">{t.contribute.formPreviewDesc}</p>
-
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            setPreviewSubmitted(true);
+      {/* Multi-Step Progress Indicator */}
+      <div className="mt-6">
+        <StepProgressBar
+          currentStep={currentStep}
+          maxCompletedStep={maxCompletedStep}
+          onStepClick={(step) => {
+            setStepError(null);
+            setCurrentStep(step);
           }}
-          className="mt-6 space-y-5"
-        >
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div>
-              <label htmlFor="preview-submitter" className="block text-sm font-medium text-brand-primary">
-                {t.contribute.submitterName}
-              </label>
-              <input
-                id="preview-submitter"
-                type="text"
-                defaultValue="Demo Submitter"
-                className="mt-1.5 h-10 w-full rounded-md border border-brand-border bg-brand-bg px-3 text-sm text-brand-text"
-              />
-            </div>
+        />
+      </div>
 
-            <div>
-              <label htmlFor="preview-email" className="block text-sm font-medium text-brand-primary">
-                {t.contribute.submitterEmail}
-              </label>
-              <input
-                id="preview-email"
-                type="email"
-                defaultValue="family@example.org"
-                className="mt-1.5 h-10 w-full rounded-md border border-brand-border bg-brand-bg px-3 text-sm text-brand-text"
-              />
-            </div>
+      {/* Active Step Card */}
+      <main className="mt-6 rounded-lg border border-brand-border bg-brand-surface p-5 sm:p-8">
+        {currentStep === 1 && (
+          <StepBranchSelect
+            selectedBranchId={selectedBranchId}
+            onSelectBranch={handleSelectBranch}
+          />
+        )}
+
+        {currentStep === 2 && (
+          <StepAncestorSelect
+            selectedAncestorChain={ancestorChain}
+            onChangeChain={handleChangeAncestorChain}
+          />
+        )}
+
+        {currentStep === 3 && anchorAncestor && (
+          <StepMissingGenerations
+            anchorAncestor={anchorAncestor}
+            members={members}
+            onAddGeneration={handleAddGeneration}
+            onRemoveLastGeneration={handleRemoveLastGeneration}
+          />
+        )}
+
+        {currentStep === 4 && anchorAncestor && (
+          <StepPersonalDetails
+            anchorAncestor={anchorAncestor}
+            members={members}
+            contact={contact}
+            showValidation={showStep4Validation}
+            onUpdateMember={handleUpdateMember}
+            onUpdateContact={handleUpdateContact}
+          />
+        )}
+
+        {currentStep === 5 && anchorAncestor && (
+          <StepReviewSubmit
+            anchorAncestor={anchorAncestor}
+            members={members}
+            contact={contact}
+            submitError={submitError}
+            onJumpToStep={(step) => {
+              setStepError(null);
+              setCurrentStep(step);
+            }}
+          />
+        )}
+
+        {stepError && (
+          <div
+            role="alert"
+            className="mt-5 rounded-md border border-brand-accent bg-brand-accent/10 px-4 py-2.5 text-xs font-medium text-brand-primary"
+          >
+            {stepError}
           </div>
+        )}
 
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div>
-              <label htmlFor="preview-branch" className="block text-sm font-medium text-brand-primary">
-                {t.contribute.branchSelect}
-              </label>
-              <select
-                id="preview-branch"
-                className="mt-1.5 h-10 w-full rounded-md border border-brand-border bg-brand-bg px-3 text-sm text-brand-text"
-              >
-                {sixBranches.map((branch) => (
-                  <option key={branch.id} value={branch.id}>
-                    {getMemberDisplayName(branch, language)} ({branch.bangshaNumber})
-                  </option>
-                ))}
-              </select>
-            </div>
+        {/* Navigation Footer */}
+        <div className="mt-8 flex items-center justify-between border-t border-brand-border pt-5">
+          <button
+            type="button"
+            onClick={handleBack}
+            disabled={currentStep === 1 || isSubmitting}
+            className="inline-flex h-10 items-center gap-2 rounded-md border border-brand-border bg-brand-surface px-4 text-sm font-medium text-brand-primary transition-colors hover:border-brand-accent disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            {t.contribute.backBtn}
+          </button>
 
-            <div>
-              <label htmlFor="preview-gen" className="block text-sm font-medium text-brand-primary">
-                {t.contribute.generationSelect}
-              </label>
-              <select
-                id="preview-gen"
-                className="mt-1.5 h-10 w-full rounded-md border border-brand-border bg-brand-bg px-3 text-sm text-brand-text"
-              >
-                {[23, 24, 25, 26].map((gen) => (
-                  <option key={gen} value={gen}>
-                    {t.tree.generationPrefix} {formatLocaleNumber(gen, language)}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div>
-              <label htmlFor="preview-member" className="block text-sm font-medium text-brand-primary">
-                {t.contribute.memberName}
-              </label>
-              <input
-                id="preview-member"
-                type="text"
-                defaultValue="Demo Descendant"
-                className="mt-1.5 h-10 w-full rounded-md border border-brand-border bg-brand-bg px-3 text-sm text-brand-text"
-              />
-            </div>
-
-            <div>
-              <label htmlFor="preview-dob" className="block text-sm font-medium text-brand-primary">
-                {t.contribute.dobInput}
-              </label>
-              <input
-                id="preview-dob"
-                type="text"
-                defaultValue="1998 (AD)"
-                className="mt-1.5 h-10 w-full rounded-md border border-brand-border bg-brand-bg px-3 text-sm text-brand-text"
-              />
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-4 pt-2">
+          {currentStep < 5 ? (
             <button
-              type="submit"
-              className="inline-flex h-10 items-center justify-center rounded-md bg-brand-primary px-5 text-sm font-medium text-brand-surface hover:bg-brand-primary/90"
+              type="button"
+              onClick={handleContinue}
+              className="inline-flex h-10 items-center gap-2 rounded-md bg-brand-primary px-5 text-sm font-medium text-brand-surface transition-colors hover:bg-brand-primary/90"
             >
-              {t.contribute.previewSubmit}
+              {t.contribute.continueBtn}
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </button>
-          </div>
-
-          {previewSubmitted && (
-            <div
-              role="status"
-              className="flex items-start gap-2.5 rounded-md border border-brand-accent/40 bg-brand-accent/10 p-3.5 text-sm text-brand-primary"
+          ) : (
+            <button
+              type="button"
+              onClick={handleSubmit}
+              disabled={isSubmitting}
+              className="inline-flex h-10 items-center gap-2 rounded-md bg-brand-primary px-5 text-sm font-medium text-brand-surface transition-colors hover:bg-brand-primary/90 disabled:opacity-60"
             >
-              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-brand-accent" aria-hidden="true" />
-              <span>{t.contribute.previewSubmittedMsg}</span>
-            </div>
+              {isSubmitting ? t.contribute.submittingBtn : t.contribute.submitBtn}
+            </button>
           )}
-        </form>
-      </section>
+        </div>
+      </main>
     </div>
   );
 }
