@@ -15,6 +15,7 @@ import { ADMIN_ROUTES, PUBLIC_ROUTES } from '@/constants/routes';
 import { useLanguage } from '@/hooks/use-language';
 import { useAdminAuth } from '@/hooks/use-admin-auth';
 import { LanguageSwitch } from '@/components/navigation/LanguageSwitch';
+import { ShellAuthSkeleton } from '@/components/admin/AdminSkeletons';
 import { cn } from '@/lib/utils/cn';
 
 interface AdminShellProps {
@@ -24,11 +25,11 @@ interface AdminShellProps {
 
 export function AdminShell({ currentPath, children }: AdminShellProps) {
   const { t } = useLanguage();
-  const { session, adminProfile, loading, signOut } = useAdminAuth();
+  const { session, adminProfile, hasCachedAdmin, loading, signOut } = useAdminAuth();
   const [mobileOpen, setMobileOpen] = React.useState(false);
   const [signingOut, setSigningOut] = React.useState(false);
 
-  // Auth guard: redirect to sign-in if not authenticated
+  // Auth guard redirect
   React.useEffect(() => {
     if (!loading && !session) {
       window.location.href = ADMIN_ROUTES.signIn;
@@ -42,36 +43,12 @@ export function AdminShell({ currentPath, children }: AdminShellProps) {
   };
 
   const navItems = [
-    {
-      label: t.admin.nav.overview,
-      href: ADMIN_ROUTES.overview,
-      icon: LayoutDashboard,
-    },
-    {
-      label: t.admin.nav.submissions,
-      href: ADMIN_ROUTES.submissions,
-      icon: FileCheck2,
-    },
-    {
-      label: t.admin.nav.members,
-      href: ADMIN_ROUTES.members,
-      icon: Users,
-    },
-    {
-      label: t.admin.nav.familyTree,
-      href: ADMIN_ROUTES.familyTree,
-      icon: GitFork,
-    },
-    {
-      label: t.admin.nav.activity,
-      href: ADMIN_ROUTES.activity,
-      icon: ClipboardList,
-    },
-    {
-      label: t.admin.nav.settings,
-      href: ADMIN_ROUTES.settings,
-      icon: Settings,
-    },
+    { label: t.admin.nav.overview, href: ADMIN_ROUTES.overview, icon: LayoutDashboard },
+    { label: t.admin.nav.submissions, href: ADMIN_ROUTES.submissions, icon: FileCheck2 },
+    { label: t.admin.nav.members, href: ADMIN_ROUTES.members, icon: Users },
+    { label: t.admin.nav.familyTree, href: ADMIN_ROUTES.familyTree, icon: GitFork },
+    { label: t.admin.nav.activity, href: ADMIN_ROUTES.activity, icon: ClipboardList },
+    { label: t.admin.nav.settings, href: ADMIN_ROUTES.settings, icon: Settings },
   ];
 
   const isActive = (href: string) =>
@@ -79,17 +56,15 @@ export function AdminShell({ currentPath, children }: AdminShellProps) {
       ? currentPath === ADMIN_ROUTES.overview
       : currentPath === href || currentPath.startsWith(`${href}/`);
 
-  // Loading / unauthenticated — render nothing (redirect pending)
-  if (loading || !session) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-brand-bg">
-        <span className="text-sm text-brand-muted">{t.admin.loadingData}</span>
-      </div>
-    );
-  }
+  // Before session resolves and no cache: render nothing (brief moment, then redirect)
+  if (!loading && !session) return null;
+
+  // Show skeleton chrome only on cold first load (no cached profile)
+  const showAuthSkeleton = loading && !hasCachedAdmin;
 
   return (
     <div className="flex min-h-screen flex-col bg-brand-bg">
+      {/* ─── Top bar ─────────────────────────────────────────────────────── */}
       <header className="sticky top-0 z-40 border-b border-brand-border bg-brand-surface">
         <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
@@ -97,14 +72,10 @@ export function AdminShell({ currentPath, children }: AdminShellProps) {
               type="button"
               aria-expanded={mobileOpen}
               aria-label={mobileOpen ? t.nav.closeMenu : t.nav.openMenu}
-              onClick={() => setMobileOpen((prev) => !prev)}
+              onClick={() => setMobileOpen((p) => !p)}
               className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-brand-border text-brand-primary lg:hidden"
             >
-              {mobileOpen ? (
-                <X className="h-4 w-4" aria-hidden="true" />
-              ) : (
-                <Menu className="h-4 w-4" aria-hidden="true" />
-              )}
+              {mobileOpen ? <X className="h-4 w-4" aria-hidden /> : <Menu className="h-4 w-4" aria-hidden />}
             </button>
             <a href={ADMIN_ROUTES.overview} className="text-sm font-semibold text-brand-primary sm:text-base">
               {t.site.shortName}
@@ -117,11 +88,10 @@ export function AdminShell({ currentPath, children }: AdminShellProps) {
           <div className="flex items-center gap-3">
             <LanguageSwitch />
 
-            {/* Admin display name */}
             {adminProfile && (
-              <span className="hidden text-xs font-medium text-brand-muted sm:block">
+              <span className="hidden text-xs font-medium text-brand-muted sm:flex sm:items-center sm:gap-1.5">
                 {adminProfile.display_name}
-                <span className="ml-1.5 rounded-sm border border-brand-border px-1.5 py-0.5 font-mono uppercase">
+                <span className="rounded-sm border border-brand-border px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wider">
                   {adminProfile.role}
                 </span>
               </span>
@@ -131,7 +101,7 @@ export function AdminShell({ currentPath, children }: AdminShellProps) {
               href={PUBLIC_ROUTES.home}
               className="hidden items-center gap-1.5 rounded-md border border-brand-border px-2.5 py-1.5 text-xs font-medium text-brand-muted hover:bg-brand-bg hover:text-brand-primary sm:inline-flex"
             >
-              <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+              <ArrowLeft className="h-3.5 w-3.5" aria-hidden />
               {t.nav.publicSite}
             </a>
 
@@ -141,7 +111,7 @@ export function AdminShell({ currentPath, children }: AdminShellProps) {
               disabled={signingOut}
               className="inline-flex items-center gap-1.5 rounded-md border border-brand-border px-2.5 py-1.5 text-xs font-medium text-brand-muted hover:bg-brand-bg hover:text-brand-primary disabled:opacity-50"
             >
-              <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+              <LogOut className="h-3.5 w-3.5" aria-hidden />
               <span className="hidden sm:block">{t.admin.logout}</span>
             </button>
           </div>
@@ -149,9 +119,9 @@ export function AdminShell({ currentPath, children }: AdminShellProps) {
       </header>
 
       <div className="mx-auto flex w-full max-w-7xl flex-1 gap-6 px-4 py-6 sm:px-6 lg:px-8">
-        {/* Desktop Sidebar */}
+        {/* ─── Desktop Sidebar ───────────────────────────────────────────── */}
         <aside className="hidden w-56 shrink-0 lg:block">
-          <nav aria-label="Administrative navigation" className="sticky top-20 space-y-1">
+          <nav aria-label="Administrative navigation" className="sticky top-20 space-y-0.5">
             {navItems.map((item) => {
               const Icon = item.icon;
               const active = isActive(item.href);
@@ -161,13 +131,13 @@ export function AdminShell({ currentPath, children }: AdminShellProps) {
                   href={item.href}
                   aria-current={active ? 'page' : undefined}
                   className={cn(
-                    'flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium transition-colors',
+                    'flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium transition-colors duration-100',
                     active
                       ? 'bg-brand-primary text-brand-surface'
                       : 'text-brand-muted hover:bg-brand-surface hover:text-brand-primary'
                   )}
                 >
-                  <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <Icon className="h-4 w-4 shrink-0" aria-hidden />
                   <span>{item.label}</span>
                 </a>
               );
@@ -175,7 +145,7 @@ export function AdminShell({ currentPath, children }: AdminShellProps) {
           </nav>
         </aside>
 
-        {/* Mobile Sidebar Drawer */}
+        {/* ─── Mobile drawer ─────────────────────────────────────────────── */}
         {mobileOpen && (
           <div
             className="fixed inset-0 top-14 z-30 bg-brand-primary/20 lg:hidden"
@@ -185,7 +155,7 @@ export function AdminShell({ currentPath, children }: AdminShellProps) {
               className="h-full w-64 border-r border-brand-border bg-brand-surface p-4"
               onClick={(e) => e.stopPropagation()}
             >
-              <nav aria-label="Mobile administrative navigation" className="space-y-1">
+              <nav aria-label="Mobile administrative navigation" className="space-y-0.5">
                 {navItems.map((item) => {
                   const Icon = item.icon;
                   const active = isActive(item.href);
@@ -202,7 +172,7 @@ export function AdminShell({ currentPath, children }: AdminShellProps) {
                           : 'text-brand-muted hover:bg-brand-bg hover:text-brand-primary'
                       )}
                     >
-                      <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      <Icon className="h-4 w-4 shrink-0" aria-hidden />
                       <span>{item.label}</span>
                     </a>
                   );
@@ -211,7 +181,7 @@ export function AdminShell({ currentPath, children }: AdminShellProps) {
                   href={PUBLIC_ROUTES.home}
                   className="mt-4 flex items-center gap-2 rounded-md border border-brand-border px-3 py-2 text-xs font-medium text-brand-muted"
                 >
-                  <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                  <ArrowLeft className="h-3.5 w-3.5" aria-hidden />
                   {t.nav.publicSite}
                 </a>
               </nav>
@@ -219,8 +189,9 @@ export function AdminShell({ currentPath, children }: AdminShellProps) {
           </div>
         )}
 
+        {/* ─── Main content ──────────────────────────────────────────────── */}
         <main id="main-content" className="min-w-0 flex-1 space-y-6">
-          {children}
+          {showAuthSkeleton ? <ShellAuthSkeleton /> : children}
         </main>
       </div>
     </div>

@@ -3,6 +3,7 @@ import { ArrowRight } from 'lucide-react';
 import { ADMIN_ROUTES } from '@/constants/routes';
 import { formatLocaleNumber, useLanguage } from '@/hooks/use-language';
 import { AdminShell } from '@/components/layout/AdminShell';
+import { OverviewSkeleton } from '@/components/admin/AdminSkeletons';
 import {
   getDashboardStats,
   getRecentSubmissions,
@@ -95,109 +96,103 @@ export function AdminOverviewView({ currentPath }: AdminOverviewViewProps) {
           </div>
         )}
 
-        {/* Stat cards */}
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {loading
-            ? Array.from({ length: 4 }).map((_, i) => (
-                <div key={i} className="h-24 animate-pulse rounded-lg border border-brand-border bg-brand-surface" />
-              ))
-            : statCards.map((s) => (
+        {loading ? (
+          <OverviewSkeleton />
+        ) : (
+          <>
+            {/* Stat cards */}
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {statCards.map((s) => (
                 <div key={s.label} className="rounded-lg border border-brand-border bg-brand-surface p-5">
                   <p className="text-xs font-medium text-brand-muted">{s.label}</p>
                   <p className="mt-2 text-2xl font-bold text-brand-primary">{s.value}</p>
                 </div>
               ))}
-        </div>
-
-        <div className="grid gap-6 lg:grid-cols-2">
-          {/* Recent submissions */}
-          <section className="rounded-lg border border-brand-border bg-brand-surface">
-            <div className="flex items-center justify-between border-b border-brand-border px-5 py-4">
-              <h2 className="text-base font-semibold text-brand-primary">
-                {t.admin.overview.recentSubmissions}
-              </h2>
-              <a
-                href={ADMIN_ROUTES.submissions}
-                className="inline-flex items-center gap-1 text-xs font-medium text-brand-primary hover:text-brand-accent"
-              >
-                {t.admin.overview.viewAll}
-                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-              </a>
             </div>
-            <div className="divide-y divide-brand-border">
-              {loading ? (
-                Array.from({ length: 3 }).map((_, i) => (
-                  <div key={i} className="h-14 animate-pulse px-5 py-3" />
-                ))
-              ) : recentSubs.length === 0 ? (
-                <p className="px-5 py-6 text-center text-sm text-brand-muted">
-                  {t.admin.overview.noSubmissions}
-                </p>
-              ) : (
-                recentSubs.map((sub) => (
+
+            <div className="grid gap-6 lg:grid-cols-2">
+              {/* Recent submissions */}
+              <section className="rounded-lg border border-brand-border bg-brand-surface">
+                <div className="flex items-center justify-between border-b border-brand-border px-5 py-4">
+                  <h2 className="text-base font-semibold text-brand-primary">
+                    {t.admin.overview.recentSubmissions}
+                  </h2>
                   <a
-                    key={sub.id}
-                    href={ADMIN_ROUTES.submissionDetail(sub.id)}
-                    className="flex items-center justify-between gap-4 px-5 py-3 hover:bg-brand-bg/50"
+                    href={ADMIN_ROUTES.submissions}
+                    className="inline-flex items-center gap-1 text-xs font-medium text-brand-primary hover:text-brand-accent"
                   >
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-medium text-brand-text">
-                        {sub.submitter_name}
-                      </p>
-                      <p className="text-xs text-brand-muted">
-                        {new Date(sub.created_at).toLocaleDateString()}
-                      </p>
-                    </div>
-                    <StatusBadge status={sub.status} />
+                    {t.admin.overview.viewAll}
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                   </a>
-                ))
-              )}
-            </div>
-          </section>
+                </div>
+                <div className="divide-y divide-brand-border">
+                  {recentSubs.length === 0 ? (
+                    <p className="px-5 py-6 text-center text-sm text-brand-muted">
+                      {t.admin.overview.noSubmissions}
+                    </p>
+                  ) : (
+                    recentSubs.map((sub) => (
+                      <a
+                        key={sub.id}
+                        href={ADMIN_ROUTES.submissionDetail(sub.id)}
+                        className="flex items-center justify-between gap-4 px-5 py-3 hover:bg-brand-bg/50"
+                      >
+                        <div className="min-w-0">
+                          <p className="truncate text-sm font-medium text-brand-text">
+                            {sub.submitter_name}
+                          </p>
+                          <p className="text-xs text-brand-muted">
+                            {new Date(sub.created_at).toLocaleDateString()}
+                          </p>
+                        </div>
+                        <StatusBadge status={sub.status} />
+                      </a>
+                    ))
+                  )}
+                </div>
+              </section>
 
-          {/* Recent activity */}
-          <section className="rounded-lg border border-brand-border bg-brand-surface">
-            <div className="flex items-center justify-between border-b border-brand-border px-5 py-4">
-              <h2 className="text-base font-semibold text-brand-primary">
-                {t.admin.overview.recentActivity}
-              </h2>
-              <a
-                href={ADMIN_ROUTES.activity}
-                className="inline-flex items-center gap-1 text-xs font-medium text-brand-primary hover:text-brand-accent"
-              >
-                {t.admin.overview.viewAllActivity}
-                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-              </a>
+              {/* Recent activity */}
+              <section className="rounded-lg border border-brand-border bg-brand-surface">
+                <div className="flex items-center justify-between border-b border-brand-border px-5 py-4">
+                  <h2 className="text-base font-semibold text-brand-primary">
+                    {t.admin.overview.recentActivity}
+                  </h2>
+                  <a
+                    href={ADMIN_ROUTES.activity}
+                    className="inline-flex items-center gap-1 text-xs font-medium text-brand-primary hover:text-brand-accent"
+                  >
+                    {t.admin.overview.viewAllActivity}
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </a>
+                </div>
+                <div className="divide-y divide-brand-border">
+                  {recentLogs.length === 0 ? (
+                    <p className="px-5 py-6 text-center text-sm text-brand-muted">
+                      {t.admin.overview.noActivity}
+                    </p>
+                  ) : (
+                    recentLogs.map((log) => (
+                      <div key={log.id} className="px-5 py-3">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="rounded-sm border border-brand-border px-1.5 py-0.5 font-mono text-xs text-brand-primary">
+                            {log.action}
+                          </span>
+                          <span className="text-xs text-brand-muted">
+                            {new Date(log.created_at).toLocaleDateString()}
+                          </span>
+                        </div>
+                        {log.description && (
+                          <p className="mt-0.5 truncate text-xs text-brand-muted">{log.description}</p>
+                        )}
+                      </div>
+                    ))
+                  )}
+                </div>
+              </section>
             </div>
-            <div className="divide-y divide-brand-border">
-              {loading ? (
-                Array.from({ length: 3 }).map((_, i) => (
-                  <div key={i} className="h-14 animate-pulse px-5 py-3" />
-                ))
-              ) : recentLogs.length === 0 ? (
-                <p className="px-5 py-6 text-center text-sm text-brand-muted">
-                  {t.admin.overview.noActivity}
-                </p>
-              ) : (
-                recentLogs.map((log) => (
-                  <div key={log.id} className="px-5 py-3">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="rounded-sm border border-brand-border px-1.5 py-0.5 font-mono text-xs text-brand-primary">
-                        {log.action}
-                      </span>
-                      <span className="text-xs text-brand-muted">
-                        {new Date(log.created_at).toLocaleDateString()}
-                      </span>
-                    </div>
-                    {log.description && (
-                      <p className="mt-0.5 truncate text-xs text-brand-muted">{log.description}</p>
-                    )}
-                  </div>
-                ))
-              )}
-            </div>
-          </section>
-        </div>
+          </>
+        )}
       </div>
     </AdminShell>
   );

@@ -4,6 +4,7 @@ import { ADMIN_ROUTES } from '@/constants/routes';
 import { useLanguage } from '@/hooks/use-language';
 import { AdminShell } from '@/components/layout/AdminShell';
 import { getPersonById, updatePersonAdmin, type PersonDetail } from '@/services/admin.service';
+import { DetailPageSkeleton } from '@/components/admin/AdminSkeletons';
 
 interface AdminMemberDetailViewProps {
   currentPath: string;
@@ -136,7 +137,7 @@ export function AdminMemberDetailView({ currentPath }: AdminMemberDetailViewProp
         )}
 
         {loading ? (
-          <div className="h-64 animate-pulse rounded-lg border border-brand-border bg-brand-surface" />
+          <DetailPageSkeleton />
         ) : !detail ? (
           <div className="rounded-lg border border-brand-border bg-brand-surface p-8 text-center text-sm text-brand-muted">
             {t.admin.emptyState}

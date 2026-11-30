@@ -61,3 +61,30 @@
     outline-offset: 2px;
   }
 }
+
+@keyframes archive-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    rgb(228 222 210 / 0.45) 0%,
+    rgb(246 243 236 / 0.85) 50%,
+    rgb(228 222 210 / 0.45) 100%
+  );
+  background-size: 200% 100%;
+  animation: archive-shimmer 1.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-shimmer {
+    animation: none;
+    background: rgb(228 222 210 / 0.5);
+  }
+}

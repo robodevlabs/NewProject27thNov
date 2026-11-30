@@ -2,6 +2,7 @@ import * as React from 'react';
 import { Search } from 'lucide-react';
 import { formatLocaleNumber, useLanguage } from '@/hooks/use-language';
 import { AdminShell } from '@/components/layout/AdminShell';
+import { TableRowsSkeleton } from '@/components/admin/AdminSkeletons';
 import { listSubmissions } from '@/services/admin.service';
 import { ADMIN_ROUTES } from '@/constants/routes';
 import type { SubmissionWithMemberCount } from '@/types/genealogy';
@@ -145,24 +146,21 @@ export function AdminSubmissionsView({ currentPath }: AdminSubmissionsViewProps)
                 <th className="px-4 py-3" />
               </tr>
             </thead>
-            <tbody className="divide-y divide-brand-border">
-              {loading
-                ? Array.from({ length: 5 }).map((_, i) => (
-                    <tr key={i}>
-                      <td colSpan={5} className="px-4 py-3">
-                        <div className="h-5 w-full animate-pulse rounded bg-brand-border" />
-                      </td>
-                    </tr>
-                  ))
-                : data.length === 0
-                ? (
+            <tbody
+              className={cn(
+                'divide-y divide-brand-border transition-opacity duration-150',
+                loading && data.length > 0 && 'opacity-55'
+              )}
+            >
+              {loading && data.length === 0 ? (
+                <TableRowsSkeleton rows={5} cols={5} />
+              ) : data.length === 0 ? (
                     <tr>
                       <td colSpan={5} className="px-4 py-10 text-center text-sm text-brand-muted">
                         {t.admin.emptyState}
                       </td>
                     </tr>
-                  )
-                : data.map((sub) => (
+                  ) : data.map((sub) => (
                     <tr key={sub.id} className="hover:bg-brand-bg/40">
                       <td className="px-4 py-3">
                         <p className="font-medium text-brand-text">{sub.submitter_name}</p>

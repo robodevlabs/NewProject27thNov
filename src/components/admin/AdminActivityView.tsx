@@ -4,6 +4,8 @@ import { formatLocaleNumber, useLanguage } from '@/hooks/use-language';
 import { AdminShell } from '@/components/layout/AdminShell';
 import { listAuditLogs } from '@/services/admin.service';
 import type { AuditLog } from '@/types/genealogy';
+import { TableRowsSkeleton } from '@/components/admin/AdminSkeletons';
+import { cn } from '@/lib/utils/cn';
 
 interface AdminActivityViewProps {
   currentPath: string;
@@ -126,15 +128,14 @@ export function AdminActivityView({ currentPath }: AdminActivityViewProps) {
                 <th className="px-4 py-3 font-medium">{t.admin.activity.columns.actor}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-brand-border">
-              {loading ? (
-                Array.from({ length: 5 }).map((_, i) => (
-                  <tr key={i}>
-                    <td colSpan={5} className="px-4 py-3">
-                      <div className="h-5 animate-pulse rounded bg-brand-border" />
-                    </td>
-                  </tr>
-                ))
+            <tbody
+              className={cn(
+                'divide-y divide-brand-border transition-opacity duration-150',
+                loading && data.length > 0 && 'opacity-50'
+              )}
+            >
+              {loading && data.length === 0 ? (
+                <TableRowsSkeleton rows={8} cols={5} />
               ) : data.length === 0 ? (
                 <tr>
                   <td colSpan={5} className="px-4 py-10 text-center text-sm text-brand-muted">

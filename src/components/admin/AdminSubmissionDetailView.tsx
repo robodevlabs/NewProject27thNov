@@ -11,6 +11,7 @@ import {
   type SubmissionDetail,
 } from '@/services/admin.service';
 import type { SubmissionMember } from '@/types/genealogy';
+import { DetailPageSkeleton } from '@/components/admin/AdminSkeletons';
 import { cn } from '@/lib/utils/cn';
 
 interface AdminSubmissionDetailViewProps {
@@ -236,7 +237,7 @@ export function AdminSubmissionDetailView({ currentPath }: AdminSubmissionDetail
         )}
 
         {loading ? (
-          <div className="h-48 animate-pulse rounded-lg border border-brand-border bg-brand-surface" />
+          <DetailPageSkeleton />
         ) : !detail ? (
           <div className="rounded-lg border border-brand-border bg-brand-surface p-8 text-center text-sm text-brand-muted">
             {t.admin.emptyState}
