@@ -1,0 +1,11 @@
+---
+import PublicLayout from '@/layouts/PublicLayout.astro';
+import { ContributePageView } from '@/components/registration/ContributePageView';
+---
+
+<PublicLayout
+  title="Contribute"
+  description="Register missing generations or family branches for review."
+>
+  <ContributePageView client:load />
+</PublicLayout>

@@ -1,0 +1,30 @@
+---
+import { ADMIN_ROUTES, PUBLIC_ROUTES } from '@/constants/routes';
+import { SITE_CONFIG } from '@/constants/site';
+---
+
+<footer class="border-t border-archive-border bg-archive-muted/50">
+  <div class="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-10 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
+    <div class="space-y-1">
+      <p class="font-serif text-base font-medium text-archive-ink">{SITE_CONFIG.name}</p>
+      <p class="max-w-xl text-sm text-archive-ink-muted">
+        Long-term digital genealogy archive. Maintained with {SITE_CONFIG.organization}.
+      </p>
+    </div>
+
+    <nav aria-label="Footer navigation" class="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
+      <a href={PUBLIC_ROUTES.history} class="text-archive-ink-muted hover:text-archive-ink">
+        History
+      </a>
+      <a href={PUBLIC_ROUTES.familyTree} class="text-archive-ink-muted hover:text-archive-ink">
+        Family Tree
+      </a>
+      <a href={PUBLIC_ROUTES.contribute} class="text-archive-ink-muted hover:text-archive-ink">
+        Contribute
+      </a>
+      <a href={ADMIN_ROUTES.signIn} class="text-archive-ink-subtle hover:text-archive-ink">
+        Admin Portal
+      </a>
+    </nav>
+  </div>
+</footer>

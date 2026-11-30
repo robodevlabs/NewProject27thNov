@@ -1,0 +1,9 @@
+---
+import PublicLayout from '@/layouts/PublicLayout.astro';
+import { HomePageView } from '@/components/history/HomePageView';
+import { SITE_CONFIG } from '@/constants/site';
+---
+
+<PublicLayout title={SITE_CONFIG.name} description={SITE_CONFIG.description}>
+  <HomePageView client:load />
+</PublicLayout>

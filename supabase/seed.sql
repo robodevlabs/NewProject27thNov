@@ -1,0 +1,4 @@
+-- Seed file placeholder for Basistra Rishi Banshawali.
+-- Verified family records for Generations 19–22 (starting with Sirapati Rishi)
+-- will be imported here or via a dedicated import migration once provided.
+-- Do not insert fabricated or placeholder family records.

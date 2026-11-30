@@ -1,0 +1,11 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { FamilyTreeExplorer } from '@/components/family-tree/FamilyTreeExplorer';
+---
+
+<BaseLayout
+  title="Family Tree"
+  description="Interactive genealogy explorer for Basistra Rishi Banshawali (Generations 19–26)."
+>
+  <FamilyTreeExplorer client:load />
+</BaseLayout>

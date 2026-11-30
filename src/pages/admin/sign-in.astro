@@ -1,0 +1,51 @@
+---
+import AdminLayout from '@/layouts/AdminLayout.astro';
+import { PUBLIC_ROUTES } from '@/constants/routes';
+---
+
+<AdminLayout title="Admin Sign In">
+  <div class="flex min-h-screen items-center justify-center px-4 py-16 bg-brand-bg">
+    <div class="w-full max-w-sm rounded-lg border border-brand-border bg-brand-surface p-8 shadow-xs">
+      <div class="mb-6 text-center">
+        <div class="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-full border border-brand-border bg-brand-bg">
+          <span class="h-2.5 w-2.5 rounded-full bg-brand-accent"></span>
+        </div>
+        <p class="text-xs font-semibold uppercase tracking-widest text-brand-accent">
+          Restricted Access
+        </p>
+        <h1 class="mt-1 text-2xl font-bold text-brand-primary">
+          Administrator Sign In
+        </h1>
+        <p class="mt-2 text-sm text-brand-muted">
+          Authentication is handled via Supabase Auth and verified against the
+          <code class="font-mono text-xs">admin_users</code> table.
+          Simulated sign-in is intentionally omitted.
+        </p>
+      </div>
+
+      <div class="space-y-4 opacity-60 pointer-events-none" aria-hidden="true">
+        <div>
+          <label class="block text-sm font-medium text-brand-primary mb-1">Email address</label>
+          <input type="email" placeholder="admin@example.org"
+            class="h-10 w-full rounded-md border border-brand-border bg-brand-bg px-3 text-sm text-brand-text" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-brand-primary mb-1">Password</label>
+          <input type="password" placeholder="••••••••"
+            class="h-10 w-full rounded-md border border-brand-border bg-brand-bg px-3 text-sm text-brand-text" />
+        </div>
+        <button disabled
+          class="h-10 w-full rounded-md bg-brand-primary text-sm font-medium text-brand-surface opacity-50">
+          Sign In (Disabled — Phase 4)
+        </button>
+      </div>
+
+      <div class="mt-6 border-t border-brand-border pt-5 text-center">
+        <a href={PUBLIC_ROUTES.home}
+          class="text-sm font-medium text-brand-primary hover:text-brand-accent">
+          &larr; Return to Public Archive
+        </a>
+      </div>
+    </div>
+  </div>
+</AdminLayout>

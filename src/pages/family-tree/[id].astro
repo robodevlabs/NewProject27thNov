@@ -1,0 +1,20 @@
+---
+import PublicLayout from '@/layouts/PublicLayout.astro';
+import { MemberProfileView } from '@/components/member/MemberProfileView';
+import { DEMO_FAMILY_MEMBERS } from '@/data/demo-family';
+
+export function getStaticPaths() {
+  return DEMO_FAMILY_MEMBERS.map((member) => ({
+    params: { id: member.id },
+  }));
+}
+
+const { id } = Astro.params;
+---
+
+<PublicLayout
+  title="Member Profile"
+  description="Individual family member record in Basistra Rishi Banshawali."
+>
+  <MemberProfileView client:load memberId={id ?? ''} />
+</PublicLayout>

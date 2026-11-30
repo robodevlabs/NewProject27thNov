@@ -1,0 +1,64 @@
+---
+import { ADMIN_NAV_ITEMS, ADMIN_ROUTES, PUBLIC_ROUTES } from '@/constants/routes';
+import { SITE_CONFIG } from '@/constants/site';
+import { MobileNav } from './MobileNav';
+
+interface Props {
+  currentPath: string;
+}
+
+const { currentPath } = Astro.props;
+---
+
+<header class="relative border-b border-archive-border bg-archive-surface">
+  <div class="mx-auto flex h-14 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+    <div class="flex items-center gap-3">
+      <a href={ADMIN_ROUTES.overview} class="font-serif text-base font-semibold text-archive-ink">
+        {SITE_CONFIG.shortName}
+      </a>
+      <span class="rounded-sm border border-archive-border bg-archive-muted px-2 py-0.5 text-xs font-medium text-archive-ink-muted">
+        Admin
+      </span>
+    </div>
+
+    <nav aria-label="Administrative navigation" class="hidden md:flex md:items-center md:gap-1">
+      {
+        ADMIN_NAV_ITEMS.map((item) => {
+          const isActive =
+            item.href === ADMIN_ROUTES.overview
+              ? currentPath === ADMIN_ROUTES.overview
+              : currentPath === item.href || currentPath.startsWith(`${item.href}/`);
+
+          return (
+            <a
+              href={item.href}
+              aria-current={isActive ? 'page' : undefined}
+              class:list={[
+                'rounded-md px-3 py-1.5 text-sm font-medium transition-colors',
+                isActive
+                  ? 'bg-archive-accent-soft text-archive-accent'
+                  : 'text-archive-ink-muted hover:bg-archive-muted hover:text-archive-ink',
+              ]}
+            >
+              {item.label}
+            </a>
+          );
+        })
+      }
+      <span class="mx-2 h-4 w-px bg-archive-border" aria-hidden="true"></span>
+      <a
+        href={PUBLIC_ROUTES.home}
+        class="rounded-md px-2.5 py-1.5 text-xs font-medium text-archive-ink-subtle hover:bg-archive-muted hover:text-archive-ink"
+      >
+        Public Site
+      </a>
+    </nav>
+
+    <MobileNav
+      client:load
+      items={ADMIN_NAV_ITEMS}
+      currentPath={currentPath}
+      label="Administrative navigation"
+    />
+  </div>
+</header>

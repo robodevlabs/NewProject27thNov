@@ -1,0 +1,21 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import { PublicNavbar } from '@/components/layout/PublicNavbar';
+import { PublicFooter } from '@/components/layout/PublicFooter';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const { title, description } = Astro.props;
+const currentPath = Astro.url.pathname;
+---
+
+<BaseLayout title={title} description={description}>
+  <PublicNavbar client:load currentPath={currentPath} />
+  <main id="main-content" class="flex-1">
+    <slot />
+  </main>
+  <PublicFooter client:load />
+</BaseLayout>

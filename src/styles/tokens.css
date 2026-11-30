@@ -1,0 +1,17 @@
+/*
+ * Basistra Rishi Banshawali — Brand Design Tokens
+ * Strict 7-color heritage archive palette.
+ */
+:root {
+  --brand-primary: #243447;
+  --brand-accent: #B28B50;
+  --brand-background: #F6F3EC;
+  --brand-surface: #FFFFFF;
+  --brand-text: #252525;
+  --brand-muted: #707780;
+  --brand-border: #E4DED2;
+
+  --radius-sm: 0.25rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+}

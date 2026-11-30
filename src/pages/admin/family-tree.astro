@@ -1,0 +1,8 @@
+---
+import AdminLayout from '@/layouts/AdminLayout.astro';
+import { AdminFamilyTreeView } from '@/components/admin/AdminFamilyTreeView';
+---
+
+<AdminLayout title="Admin Family Tree">
+  <AdminFamilyTreeView client:load currentPath="/admin/family-tree" />
+</AdminLayout>

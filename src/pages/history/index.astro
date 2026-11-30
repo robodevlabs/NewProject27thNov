@@ -1,0 +1,11 @@
+---
+import PublicLayout from '@/layouts/PublicLayout.astro';
+import { HistoryPageView } from '@/components/history/HistoryPageView';
+---
+
+<PublicLayout
+  title="History"
+  description="Historical archive of Sirapati Rishi and the Basistra Rishi Banshawali lineage."
+>
+  <HistoryPageView client:load />
+</PublicLayout>
