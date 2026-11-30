@@ -15,9 +15,14 @@ export async function createSubmission(input: SubmissionCreateInput): Promise<Su
   const { error: submissionError } = await supabase.from('submissions').insert({
     id: submissionId,
     submitter_name: parsed.submitterName,
+    submitter_name_ne: parsed.submitterNameNe ?? null,
     submitter_email: parsed.submitterEmail,
     submitter_phone: parsed.submitterPhone ?? null,
+    submitter_address: parsed.submitterAddress ?? null,
     target_parent_person_id: parsed.targetParentPersonId,
+    selected_branch_index: parsed.selectedBranchIndex ?? null,
+    selected_gen21_person_id: parsed.selectedGen21PersonId ?? null,
+    selected_gen22_person_id: parsed.selectedGen22PersonId ?? null,
     status: 'submitted',
   });
 
@@ -25,13 +30,26 @@ export async function createSubmission(input: SubmissionCreateInput): Promise<Su
     throw new Error(`Failed to create submission: ${submissionError.message}`);
   }
 
-  const memberRows = parsed.members.map((member) => ({
+  const memberIds = parsed.members.map(() => crypto.randomUUID());
+  const memberRows = parsed.members.map((member, index) => ({
+    id: memberIds[index],
     submission_id: submissionId,
-    parent_person_id: member.parentPersonId ?? parsed.targetParentPersonId,
+    // Proposed parents are linked to the previous submission member. The
+    // legacy parent_person_id column is only used for an approved anchor.
+    parent_person_id: index === 0 ? member.parentPersonId ?? parsed.targetParentPersonId : null,
+    parent_submission_member_id: index === 0 ? null : memberIds[index - 1],
     full_name: member.fullName,
+    full_name_ne: member.fullNameNe ?? null,
     generation_number: member.generationNumber ?? null,
     birth_date: member.birthDate ?? null,
     birth_date_precision: member.birthDatePrecision,
+    bansha_number: member.banshaNumber ?? null,
+    gender: member.gender ?? null,
+    is_living: member.isLiving ?? null,
+    biography_summary: member.biographySummary ?? null,
+    notes: member.notes ?? null,
+    pending_photo_path: member.pendingPhotoPath ?? null,
+    supporting_document_path: member.supportingDocumentPath ?? null,
     contact_email: member.contactEmail ?? null,
     contact_phone: member.contactPhone ?? null,
   }));
@@ -47,11 +65,14 @@ export async function createSubmission(input: SubmissionCreateInput): Promise<Su
   return {
     id: submissionId,
     submitter_name: parsed.submitterName,
-    submitter_name_ne: null,
+    submitter_name_ne: parsed.submitterNameNe ?? null,
     submitter_email: parsed.submitterEmail,
     submitter_phone: parsed.submitterPhone ?? null,
-    submitter_address: null,
+    submitter_address: parsed.submitterAddress ?? null,
     target_parent_person_id: parsed.targetParentPersonId,
+    selected_branch_index: parsed.selectedBranchIndex ?? null,
+    selected_gen21_person_id: parsed.selectedGen21PersonId ?? null,
+    selected_gen22_person_id: parsed.selectedGen22PersonId ?? null,
     status: 'submitted',
     reviewer_notes: null,
     correction_message: null,

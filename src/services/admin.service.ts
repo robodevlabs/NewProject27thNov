@@ -13,9 +13,15 @@ import type {
   Submission,
   SubmissionMember,
   AuditLog,
-  SubmissionWithMemberCount,
+  SubmissionListItem,
+  SubmissionPersonSummary,
 } from '@/types/genealogy';
 import type { ApprovalStatus, Database, SubmissionStatus } from '@/types/database';
+import {
+  createPrivateAssetSignedUrl,
+  getPublicPhotoUrl,
+  uploadAsset,
+} from '@/services/storage.service';
 
 // ─── Auth ────────────────────────────────────────────────────────────────────
 
@@ -84,19 +90,23 @@ export async function getRecentAuditLogs(limit = 10): Promise<AuditLog[]> {
 
 // ─── Submissions ──────────────────────────────────────────────────────────────
 
+export type SubmissionListFilter = SubmissionStatus | 'all' | 'pending_review';
+
 export interface ListSubmissionsParams {
-  status?: SubmissionStatus | 'all';
+  status?: SubmissionListFilter;
   search?: string;
   page?: number;
   pageSize?: number;
 }
+
+const PERSON_SUMMARY_COLUMNS = 'id, full_name, full_name_ne, generation_number, branch_index, bansha_number';
 
 export async function listSubmissions({
   status = 'all',
   search = '',
   page = 1,
   pageSize = 10,
-}: ListSubmissionsParams = {}): Promise<{ data: SubmissionWithMemberCount[]; count: number }> {
+}: ListSubmissionsParams = {}): Promise<{ data: SubmissionListItem[]; count: number }> {
   const supabase = getSupabaseClient();
   const from = (page - 1) * pageSize;
   const to = from + pageSize - 1;
@@ -107,27 +117,57 @@ export async function listSubmissions({
     .order('created_at', { ascending: false })
     .range(from, to);
 
-  if (status !== 'all') {
+  if (status === 'pending_review' || status === 'submitted') {
+    query = query.in('status', ['submitted', 'correction_requested']);
+  } else if (status !== 'all') {
     query = query.eq('status', status);
   }
+
   if (search.trim()) {
+    const term = search.trim();
     query = query.or(
-      `submitter_name.ilike.%${search.trim()}%,submitter_email.ilike.%${search.trim()}%`
+      `submitter_name.ilike.%${term}%,submitter_email.ilike.%${term}%,submitter_phone.ilike.%${term}%`
     );
   }
 
   const { data, error, count } = await query;
   if (error || !data) return { data: [], count: 0 };
 
-  const enriched = (data as Array<Submission & { submission_members: Array<{ count: number }> }>).map(
-    (row) => {
-      const { submission_members, ...sub } = row;
-      const memberCount = Array.isArray(submission_members)
-        ? (submission_members[0] as { count: number } | undefined)?.count ?? 0
-        : 0;
-      return { ...sub, member_count: memberCount } as SubmissionWithMemberCount;
-    }
+  const parentIds = Array.from(
+    new Set(
+      data
+        .map((row) => row.target_parent_person_id)
+        .filter((value): value is string => Boolean(value))
+    )
   );
+
+  const parentMap = new Map<string, SubmissionPersonSummary>();
+  if (parentIds.length > 0) {
+    const { data: parents } = await supabase
+      .from('persons')
+      .select(PERSON_SUMMARY_COLUMNS)
+      .in('id', parentIds);
+
+    for (const parent of parents ?? []) {
+      parentMap.set(parent.id, parent as SubmissionPersonSummary);
+    }
+  }
+
+  const enriched = (
+    data as Array<Submission & { submission_members: Array<{ count: number }> }>
+  ).map((row) => {
+    const { submission_members, ...sub } = row;
+    const memberCount = Array.isArray(submission_members)
+      ? (submission_members[0] as { count: number } | undefined)?.count ?? 0
+      : 0;
+    return {
+      ...sub,
+      member_count: memberCount,
+      parent_person: sub.target_parent_person_id
+        ? parentMap.get(sub.target_parent_person_id) ?? null
+        : null,
+    } as SubmissionListItem;
+  });
 
   return { data: enriched, count: count ?? 0 };
 }
@@ -135,6 +175,10 @@ export async function listSubmissions({
 export interface SubmissionDetail extends Submission {
   members: SubmissionMember[];
   parent_person: PublicPerson | null;
+  ancestors: PublicPerson[];
+  selected_gen21_person: PublicPerson | null;
+  selected_gen22_person: PublicPerson | null;
+  approved_persons_exist: boolean;
 }
 
 export async function getSubmissionById(id: string): Promise<SubmissionDetail | null> {
@@ -152,7 +196,8 @@ export async function getSubmissionById(id: string): Promise<SubmissionDetail | 
     .from('submission_members')
     .select('*')
     .eq('submission_id', id)
-    .order('generation_number', { ascending: true });
+    .order('generation_number', { ascending: true })
+    .order('created_at', { ascending: true });
 
   let parent_person: PublicPerson | null = null;
   if (sub.target_parent_person_id) {
@@ -160,14 +205,60 @@ export async function getSubmissionById(id: string): Promise<SubmissionDetail | 
       .from('persons')
       .select('*')
       .eq('id', sub.target_parent_person_id)
-      .single();
+      .maybeSingle();
     parent_person = (pp as PublicPerson | null) ?? null;
   }
+
+  const ancestors: PublicPerson[] = [];
+  let ancestorCursor = parent_person;
+  const visited = new Set<string>();
+  while (ancestorCursor && !visited.has(ancestorCursor.id) && ancestors.length < 50) {
+    visited.add(ancestorCursor.id);
+    ancestors.unshift(ancestorCursor);
+    if (!ancestorCursor.parent_id) break;
+
+    const { data: nextAncestor } = await supabase
+      .from('persons')
+      .select('*')
+      .eq('id', ancestorCursor.parent_id)
+      .maybeSingle();
+
+    ancestorCursor = (nextAncestor as PublicPerson | null) ?? null;
+  }
+
+  const requestedAncestorIds = [sub.selected_gen21_person_id, sub.selected_gen22_person_id].filter(
+    (value): value is string => Boolean(value)
+  );
+
+  const selectedPersons = new Map<string, PublicPerson>();
+  if (requestedAncestorIds.length > 0) {
+    const { data: selected } = await supabase
+      .from('persons')
+      .select('*')
+      .in('id', requestedAncestorIds);
+
+    for (const person of selected ?? []) {
+      selectedPersons.set(person.id, person as PublicPerson);
+    }
+  }
+
+  const { count: approvedCount } = await supabase
+    .from('persons')
+    .select('id', { count: 'exact', head: true })
+    .eq('approval_status', 'approved');
 
   return {
     ...(sub as Submission),
     members: (members ?? []) as SubmissionMember[],
     parent_person,
+    ancestors,
+    selected_gen21_person: sub.selected_gen21_person_id
+      ? selectedPersons.get(sub.selected_gen21_person_id) ?? null
+      : null,
+    selected_gen22_person: sub.selected_gen22_person_id
+      ? selectedPersons.get(sub.selected_gen22_person_id) ?? null
+      : null,
+    approved_persons_exist: (approvedCount ?? 0) > 0,
   };
 }
 
@@ -197,18 +288,65 @@ export async function approveSubmission(
   return { data: data as Record<string, unknown>, error: null };
 }
 
-export async function updateSubmissionMember(
+export async function updateSubmissionAdmin(
+  submissionId: string,
+  submissionPatch: Database['public']['Tables']['submissions']['Update'],
+  memberPatches: Array<Record<string, unknown>> = []
+): Promise<{ data: Submission | null; error: string | null }> {
+  const { data, error } = await getSupabaseClient().rpc('update_submission_admin', {
+    p_submission_id: submissionId,
+    p_submission_patch: submissionPatch,
+    p_member_patches: memberPatches,
+  });
+  if (error) return { data: null, error: error.message };
+  return { data: data as Submission, error: null };
+}
+
+export async function updateSubmissionMemberAdmin(
+  submissionId: string,
   memberId: string,
   patch: Database['public']['Tables']['submission_members']['Update']
-): Promise<{ data: SubmissionMember | null; error: string | null }> {
-  const { data, error } = await getSupabaseClient()
-    .from('submission_members')
-    .update(patch)
-    .eq('id', memberId)
-    .select()
-    .single();
-  if (error) return { data: null, error: error.message };
-  return { data: data as SubmissionMember, error: null };
+): Promise<{ data: Submission | null; error: string | null }> {
+  return updateSubmissionAdmin(submissionId, {}, [{ id: memberId, ...patch }]);
+}
+
+export async function saveSubmissionVerificationNote(
+  submissionId: string,
+  note: string
+): Promise<{ data: Submission | null; error: string | null }> {
+  return updateSubmissionAdmin(submissionId, { reviewer_notes: note });
+}
+
+export async function uploadSubmissionMemberPhoto(
+  submissionId: string,
+  memberId: string,
+  file: File
+): Promise<{ path: string | null; error: string | null }> {
+  const extension = file.name.split('.').pop()?.toLowerCase() || 'jpg';
+  const safeExtension = /^[a-z0-9]+$/.test(extension) ? extension : 'jpg';
+  const objectPath = `${submissionId}/${memberId}-${Date.now()}.${safeExtension}`;
+
+  try {
+    const asset = await uploadAsset('pendingPhotos', objectPath, file);
+    return { path: asset.path, error: null };
+  } catch (error) {
+    return {
+      path: null,
+      error: error instanceof Error ? error.message : 'Failed to upload photograph.',
+    };
+  }
+}
+
+export async function getSubmissionPhotoUrl(path: string): Promise<string | null> {
+  try {
+    return await createPrivateAssetSignedUrl('pendingPhotos', path, 600);
+  } catch {
+    return null;
+  }
+}
+
+export function getApprovedPhotoUrl(path: string): string {
+  return getPublicPhotoUrl(path);
 }
 
 // ─── Members ──────────────────────────────────────────────────────────────────

@@ -62,6 +62,59 @@
   }
 }
 
+/* Static pages are generated in English. When a Nepali visitor loads a page,
+   BaseLayout marks the document as pending and this rule keeps the English
+   island markup invisible until React has hydrated with the stored language. */
+html[data-language-pending='ne'] astro-island[ssr] {
+  visibility: hidden;
+}
+
+/* Covers the hidden English markup while the Nepali page hydrates. The ring
+   fades in only if hydration takes longer than a moment. */
+.language-pending-loader {
+  display: none;
+}
+
+html[data-language-pending='ne'] .language-pending-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  background: var(--brand-background);
+}
+
+.language-pending-loader__ring {
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 2px solid var(--brand-border);
+  border-top-color: var(--brand-accent);
+  border-radius: 9999px;
+  opacity: 0;
+  animation:
+    brb-loader-spin 0.7s linear infinite,
+    brb-loader-fade 0.2s ease 0.2s forwards;
+}
+
+@keyframes brb-loader-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes brb-loader-fade {
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .language-pending-loader__ring {
+    animation: none;
+    opacity: 1;
+  }
+}
+
 @keyframes archive-shimmer {
   0% {
     background-position: 200% 0;

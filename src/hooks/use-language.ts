@@ -1,10 +1,13 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useState } from 'react';
 import { en, type TranslationDictionary } from '@/data/translations/en';
 import { ne } from '@/data/translations/ne';
 export type Language = 'en' | 'ne';
 
 const STORAGE_KEY = 'brb_language';
 const LANGUAGE_EVENT = 'brb:language-change';
+
+// Layout effects are client-only; this keeps server rendering warning-free.
+const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
 const DICTIONARIES = {
   en,
@@ -64,7 +67,9 @@ export function formatGenerationHeader(gen: number, lang: Language): string {
 export function useLanguage() {
   const [language, setLanguageState] = useState<Language>('en');
 
-  useEffect(() => {
+  // Apply the stored language synchronously after hydration, before the browser
+  // paints. The server-rendered English markup stays hidden until this runs.
+  useIsomorphicLayoutEffect(() => {
     const initial = readStoredLanguage();
     setLanguageState(initial);
     document.documentElement.lang = initial;

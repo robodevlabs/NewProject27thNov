@@ -34,3 +34,16 @@ export interface AdminProfile {
 }
 
 export type SubmissionWithMemberCount = Submission & { member_count: number };
+
+export interface SubmissionPersonSummary {
+  id: string;
+  full_name: string;
+  full_name_ne: string | null;
+  generation_number: number;
+  branch_index: number | null;
+  bansha_number: string | null;
+}
+
+export interface SubmissionListItem extends SubmissionWithMemberCount {
+  parent_person: SubmissionPersonSummary | null;
+}

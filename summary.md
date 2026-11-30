@@ -251,6 +251,7 @@ This is a **client-side UX guard only**; RLS is the real authorization boundary.
 ### i18n (`src/hooks/use-language.ts`)
 
 - Language stored in `localStorage` under `brb_language` (`en` | `ne`).
+- Static pages are built in English. A pre-paint script in `BaseLayout.astro` sets `<html lang>` and, for Nepali, marks `data-language-pending="ne"`; CSS hides `astro-island[ssr]` and shows a loader until Astro removes the `ssr` attribute after hydration. `useLanguage` applies the stored language in a layout effect, before paint. Preserve this guard unless the site moves to SSR/cookie-based language rendering.
 - Cross-island sync via custom event `brb:language-change` + `storage` event.
 - `t` is the current dictionary object; `formatLocaleNumber` converts digits to Devanagari for Nepali; `formatGenerationHeader` produces “19th Generation” / “१९ औं पुस्ता”.
 - Dictionaries: `src/data/translations/en.ts` is the source shape; `ne.ts` must satisfy `TranslationDictionary` (deep-loosened strings).

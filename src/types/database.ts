@@ -136,6 +136,9 @@ export interface Database {
           submitter_phone: string | null;
           submitter_address: string | null;
           target_parent_person_id: string | null;
+          selected_branch_index: number | null;
+          selected_gen21_person_id: string | null;
+          selected_gen22_person_id: string | null;
           status: SubmissionStatus;
           reviewer_notes: string | null;
           correction_message: string | null;
@@ -153,6 +156,9 @@ export interface Database {
           submitter_phone?: string | null;
           submitter_address?: string | null;
           target_parent_person_id?: string | null;
+          selected_branch_index?: number | null;
+          selected_gen21_person_id?: string | null;
+          selected_gen22_person_id?: string | null;
           status?: SubmissionStatus;
           reviewer_notes?: string | null;
           correction_message?: string | null;
@@ -169,6 +175,9 @@ export interface Database {
           submitter_phone?: string | null;
           submitter_address?: string | null;
           target_parent_person_id?: string | null;
+          selected_branch_index?: number | null;
+          selected_gen21_person_id?: string | null;
+          selected_gen22_person_id?: string | null;
           status?: SubmissionStatus;
           reviewer_notes?: string | null;
           correction_message?: string | null;
@@ -198,6 +207,7 @@ export interface Database {
         Row: {
           id: string;
           submission_id: string;
+          person_id: string | null;
           parent_person_id: string | null;
           parent_submission_member_id: string | null;
           full_name: string;
@@ -221,6 +231,7 @@ export interface Database {
         Insert: {
           id?: string;
           submission_id: string;
+          person_id?: string | null;
           parent_person_id?: string | null;
           parent_submission_member_id?: string | null;
           full_name: string;
@@ -242,6 +253,7 @@ export interface Database {
           created_at?: string;
         };
         Update: {
+          person_id?: string | null;
           parent_person_id?: string | null;
           parent_submission_member_id?: string | null;
           full_name?: string;
@@ -365,6 +377,14 @@ export interface Database {
       };
       transition_submission_status: {
         Args: { p_submission_id: string; p_new_status: string; p_reason?: string };
+        Returns: Database['public']['Tables']['submissions']['Row'];
+      };
+      update_submission_admin: {
+        Args: {
+          p_submission_id: string;
+          p_submission_patch?: Record<string, unknown>;
+          p_member_patches?: Array<Record<string, unknown>>;
+        };
         Returns: Database['public']['Tables']['submissions']['Row'];
       };
       update_person_admin: {
