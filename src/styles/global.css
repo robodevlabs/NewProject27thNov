@@ -3,7 +3,7 @@
 
 @theme {
   --font-sans: "Inter", "Noto Sans Devanagari", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-serif: "Inter", "Noto Sans Devanagari", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Newsreader", "Noto Sans Devanagari", Georgia, Cambria, "Times New Roman", serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   --color-brand-primary: var(--brand-primary);
@@ -140,4 +140,14 @@ html[data-language-pending='ne'] .language-pending-loader {
     animation: none;
     background: rgb(228 222 210 / 0.5);
   }
+}
+
+.font-editorial {
+  font-family: var(--font-serif);
+}
+
+html[lang='ne'] .font-editorial {
+  font-family: "Noto Sans Devanagari", var(--font-sans);
+  letter-spacing: 0;
+  line-height: 1.35;
 }

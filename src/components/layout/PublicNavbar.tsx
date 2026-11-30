@@ -12,6 +12,14 @@ interface PublicNavbarProps {
 export function PublicNavbar({ currentPath }: PublicNavbarProps) {
   const { t } = useLanguage();
   const [menuOpen, setMenuOpen] = React.useState(false);
+  const [scrolled, setScrolled] = React.useState(false);
+
+  React.useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 12);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   const navItems = [
     { label: t.nav.home, href: PUBLIC_ROUTES.home },
@@ -26,22 +34,31 @@ export function PublicNavbar({ currentPath }: PublicNavbarProps) {
       : currentPath === href || currentPath.startsWith(`${href}/`);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-brand-border bg-brand-surface/95 backdrop-blur-xs">
+    <header
+      className={cn(
+        'sticky top-0 z-40 border-b transition-colors duration-200',
+        scrolled
+          ? 'border-brand-border bg-brand-surface/95 shadow-xs backdrop-blur-xs'
+          : 'border-brand-border/80 bg-brand-bg/95 backdrop-blur-xs'
+      )}
+    >
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <a
           href={PUBLIC_ROUTES.home}
-          className="flex items-center gap-2.5 text-brand-primary no-underline"
+          className="group flex items-center gap-3 text-brand-primary no-underline"
         >
           <span
             aria-hidden="true"
-            className="h-2.5 w-2.5 rounded-full bg-brand-accent"
-          />
-          <span className="text-base font-semibold tracking-tight sm:text-lg">
+            className="flex h-7 w-7 items-center justify-center rounded-full border border-brand-accent/50 bg-brand-surface transition-colors group-hover:border-brand-accent"
+          >
+            <span className="h-2 w-2 rounded-full bg-brand-accent" />
+          </span>
+          <span className="font-editorial text-lg font-semibold tracking-tight text-brand-primary sm:text-xl">
             {t.site.name}
           </span>
         </a>
 
-        <div className="hidden items-center gap-5 md:flex">
+        <div className="hidden items-center gap-6 md:flex">
           <nav aria-label="Primary navigation">
             <ul className="flex items-center gap-1">
               {navItems.map((item) => {
@@ -52,13 +69,19 @@ export function PublicNavbar({ currentPath }: PublicNavbarProps) {
                       href={item.href}
                       aria-current={active ? 'page' : undefined}
                       className={cn(
-                        'rounded-md px-3 py-2 text-sm font-medium transition-colors',
+                        'relative rounded-md px-3 py-2 text-sm font-medium transition-colors',
                         active
-                          ? 'bg-brand-primary/8 text-brand-primary'
-                          : 'text-brand-muted hover:bg-brand-bg hover:text-brand-primary'
+                          ? 'text-brand-primary'
+                          : 'text-brand-muted hover:text-brand-primary'
                       )}
                     >
                       {item.label}
+                      {active && (
+                        <span
+                          aria-hidden="true"
+                          className="absolute inset-x-3 bottom-1 h-0.5 rounded-full bg-brand-accent"
+                        />
+                      )}
                     </a>
                   </li>
                 );
@@ -66,6 +89,7 @@ export function PublicNavbar({ currentPath }: PublicNavbarProps) {
             </ul>
           </nav>
 
+          <span className="h-4 w-px bg-brand-border" aria-hidden="true" />
           <LanguageSwitch />
         </div>
 
