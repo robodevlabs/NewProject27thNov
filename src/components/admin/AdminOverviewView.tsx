@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, UserPlus } from 'lucide-react';
 import { ADMIN_ROUTES } from '@/constants/routes';
 import { formatLocaleNumber, useLanguage } from '@/hooks/use-language';
 import { AdminShell } from '@/components/layout/AdminShell';
@@ -85,9 +85,18 @@ export function AdminOverviewView({ currentPath }: AdminOverviewViewProps) {
   return (
     <AdminShell currentPath={currentPath}>
       <div className="space-y-6">
-        <header>
-          <h1 className="text-2xl font-bold text-brand-primary">{t.admin.overview.title}</h1>
-          <p className="mt-1 text-sm text-brand-muted">{t.admin.overview.subtitle}</p>
+        <header className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h1 className="text-2xl font-bold text-brand-primary">{t.admin.overview.title}</h1>
+            <p className="mt-1 text-sm text-brand-muted">{t.admin.overview.subtitle}</p>
+          </div>
+          <a
+            href={ADMIN_ROUTES.memberNew}
+            className="inline-flex h-10 items-center gap-2 rounded-md bg-brand-primary px-4 text-xs font-semibold text-brand-surface hover:bg-brand-primary/90"
+          >
+            <UserPlus className="h-4 w-4 text-brand-accent" aria-hidden="true" />
+            <span>{t.admin.nav.addMember}</span>
+          </a>
         </header>
 
         {loadError && (

@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { ChevronDown, ChevronRight, Edit3, Plus, Search } from 'lucide-react';
+import { ChevronDown, ChevronRight, Plus, Search } from 'lucide-react';
 import { formatGenerationHeader, formatLocaleNumber, useLanguage } from '@/hooks/use-language';
 import {
   buildAncestryPath,
@@ -63,34 +63,40 @@ function TreeNodeRow({
   const photoSrc = getApprovedPhotoSrc(person);
 
   return (
-    <div className={cn(depth > 0 && 'ml-4 border-l border-brand-border pl-3')}>
+    <div className={cn(depth > 0 && 'ml-3 border-l border-brand-border pl-2.5 sm:ml-4 sm:pl-3')}>
       <div
         className={cn(
-          'flex flex-wrap items-center justify-between gap-2 rounded-lg border p-2.5 transition-colors',
+          'flex items-center justify-between gap-2 rounded-lg border p-2 transition-colors',
           isEditing && 'border-brand-accent bg-brand-accent/10 ring-1 ring-brand-accent',
           !isEditing && isParentTarget && 'border-brand-primary bg-brand-primary/5 ring-1 ring-brand-primary',
           !isEditing && !isParentTarget && isMatched && 'border-brand-accent/70 bg-brand-accent/5',
-          !isEditing && !isParentTarget && !isMatched && 'border-brand-border bg-brand-surface'
+          !isEditing && !isParentTarget && !isMatched && 'border-brand-border bg-brand-surface hover:border-brand-accent/60'
         )}
       >
-        <div className="flex min-w-0 flex-1 items-center gap-2.5">
-          {children.length > 0 ? (
-            <button
-              type="button"
-              onClick={() => onToggleExpand(person.id)}
-              aria-expanded={isExpanded}
-              className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded border border-brand-border bg-brand-bg text-brand-primary hover:border-brand-accent"
-            >
-              {isExpanded ? (
-                <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
-              ) : (
-                <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
-              )}
-            </button>
-          ) : (
-            <span className="inline-block w-7 shrink-0" aria-hidden="true" />
-          )}
+        {/* Expand chevron */}
+        {children.length > 0 ? (
+          <button
+            type="button"
+            onClick={() => onToggleExpand(person.id)}
+            aria-expanded={isExpanded}
+            className="inline-flex h-8 w-7 shrink-0 items-center justify-center rounded text-brand-primary hover:bg-brand-bg"
+          >
+            {isExpanded ? (
+              <ChevronDown className="h-4 w-4" aria-hidden="true" />
+            ) : (
+              <ChevronRight className="h-4 w-4" aria-hidden="true" />
+            )}
+          </button>
+        ) : (
+          <span className="inline-block w-7 shrink-0" aria-hidden="true" />
+        )}
 
+        {/* Clickable card body -> Edit */}
+        <button
+          type="button"
+          onClick={() => onSelectEdit(person)}
+          className="flex min-w-0 flex-1 items-center gap-2.5 text-left"
+        >
           <div className="flex h-9 w-8 shrink-0 items-center justify-center overflow-hidden rounded border border-brand-border bg-brand-bg">
             {photoSrc ? (
               <img
@@ -108,13 +114,8 @@ function TreeNodeRow({
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-semibold text-brand-primary">
               {displayName}
-              {person.full_name_ne && language === 'en' && (
-                <span className="ml-1.5 text-xs font-normal text-brand-muted">
-                  ({person.full_name_ne})
-                </span>
-              )}
             </p>
-            <div className="flex flex-wrap items-center gap-2 text-[11px] text-brand-muted">
+            <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-brand-muted">
               <span>{formatGenerationHeader(person.generation_number, language)}</span>
               {person.bansha_number && (
                 <span className="font-mono text-brand-primary">· {person.bansha_number}</span>
@@ -124,41 +125,27 @@ function TreeNodeRow({
               )}
             </div>
           </div>
-        </div>
+        </button>
 
-        <div className="flex shrink-0 items-center gap-1.5">
-          <button
-            type="button"
-            onClick={() => onSelectAddChild(person)}
-            className={cn(
-              'inline-flex h-7 items-center gap-1 rounded border px-2 text-xs font-medium transition-colors',
-              isParentTarget
-                ? 'border-brand-primary bg-brand-primary text-brand-surface'
-                : 'border-brand-border bg-brand-bg text-brand-primary hover:border-brand-accent'
-            )}
-          >
-            <Plus className="h-3 w-3" aria-hidden="true" />
-            <span>{c.addChildBtn.replace(/^\+\s*/, '')}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => onSelectEdit(person)}
-            className={cn(
-              'inline-flex h-7 items-center gap-1 rounded border px-2 text-xs font-medium transition-colors',
-              isEditing
-                ? 'border-brand-accent bg-brand-accent text-brand-primary'
-                : 'border-brand-border bg-brand-surface text-brand-muted hover:border-brand-accent hover:text-brand-primary'
-            )}
-          >
-            <Edit3 className="h-3 w-3" aria-hidden="true" />
-            <span>{c.editNodeBtn}</span>
-          </button>
-        </div>
+        {/* Quick + Child action */}
+        <button
+          type="button"
+          onClick={() => onSelectAddChild(person)}
+          title={c.addChildUnderBtn}
+          className={cn(
+            'inline-flex h-8 shrink-0 items-center gap-1 rounded-md border px-2.5 text-xs font-semibold transition-colors',
+            isParentTarget
+              ? 'border-brand-primary bg-brand-primary text-brand-surface'
+              : 'border-brand-border bg-brand-bg text-brand-primary hover:border-brand-accent'
+          )}
+        >
+          <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+          <span className="hidden sm:inline">{c.addChildBtn.replace(/^\+\s*/, '')}</span>
+        </button>
       </div>
 
       {isExpanded && children.length > 0 && (
-        <div className="mt-2 space-y-2">
+        <div className="mt-1.5 space-y-1.5">
           {children.map((child) => (
             <TreeNodeRow
               key={child.id}
@@ -228,9 +215,9 @@ export function EditableAdminTree({
   }, [query, persons, personMap, expandedIds]);
 
   return (
-    <section className="rounded-lg border border-brand-border bg-brand-surface p-5 space-y-4">
+    <section className="rounded-lg border border-brand-border bg-brand-surface p-4 sm:p-5 space-y-3.5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-sm font-semibold uppercase tracking-wider text-brand-accent">
+        <h2 className="text-xs font-semibold uppercase tracking-wider text-brand-accent">
           {c.treePanelTitle}
         </h2>
 
@@ -239,14 +226,14 @@ export function EditableAdminTree({
             <button
               type="button"
               onClick={onExpandAll}
-              className="rounded border border-brand-border bg-brand-bg px-2.5 py-1 text-xs font-medium text-brand-primary hover:border-brand-accent"
+              className="rounded border border-brand-border bg-brand-bg px-2 py-1 text-xs font-medium text-brand-primary hover:border-brand-accent"
             >
               {c.expandAllBtn}
             </button>
             <button
               type="button"
               onClick={onCollapseAll}
-              className="rounded border border-brand-border bg-brand-bg px-2.5 py-1 text-xs font-medium text-brand-muted hover:border-brand-accent hover:text-brand-primary"
+              className="rounded border border-brand-border bg-brand-bg px-2 py-1 text-xs font-medium text-brand-muted hover:border-brand-accent hover:text-brand-primary"
             >
               {c.collapseAllBtn}
             </button>
@@ -271,17 +258,17 @@ export function EditableAdminTree({
       )}
 
       {loading ? (
-        <div className="space-y-2.5">
-          <div className="skeleton-shimmer h-14 rounded-lg" />
-          <div className="skeleton-shimmer ml-6 h-14 rounded-lg" />
-          <div className="skeleton-shimmer ml-6 h-14 rounded-lg" />
+        <div className="space-y-2">
+          <div className="skeleton-shimmer h-12 rounded-lg" />
+          <div className="skeleton-shimmer ml-5 h-12 rounded-lg" />
+          <div className="skeleton-shimmer ml-5 h-12 rounded-lg" />
         </div>
       ) : roots.length === 0 ? (
-        <div className="rounded-lg border border-dashed border-brand-border bg-brand-bg p-8 text-center text-sm text-brand-muted">
+        <div className="rounded-lg border border-dashed border-brand-border bg-brand-bg p-6 text-center text-sm text-brand-muted">
           {c.treeEmptyNote}
         </div>
       ) : (
-        <div className="max-h-[680px] space-y-2 overflow-y-auto pr-1">
+        <div className="max-h-[420px] space-y-1.5 overflow-y-auto pr-1 lg:max-h-[640px]">
           {roots.map((root) => (
             <TreeNodeRow
               key={root.id}

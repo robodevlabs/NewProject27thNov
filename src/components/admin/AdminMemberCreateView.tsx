@@ -1,5 +1,13 @@
 import * as React from 'react';
-import { CheckCircle2, GitFork, Plus, Search, Upload, User, UserPlus } from 'lucide-react';
+import {
+  CheckCircle2,
+  ChevronDown,
+  GitFork,
+  Plus,
+  Upload,
+  User,
+  UserPlus,
+} from 'lucide-react';
 import { ADMIN_ROUTES, PUBLIC_ROUTES } from '@/constants/routes';
 import { formatGenerationHeader, formatLocaleNumber, useLanguage } from '@/hooks/use-language';
 import { AdminShell } from '@/components/layout/AdminShell';
@@ -23,6 +31,7 @@ interface AdminMemberCreateViewProps {
 export function AdminMemberCreateView({ currentPath }: AdminMemberCreateViewProps) {
   const { language, t } = useLanguage();
   const c = t.admin.members.create;
+  const formRef = React.useRef<HTMLDivElement | null>(null);
 
   const [approvedPersons, setApprovedPersons] = React.useState<PublicPerson[]>([]);
   const [loadingTree, setLoadingTree] = React.useState(true);
@@ -30,20 +39,21 @@ export function AdminMemberCreateView({ currentPath }: AdminMemberCreateViewProp
 
   // Mode: 'add' or 'edit'
   const [editingPerson, setEditingPerson] = React.useState<PublicPerson | null>(null);
-  const [parentSearch, setParentSearch] = React.useState('');
   const [selectedParentId, setSelectedParentId] = React.useState('');
   const [rootGeneration, setRootGeneration] = React.useState(1);
 
-  // Form fields (shared between add & edit)
+  // Essential fields
   const [fullName, setFullName] = React.useState('');
   const [fullNameNe, setFullNameNe] = React.useState('');
   const [branchIndex, setBranchIndex] = React.useState('');
   const [banshaNumber, setBanshaNumber] = React.useState('');
+  const [gender, setGender] = React.useState('');
+  const [isLiving, setIsLiving] = React.useState<'true' | 'false' | 'unknown'>('unknown');
+
+  // Optional details
   const [birthDate, setBirthDate] = React.useState('');
   const [birthPrecision, setBirthPrecision] = React.useState<BirthDatePrecision>('unknown');
   const [deathDate, setDeathDate] = React.useState('');
-  const [gender, setGender] = React.useState('');
-  const [isLiving, setIsLiving] = React.useState<'true' | 'false' | 'unknown'>('unknown');
   const [photoPath, setPhotoPath] = React.useState('');
   const [uploadingPhoto, setUploadingPhoto] = React.useState(false);
   const [biography, setBiography] = React.useState('');
@@ -80,17 +90,6 @@ export function AdminMemberCreateView({ currentPath }: AdminMemberCreateViewProp
     loadApproved();
   }, [loadApproved]);
 
-  const filteredParents = React.useMemo(() => {
-    const q = parentSearch.trim().toLowerCase();
-    if (!q) return approvedPersons;
-    return approvedPersons.filter(
-      (p) =>
-        p.full_name.toLowerCase().includes(q) ||
-        (p.full_name_ne?.toLowerCase().includes(q) ?? false) ||
-        (p.bansha_number?.toLowerCase().includes(q) ?? false)
-    );
-  }, [approvedPersons, parentSearch]);
-
   const selectedParent = React.useMemo(
     () => approvedPersons.find((p) => p.id === selectedParentId) ?? null,
     [approvedPersons, selectedParentId]
@@ -105,6 +104,12 @@ export function AdminMemberCreateView({ currentPath }: AdminMemberCreateViewProp
   const derivedBranch = editingPerson
     ? editingPerson.branch_index ?? (branchIndex ? Number(branchIndex) : null)
     : selectedParent?.branch_index ?? (branchIndex ? Number(branchIndex) : null);
+
+  const scrollToFormOnSmallScreens = () => {
+    if (typeof window !== 'undefined' && window.innerWidth < 1024 && formRef.current) {
+      formRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
 
   const resetFormFields = React.useCallback(() => {
     setFullName('');
@@ -129,6 +134,7 @@ export function AdminMemberCreateView({ currentPath }: AdminMemberCreateViewProp
     setSelectedParentId(parent.id);
     setExpandedIds((prev) => new Set(prev).add(parent.id));
     resetFormFields();
+    scrollToFormOnSmallScreens();
   };
 
   const handleSelectEdit = (person: PublicPerson) => {
@@ -148,6 +154,7 @@ export function AdminMemberCreateView({ currentPath }: AdminMemberCreateViewProp
     setPhotoPath(person.photo_path ?? '');
     setBiography(person.biography_summary ?? '');
     setNotes('');
+    scrollToFormOnSmallScreens();
   };
 
   const handleSwitchToAdd = (parentId = '') => {
@@ -166,14 +173,6 @@ export function AdminMemberCreateView({ currentPath }: AdminMemberCreateViewProp
       else next.add(id);
       return next;
     });
-  };
-
-  const handleExpandAll = () => {
-    setExpandedIds(new Set(approvedPersons.map((p) => p.id)));
-  };
-
-  const handleCollapseAll = () => {
-    setExpandedIds(new Set());
   };
 
   const handlePhotoChange = async (file: File | undefined) => {
@@ -288,8 +287,8 @@ export function AdminMemberCreateView({ currentPath }: AdminMemberCreateViewProp
 
   return (
     <AdminShell currentPath={currentPath}>
-      <div className="space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-4">
+      <div className="space-y-5">
+        <header className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <a
               href={ADMIN_ROUTES.members}
@@ -298,7 +297,7 @@ export function AdminMemberCreateView({ currentPath }: AdminMemberCreateViewProp
               {t.admin.members.detail.backToList}
             </a>
             <h1 className="mt-1 text-2xl font-bold text-brand-primary">{c.title}</h1>
-            <p className="mt-1 text-sm text-brand-muted">{c.subtitle}</p>
+            <p className="mt-0.5 text-sm text-brand-muted">{c.subtitle}</p>
           </div>
 
           {editingPerson && (
@@ -311,11 +310,11 @@ export function AdminMemberCreateView({ currentPath }: AdminMemberCreateViewProp
               <span>{c.switchToAddBtn}</span>
             </button>
           )}
-        </div>
+        </header>
 
-        <div className="grid items-start gap-6 xl:grid-cols-12">
-          {/* Left: Editable Interactive Family Tree */}
-          <div className="xl:col-span-6">
+        <div className="grid items-start gap-6 lg:grid-cols-12">
+          {/* Left: Clickable Editable Family Tree */}
+          <div className="lg:col-span-6">
             <EditableAdminTree
               persons={approvedPersons}
               loading={loadingTree}
@@ -323,17 +322,17 @@ export function AdminMemberCreateView({ currentPath }: AdminMemberCreateViewProp
               editingPersonId={editingPerson?.id ?? null}
               expandedIds={expandedIds}
               onToggleExpand={handleToggleExpand}
-              onExpandAll={handleExpandAll}
-              onCollapseAll={handleCollapseAll}
+              onExpandAll={() => setExpandedIds(new Set(approvedPersons.map((p) => p.id)))}
+              onCollapseAll={() => setExpandedIds(new Set())}
               onSelectAddChild={handleSelectAddChild}
               onSelectEdit={handleSelectEdit}
             />
           </div>
 
-          {/* Right: Add or Edit Member Form */}
-          <div className="xl:col-span-6">
+          {/* Right: Streamlined Add / Edit Form */}
+          <div ref={formRef} className="lg:sticky lg:top-20 lg:col-span-6">
             {createdPerson ? (
-              <div className="rounded-lg border border-brand-primary/25 bg-brand-surface p-8 text-center space-y-5">
+              <div className="rounded-lg border border-brand-primary/25 bg-brand-surface p-7 text-center space-y-5">
                 <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-brand-accent/40 bg-brand-accent/10 text-brand-accent">
                   <CheckCircle2 className="h-6 w-6" aria-hidden="true" />
                 </div>
@@ -344,7 +343,7 @@ export function AdminMemberCreateView({ currentPath }: AdminMemberCreateViewProp
                     {formatGenerationHeader(createdPerson.generation_number, language)}
                   </p>
                 </div>
-                <div className="flex flex-wrap items-center justify-center gap-3">
+                <div className="flex flex-wrap items-center justify-center gap-2.5">
                   <a
                     href={PUBLIC_ROUTES.familyMember(createdPerson.id)}
                     className="inline-flex h-10 items-center gap-2 rounded-md border border-brand-border bg-brand-bg px-4 text-xs font-semibold text-brand-primary hover:border-brand-accent"
@@ -370,7 +369,10 @@ export function AdminMemberCreateView({ currentPath }: AdminMemberCreateViewProp
                 </div>
               </div>
             ) : (
-              <form onSubmit={handleSubmit} className="space-y-5">
+              <form
+                onSubmit={handleSubmit}
+                className="rounded-lg border border-brand-border bg-brand-surface p-5 space-y-4"
+              >
                 {error && (
                   <div className="rounded-md border border-red-200 bg-red-50 px-4 py-2.5 text-xs text-red-700">
                     {error}
@@ -383,303 +385,267 @@ export function AdminMemberCreateView({ currentPath }: AdminMemberCreateViewProp
                   </div>
                 )}
 
-                {/* Parent & Lineage Placement (Add mode) OR Editing Header */}
+                {/* Context Banner: Editing OR Adding under Parent */}
                 {editingPerson ? (
-                  <section className="rounded-lg border border-brand-accent/60 bg-brand-surface p-5 space-y-3">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div>
-                        <p className="text-xs font-semibold uppercase tracking-wider text-brand-accent">
-                          {c.editingModeTitle}
-                        </p>
-                        <h2 className="text-lg font-semibold text-brand-primary">
-                          {editingPerson.full_name} ·{' '}
-                          {formatGenerationHeader(editingPerson.generation_number, language)}
-                        </h2>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => handleSelectAddChild(editingPerson)}
-                        className="inline-flex h-8 items-center gap-1 rounded-md border border-brand-primary bg-brand-primary px-3 text-xs font-medium text-brand-surface"
-                      >
-                        <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>{c.addChildUnderBtn}</span>
-                      </button>
+                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-brand-accent/60 bg-brand-accent/10 p-3.5">
+                    <div>
+                      <p className="text-[11px] font-semibold uppercase tracking-wider text-brand-accent">
+                        {c.editingModeTitle}
+                      </p>
+                      <p className="text-base font-semibold text-brand-primary">
+                        {editingPerson.full_name} ·{' '}
+                        {formatGenerationHeader(editingPerson.generation_number, language)}
+                      </p>
                     </div>
-                  </section>
+                    <button
+                      type="button"
+                      onClick={() => handleSelectAddChild(editingPerson)}
+                      className="inline-flex h-8 items-center gap-1 rounded-md bg-brand-primary px-3 text-xs font-medium text-brand-surface"
+                    >
+                      <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>{c.addChildUnderBtn}</span>
+                    </button>
+                  </div>
                 ) : (
-                  <section className="rounded-lg border border-brand-border bg-brand-surface p-5 space-y-4">
-                    <h2 className="text-sm font-semibold uppercase tracking-wider text-brand-accent">
-                      {c.parentSection}
-                    </h2>
-
+                  <div className="rounded-md border border-brand-border bg-brand-bg p-3.5 space-y-3">
                     {hasApprovedMembers ? (
-                      <div className="space-y-3">
-                        <div className="relative">
-                          <Search
-                            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-brand-muted"
-                            aria-hidden="true"
-                          />
-                          <input
-                            type="search"
-                            value={parentSearch}
-                            onChange={(e) => setParentSearch(e.target.value)}
-                            placeholder={c.parentSearchPlaceholder}
-                            className="h-10 w-full rounded-md border border-brand-border bg-brand-bg pl-9 pr-3 text-sm"
-                          />
+                      <>
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div>
+                            <p className="text-[11px] font-semibold uppercase tracking-wider text-brand-accent">
+                              {c.parentLabel} <span className="text-brand-accent">*</span>
+                            </p>
+                            <p className="text-sm font-semibold text-brand-primary">
+                              {selectedParent
+                                ? `${selectedParent.full_name} (${formatGenerationHeader(selectedParent.generation_number, language)})`
+                                : c.selectParentOption}
+                            </p>
+                          </div>
+                          <span className="rounded-sm border border-brand-border bg-brand-surface px-2 py-0.5 text-xs font-medium text-brand-primary">
+                            → {formatGenerationHeader(computedGeneration, language)}
+                          </span>
                         </div>
 
-                        <div>
-                          <label className="block text-xs font-medium text-brand-muted">
-                            {c.parentLabel} <span className="text-brand-accent">*</span>
-                          </label>
-                          <select
-                            required
-                            value={selectedParentId}
-                            onChange={(e) => setSelectedParentId(e.target.value)}
-                            disabled={loadingTree}
-                            className="mt-1 h-10 w-full rounded-md border border-brand-border bg-brand-bg px-3 text-sm"
-                          >
-                            <option value="">{c.selectParentOption}</option>
-                            {filteredParents.map((p) => (
-                              <option key={p.id} value={p.id}>
-                                {p.full_name}
-                                {p.full_name_ne ? ` (${p.full_name_ne})` : ''} —{' '}
-                                {formatGenerationHeader(p.generation_number, language)}
-                                {p.bansha_number ? ` · ${p.bansha_number}` : ''}
-                              </option>
-                            ))}
-                          </select>
-                        </div>
-                      </div>
+                        <select
+                          required
+                          value={selectedParentId}
+                          onChange={(e) => setSelectedParentId(e.target.value)}
+                          disabled={loadingTree}
+                          aria-label={c.parentLabel}
+                          className="h-9 w-full rounded-md border border-brand-border bg-brand-surface px-2.5 text-xs"
+                        >
+                          <option value="">{c.selectParentOption}</option>
+                          {approvedPersons.map((p) => (
+                            <option key={p.id} value={p.id}>
+                              {p.full_name} — {formatGenerationHeader(p.generation_number, language)}
+                              {p.bansha_number ? ` · ${p.bansha_number}` : ''}
+                            </option>
+                          ))}
+                        </select>
+                      </>
                     ) : (
-                      <div className="space-y-3">
-                        <p className="rounded-md border border-brand-border bg-brand-bg p-3 text-xs text-brand-muted">
-                          {c.firstRootNote}
-                        </p>
-                        <div>
-                          <label className="block text-xs font-medium text-brand-muted">
-                            {c.startingGenLabel}
-                          </label>
-                          <select
-                            value={rootGeneration}
-                            onChange={(e) => setRootGeneration(Number(e.target.value))}
-                            className="mt-1 h-10 w-full rounded-md border border-brand-border bg-brand-bg px-3 text-sm"
-                          >
-                            {Array.from({ length: 22 }, (_, i) => i + 1).map((g) => (
-                              <option key={g} value={g}>
-                                {formatGenerationHeader(g, language)}
-                              </option>
-                            ))}
-                          </select>
-                        </div>
+                      <div className="space-y-2">
+                        <p className="text-xs text-brand-muted">{c.firstRootNote}</p>
+                        <select
+                          value={rootGeneration}
+                          onChange={(e) => setRootGeneration(Number(e.target.value))}
+                          className="h-9 w-full rounded-md border border-brand-border bg-brand-surface px-2.5 text-xs"
+                        >
+                          {Array.from({ length: 22 }, (_, i) => i + 1).map((g) => (
+                            <option key={g} value={g}>
+                              {formatGenerationHeader(g, language)}
+                            </option>
+                          ))}
+                        </select>
                       </div>
                     )}
 
-                    {/* Live Placement Preview */}
-                    <div className="grid gap-3 rounded-md border border-brand-border bg-brand-bg p-3.5 sm:grid-cols-3">
-                      <div>
-                        <p className="text-xs text-brand-muted">{c.calculatedGenLabel}</p>
-                        <p className="mt-0.5 text-sm font-semibold text-brand-primary">
-                          {formatGenerationHeader(computedGeneration, language)}
-                        </p>
-                      </div>
-                      <div>
-                        <p className="text-xs text-brand-muted">{c.derivedBranchLabel}</p>
-                        {selectedParent && !selectedParent.branch_index && selectedParent.generation_number === 19 ? (
-                          <select
-                            value={branchIndex}
-                            onChange={(e) => setBranchIndex(e.target.value)}
-                            className="mt-1 h-8 w-full rounded border border-brand-border bg-brand-surface px-2 text-xs"
-                          >
-                            <option value="">{c.selectBranchOption}</option>
-                            {[1, 2, 3, 4, 5, 6].map((b) => (
-                              <option key={b} value={b}>
-                                {t.tree.branchPrefix} {formatLocaleNumber(b, language)}
-                              </option>
-                            ))}
-                          </select>
-                        ) : (
-                          <p className="mt-0.5 text-sm font-semibold text-brand-primary">
-                            {derivedBranch != null
-                              ? `${t.tree.branchPrefix} ${formatLocaleNumber(derivedBranch, language)}`
-                              : '—'}
-                          </p>
-                        )}
-                      </div>
-                      <div>
-                        <p className="text-xs text-brand-muted">{c.placementPreviewLabel}</p>
-                        <p className="mt-0.5 truncate text-xs font-medium text-brand-text">
-                          {selectedParent ? `${selectedParent.full_name} → ` : ''}
-                          {fullName.trim() || c.newMemberPlaceholder}
-                        </p>
-                      </div>
-                    </div>
-                  </section>
+                    {selectedParent && !selectedParent.branch_index && selectedParent.generation_number === 19 && (
+                      <select
+                        value={branchIndex}
+                        onChange={(e) => setBranchIndex(e.target.value)}
+                        className="h-9 w-full rounded-md border border-brand-border bg-brand-surface px-2.5 text-xs"
+                      >
+                        <option value="">{c.selectBranchOption}</option>
+                        {[1, 2, 3, 4, 5, 6].map((b) => (
+                          <option key={b} value={b}>
+                            {t.tree.branchPrefix} {formatLocaleNumber(b, language)}
+                          </option>
+                        ))}
+                      </select>
+                    )}
+                  </div>
                 )}
 
-                {/* Member Details */}
-                <section className="rounded-lg border border-brand-border bg-brand-surface p-5 space-y-4">
-                  <h2 className="text-sm font-semibold uppercase tracking-wider text-brand-accent">
-                    {t.member.personalSection}
-                  </h2>
-
-                  <div className="grid gap-3.5 sm:grid-cols-2">
-                    <div>
-                      <label className="block text-xs font-medium text-brand-muted">
-                        {t.member.fullNameEn} <span className="text-brand-accent">*</span>
-                      </label>
-                      <input
-                        type="text"
-                        required
-                        value={fullName}
-                        onChange={(e) => setFullName(e.target.value)}
-                        className="mt-1 h-10 w-full rounded-md border border-brand-border bg-brand-bg px-3 text-sm"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-xs font-medium text-brand-muted">
-                        {t.member.fullNameNe}
-                      </label>
-                      <input
-                        type="text"
-                        value={fullNameNe}
-                        onChange={(e) => setFullNameNe(e.target.value)}
-                        className="mt-1 h-10 w-full rounded-md border border-brand-border bg-brand-bg px-3 text-sm"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-xs font-medium text-brand-muted">
-                        {t.member.banshaNumber}
-                      </label>
-                      <input
-                        type="text"
-                        value={banshaNumber}
-                        onChange={(e) => setBanshaNumber(e.target.value)}
-                        className="mt-1 h-10 w-full rounded-md border border-brand-border bg-brand-bg px-3 font-mono text-sm"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-xs font-medium text-brand-muted">
-                        {t.member.gender}
-                      </label>
-                      <input
-                        type="text"
-                        value={gender}
-                        onChange={(e) => setGender(e.target.value)}
-                        className="mt-1 h-10 w-full rounded-md border border-brand-border bg-brand-bg px-3 text-sm"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-xs font-medium text-brand-muted">
-                        {t.member.dateOfBirth}
-                      </label>
-                      <input
-                        type="text"
-                        value={birthDate}
-                        onChange={(e) => setBirthDate(e.target.value)}
-                        className="mt-1 h-10 w-full rounded-md border border-brand-border bg-brand-bg px-3 text-sm"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-xs font-medium text-brand-muted">
-                        {t.contribute.birthPrecisionLabel}
-                      </label>
-                      <select
-                        value={birthPrecision}
-                        onChange={(e) => setBirthPrecision(e.target.value as BirthDatePrecision)}
-                        className="mt-1 h-10 w-full rounded-md border border-brand-border bg-brand-bg px-3 text-sm"
-                      >
-                        <option value="exact">{t.contribute.precisionOptions.exact}</option>
-                        <option value="year">{t.contribute.precisionOptions.year}</option>
-                        <option value="approximate">{t.contribute.precisionOptions.approximate}</option>
-                        <option value="unknown">{t.contribute.precisionOptions.unknown}</option>
-                      </select>
-                    </div>
-                    <div>
-                      <label className="block text-xs font-medium text-brand-muted">
-                        {t.member.dateOfDeath}
-                      </label>
-                      <input
-                        type="text"
-                        value={deathDate}
-                        onChange={(e) => setDeathDate(e.target.value)}
-                        className="mt-1 h-10 w-full rounded-md border border-brand-border bg-brand-bg px-3 text-sm"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-xs font-medium text-brand-muted">
-                        {t.contribute.livingStatusLabel}
-                      </label>
-                      <select
-                        value={isLiving}
-                        onChange={(e) => setIsLiving(e.target.value as 'true' | 'false' | 'unknown')}
-                        className="mt-1 h-10 w-full rounded-md border border-brand-border bg-brand-bg px-3 text-sm"
-                      >
-                        <option value="true">{t.contribute.livingOptions.living}</option>
-                        <option value="false">{t.contribute.livingOptions.deceased}</option>
-                        <option value="unknown">{t.contribute.livingOptions.unknown}</option>
-                      </select>
-                    </div>
-                  </div>
-
-                  {/* Photo Upload */}
+                {/* Core Fields */}
+                <div className="grid gap-3.5 sm:grid-cols-2">
                   <div>
                     <label className="block text-xs font-medium text-brand-muted">
-                      {t.admin.submissions.detail.photoLabel}
+                      {t.member.fullNameEn} <span className="text-brand-accent">*</span>
                     </label>
-                    <div className="mt-1 flex flex-wrap items-center gap-4">
-                      {photoPath && (
-                        <div className="h-16 w-12 overflow-hidden rounded border border-brand-border bg-brand-bg">
-                          <img
-                            src={getPublicPhotoUrl(photoPath)}
-                            alt={fullName || 'Preview'}
-                            className="h-full w-full object-cover object-top"
-                          />
-                        </div>
-                      )}
-                      <label className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-md border border-brand-border bg-brand-bg px-4 text-xs font-medium text-brand-primary hover:border-brand-accent">
-                        <Upload className="h-4 w-4" aria-hidden="true" />
-                        <span>
-                          {uploadingPhoto
-                            ? t.admin.submissions.detail.photoUploading
-                            : t.admin.submissions.detail.uploadPhotoBtn}
-                        </span>
+                    <input
+                      type="text"
+                      required
+                      value={fullName}
+                      onChange={(e) => setFullName(e.target.value)}
+                      className="mt-1 h-10 w-full rounded-md border border-brand-border bg-brand-bg px-3 text-sm"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-brand-muted">
+                      {t.member.fullNameNe}
+                    </label>
+                    <input
+                      type="text"
+                      value={fullNameNe}
+                      onChange={(e) => setFullNameNe(e.target.value)}
+                      className="mt-1 h-10 w-full rounded-md border border-brand-border bg-brand-bg px-3 text-sm"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-brand-muted">
+                      {t.member.banshaNumber}
+                    </label>
+                    <input
+                      type="text"
+                      value={banshaNumber}
+                      onChange={(e) => setBanshaNumber(e.target.value)}
+                      className="mt-1 h-10 w-full rounded-md border border-brand-border bg-brand-bg px-3 font-mono text-sm"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-brand-muted">
+                      {t.contribute.livingStatusLabel}
+                    </label>
+                    <select
+                      value={isLiving}
+                      onChange={(e) => setIsLiving(e.target.value as 'true' | 'false' | 'unknown')}
+                      className="mt-1 h-10 w-full rounded-md border border-brand-border bg-brand-bg px-3 text-sm"
+                    >
+                      <option value="true">{t.contribute.livingOptions.living}</option>
+                      <option value="false">{t.contribute.livingOptions.deceased}</option>
+                      <option value="unknown">{t.contribute.livingOptions.unknown}</option>
+                    </select>
+                  </div>
+                </div>
+
+                {/* Collapsible Optional Details */}
+                <details className="rounded-md border border-brand-border bg-brand-bg/50 p-3">
+                  <summary className="flex cursor-pointer list-none items-center justify-between text-xs font-semibold text-brand-primary">
+                    <span>{t.member.additionalSection}</span>
+                    <ChevronDown className="h-4 w-4 text-brand-muted" aria-hidden="true" />
+                  </summary>
+
+                  <div className="mt-3 space-y-3">
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <div>
+                        <label className="block text-xs font-medium text-brand-muted">
+                          {t.member.gender}
+                        </label>
                         <input
-                          type="file"
-                          accept="image/jpeg,image/png,image/webp"
-                          className="sr-only"
-                          onChange={(e) => handlePhotoChange(e.target.files?.[0])}
+                          type="text"
+                          value={gender}
+                          onChange={(e) => setGender(e.target.value)}
+                          className="mt-1 h-9 w-full rounded-md border border-brand-border bg-brand-surface px-3 text-sm"
                         />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-medium text-brand-muted">
+                          {t.member.dateOfBirth}
+                        </label>
+                        <input
+                          type="text"
+                          value={birthDate}
+                          onChange={(e) => setBirthDate(e.target.value)}
+                          className="mt-1 h-9 w-full rounded-md border border-brand-border bg-brand-surface px-3 text-sm"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-medium text-brand-muted">
+                          {t.contribute.birthPrecisionLabel}
+                        </label>
+                        <select
+                          value={birthPrecision}
+                          onChange={(e) => setBirthPrecision(e.target.value as BirthDatePrecision)}
+                          className="mt-1 h-9 w-full rounded-md border border-brand-border bg-brand-surface px-3 text-sm"
+                        >
+                          <option value="exact">{t.contribute.precisionOptions.exact}</option>
+                          <option value="year">{t.contribute.precisionOptions.year}</option>
+                          <option value="approximate">{t.contribute.precisionOptions.approximate}</option>
+                          <option value="unknown">{t.contribute.precisionOptions.unknown}</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label className="block text-xs font-medium text-brand-muted">
+                          {t.member.dateOfDeath}
+                        </label>
+                        <input
+                          type="text"
+                          value={deathDate}
+                          onChange={(e) => setDeathDate(e.target.value)}
+                          className="mt-1 h-9 w-full rounded-md border border-brand-border bg-brand-surface px-3 text-sm"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-medium text-brand-muted">
+                        {t.admin.submissions.detail.photoLabel}
                       </label>
+                      <div className="mt-1 flex flex-wrap items-center gap-3">
+                        {photoPath && (
+                          <div className="h-14 w-11 overflow-hidden rounded border border-brand-border bg-brand-surface">
+                            <img
+                              src={getPublicPhotoUrl(photoPath)}
+                              alt={fullName || 'Preview'}
+                              className="h-full w-full object-cover object-top"
+                            />
+                          </div>
+                        )}
+                        <label className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-md border border-brand-border bg-brand-surface px-3 text-xs font-medium text-brand-primary hover:border-brand-accent">
+                          <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>
+                            {uploadingPhoto
+                              ? t.admin.submissions.detail.photoUploading
+                              : t.admin.submissions.detail.uploadPhotoBtn}
+                          </span>
+                          <input
+                            type="file"
+                            accept="image/jpeg,image/png,image/webp"
+                            className="sr-only"
+                            onChange={(e) => handlePhotoChange(e.target.files?.[0])}
+                          />
+                        </label>
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-medium text-brand-muted">
+                        {t.member.biography}
+                      </label>
+                      <textarea
+                        rows={2}
+                        value={biography}
+                        onChange={(e) => setBiography(e.target.value)}
+                        className="mt-1 w-full rounded-md border border-brand-border bg-brand-surface p-2 text-sm"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-medium text-brand-muted">
+                        {t.admin.submissions.detail.notesLabel}
+                      </label>
+                      <textarea
+                        rows={2}
+                        value={notes}
+                        onChange={(e) => setNotes(e.target.value)}
+                        className="mt-1 w-full rounded-md border border-brand-border bg-brand-surface p-2 text-sm"
+                      />
                     </div>
                   </div>
+                </details>
 
-                  <div>
-                    <label className="block text-xs font-medium text-brand-muted">
-                      {t.member.biography}
-                    </label>
-                    <textarea
-                      rows={2}
-                      value={biography}
-                      onChange={(e) => setBiography(e.target.value)}
-                      className="mt-1 w-full rounded-md border border-brand-border bg-brand-bg p-2.5 text-sm"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-medium text-brand-muted">
-                      {t.admin.submissions.detail.notesLabel}
-                    </label>
-                    <textarea
-                      rows={2}
-                      value={notes}
-                      onChange={(e) => setNotes(e.target.value)}
-                      className="mt-1 w-full rounded-md border border-brand-border bg-brand-bg p-2.5 text-sm"
-                    />
-                  </div>
-                </section>
-
-                <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
                   {editingPerson ? (
                     <button
                       type="button"
@@ -693,27 +659,19 @@ export function AdminMemberCreateView({ currentPath }: AdminMemberCreateViewProp
                     <span />
                   )}
 
-                  <div className="flex items-center gap-2.5">
-                    <a
-                      href={ADMIN_ROUTES.members}
-                      className="inline-flex h-10 items-center rounded-md border border-brand-border bg-brand-surface px-4 text-xs font-medium text-brand-muted"
-                    >
-                      {t.admin.members.detail.cancelBtn}
-                    </a>
-                    <button
-                      type="submit"
-                      disabled={submitting || fullName.trim().length < 2}
-                      className={cn(
-                        'h-10 rounded-md bg-brand-primary px-6 text-xs font-semibold text-brand-surface disabled:opacity-50'
-                      )}
-                    >
-                      {submitting
-                        ? '…'
-                        : editingPerson
-                        ? t.admin.members.detail.saveBtn
-                        : c.submitBtn}
-                    </button>
-                  </div>
+                  <button
+                    type="submit"
+                    disabled={submitting || fullName.trim().length < 2}
+                    className={cn(
+                      'h-10 rounded-md bg-brand-primary px-6 text-xs font-semibold text-brand-surface disabled:opacity-50'
+                    )}
+                  >
+                    {submitting
+                      ? '…'
+                      : editingPerson
+                      ? t.admin.members.detail.saveBtn
+                      : c.submitBtn}
+                  </button>
                 </div>
               </form>
             )}
