@@ -101,7 +101,7 @@ export function HomePageView() {
         id="register-family"
         className="border-b border-brand-border bg-brand-surface"
       >
-        <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-16 lg:px-8">
+        <div className="mx-auto max-w-6xl px-3.5 py-8 sm:px-6 sm:py-14 lg:px-8">
           <ContributePageView embedded personsOverride={persons} />
         </div>
       </section>

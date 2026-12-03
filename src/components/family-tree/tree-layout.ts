@@ -3,9 +3,30 @@ import type { PublicPerson } from '@/types/genealogy';
 
 export const TREE_NODE_WIDTH = 176;
 export const TREE_NODE_HEIGHT = 248;
-const COL_GAP = 76;
-const V_GAP = 28;
-const HEADER_Y = -62;
+export const COMPACT_TREE_NODE_WIDTH = 128;
+export const COMPACT_TREE_NODE_HEIGHT = 176;
+
+const DESKTOP_LAYOUT = {
+  nodeWidth: TREE_NODE_WIDTH,
+  nodeHeight: TREE_NODE_HEIGHT,
+  colGap: 76,
+  vGap: 28,
+  headerY: -62,
+} as const;
+
+const COMPACT_LAYOUT = {
+  nodeWidth: COMPACT_TREE_NODE_WIDTH,
+  nodeHeight: COMPACT_TREE_NODE_HEIGHT,
+  colGap: 48,
+  vGap: 16,
+  headerY: -46,
+} as const;
+
+export function getTreeNodeDimensions(compact = false) {
+  return compact
+    ? { width: COMPACT_TREE_NODE_WIDTH, height: COMPACT_TREE_NODE_HEIGHT }
+    : { width: TREE_NODE_WIDTH, height: TREE_NODE_HEIGHT };
+}
 
 export interface FamilyNodeData extends Record<string, unknown> {
   member: PublicPerson;
@@ -16,12 +37,14 @@ export interface FamilyNodeData extends Record<string, unknown> {
   isMatched: boolean;
   isDimmed: boolean;
   isRoot: boolean;
+  compact?: boolean;
   onToggleExpand: (id: string) => void;
   onOpenProfile: (id: string) => void;
 }
 
 export interface GenerationHeaderData extends Record<string, unknown> {
   generationNo: number;
+  compact?: boolean;
 }
 
 export type AppTreeNode =
@@ -54,7 +77,9 @@ function measureSubtree(
   rootId: string,
   childrenMap: Map<string, PublicPerson[]>,
   expandedIds: Set<string>,
-  activeBranchFilter: number | 'all'
+  activeBranchFilter: number | 'all',
+  nodeHeight: number,
+  vGap: number
 ): SubtreeLayout {
   const visibleChildren = expandedIds.has(member.id)
     ? getVisibleChildren(member, rootId, childrenMap, activeBranchFilter)
@@ -64,22 +89,22 @@ function measureSubtree(
     return {
       member,
       children: [],
-      height: TREE_NODE_HEIGHT,
+      height: nodeHeight,
     };
   }
 
   const childLayouts = visibleChildren.map((child) =>
-    measureSubtree(child, rootId, childrenMap, expandedIds, activeBranchFilter)
+    measureSubtree(child, rootId, childrenMap, expandedIds, activeBranchFilter, nodeHeight, vGap)
   );
 
   const childrenTotalHeight =
     childLayouts.reduce((sum, child) => sum + child.height, 0) +
-    V_GAP * (childLayouts.length - 1);
+    vGap * (childLayouts.length - 1);
 
   return {
     member,
     children: childLayouts,
-    height: Math.max(TREE_NODE_HEIGHT, childrenTotalHeight),
+    height: Math.max(nodeHeight, childrenTotalHeight),
   };
 }
 
@@ -97,6 +122,7 @@ export function buildTreeGraph(params: {
   matchedIds: Set<string>;
   activeBranchFilter: number | 'all';
   activeGenFilter: number | 'all';
+  compact?: boolean;
   onToggleExpand: (id: string) => void;
   onOpenProfile: (id: string) => void;
 }): TreeGraphResult {
@@ -109,6 +135,7 @@ export function buildTreeGraph(params: {
     matchedIds,
     activeBranchFilter,
     activeGenFilter,
+    compact = false,
     onToggleExpand,
     onOpenProfile,
   } = params;
@@ -117,12 +144,16 @@ export function buildTreeGraph(params: {
     return { nodes: [], edges: [] };
   }
 
+  const layoutCfg = compact ? COMPACT_LAYOUT : DESKTOP_LAYOUT;
+
   const rootLayout = measureSubtree(
     root,
     root.id,
     childrenMap,
     expandedIds,
-    activeBranchFilter
+    activeBranchFilter,
+    layoutCfg.nodeHeight,
+    layoutCfg.vGap
   );
   const memberNodes: Node<FamilyNodeData, 'familyMember'>[] = [];
   const edges: Edge[] = [];
@@ -131,8 +162,8 @@ export function buildTreeGraph(params: {
 
   function placeNode(layout: SubtreeLayout, topY: number) {
     const { member, children, height } = layout;
-    const x = (member.generation_number - baseGen) * (TREE_NODE_WIDTH + COL_GAP);
-    const y = topY + (height - TREE_NODE_HEIGHT) / 2;
+    const x = (member.generation_number - baseGen) * (layoutCfg.nodeWidth + layoutCfg.colGap);
+    const y = topY + (height - layoutCfg.nodeHeight) / 2;
 
     if (!columnXByGen.has(member.generation_number)) {
       columnXByGen.set(member.generation_number, x);
@@ -164,6 +195,7 @@ export function buildTreeGraph(params: {
         isMatched,
         isDimmed,
         isRoot: member.id === root!.id,
+        compact,
         onToggleExpand,
         onOpenProfile,
       },
@@ -172,7 +204,7 @@ export function buildTreeGraph(params: {
     if (children.length > 0) {
       const childrenTotalHeight =
         children.reduce((sum, child) => sum + child.height, 0) +
-        V_GAP * (children.length - 1);
+        layoutCfg.vGap * (children.length - 1);
       let cursorY = topY + (height - childrenTotalHeight) / 2;
 
       for (const child of children) {
@@ -192,7 +224,7 @@ export function buildTreeGraph(params: {
         });
 
         placeNode(child, cursorY);
-        cursorY += child.height + V_GAP;
+        cursorY += child.height + layoutCfg.vGap;
       }
     }
   }
@@ -206,11 +238,11 @@ export function buildTreeGraph(params: {
     .map(([gen, x]) => ({
       id: `gen-header-${gen}`,
       type: 'generationHeader',
-      position: { x, y: HEADER_Y },
+      position: { x, y: layoutCfg.headerY },
       selectable: false,
       draggable: false,
       focusable: false,
-      data: { generationNo: gen },
+      data: { generationNo: gen, compact },
     }));
 
   return {

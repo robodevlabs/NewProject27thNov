@@ -36,9 +36,9 @@ export function StepPersonalDetails({
     emailTrimmed.length === 0 || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailTrimmed);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       <div>
-        <h2 className="text-xl font-semibold text-brand-primary sm:text-2xl">
+        <h2 className="text-lg font-semibold text-brand-primary sm:text-2xl">
           {t.contribute.step4Title}
         </h2>
         <p className="mt-2 text-base leading-relaxed text-brand-muted">
@@ -62,7 +62,7 @@ export function StepPersonalDetails({
             <section
               key={member.clientId}
               className={cn(
-                'rounded-lg border bg-brand-surface p-5 sm:p-6',
+                'rounded-lg border bg-brand-surface p-3.5 sm:p-6',
                 isApplicant ? 'border-brand-accent/80' : 'border-brand-border'
               )}
             >
@@ -80,7 +80,7 @@ export function StepPersonalDetails({
                 </span>
               </div>
 
-              <div className="mt-4 grid gap-4 sm:grid-cols-2">
+              <div className="mt-3 grid gap-3 sm:mt-4 sm:gap-4 sm:grid-cols-2">
                 <div>
                   <label
                     htmlFor={`name-en-${member.clientId}`}
@@ -97,7 +97,7 @@ export function StepPersonalDetails({
                     onChange={(e) => onUpdateMember(member.clientId, { fullName: e.target.value })}
                     placeholder={t.contribute.fullNameEnPlaceholder}
                     className={cn(
-                      'mt-1.5 h-12 w-full rounded-md border bg-brand-bg px-3.5 text-base text-brand-text placeholder:text-brand-muted/70 focus:border-brand-primary focus:outline-none',
+                      'mt-1.5 h-10 sm:h-12 w-full rounded-md border bg-brand-bg px-3.5 text-base text-brand-text placeholder:text-brand-muted/70 focus:border-brand-primary focus:outline-none',
                       nameInvalid
                         ? 'border-brand-accent ring-1 ring-brand-accent'
                         : 'border-brand-border'
@@ -120,7 +120,7 @@ export function StepPersonalDetails({
                       onUpdateMember(member.clientId, { fullNameNe: e.target.value })
                     }
                     placeholder={t.contribute.fullNameNePlaceholder}
-                    className="mt-1.5 h-12 w-full rounded-md border border-brand-border bg-brand-bg px-3.5 text-base text-brand-text placeholder:text-brand-muted/70 focus:border-brand-primary focus:outline-none"
+                    className="mt-1.5 h-10 sm:h-12 w-full rounded-md border border-brand-border bg-brand-bg px-3.5 text-base text-brand-text placeholder:text-brand-muted/70 focus:border-brand-primary focus:outline-none"
                   />
                 </div>
 
@@ -139,7 +139,7 @@ export function StepPersonalDetails({
                       onUpdateMember(member.clientId, { birthDate: e.target.value })
                     }
                     placeholder={t.contribute.birthDatePlaceholder}
-                    className="mt-1.5 h-12 w-full rounded-md border border-brand-border bg-brand-bg px-3.5 text-base text-brand-text placeholder:text-brand-muted/70 focus:border-brand-primary focus:outline-none"
+                    className="mt-1.5 h-10 sm:h-12 w-full rounded-md border border-brand-border bg-brand-bg px-3.5 text-base text-brand-text placeholder:text-brand-muted/70 focus:border-brand-primary focus:outline-none"
                   />
                 </div>
 
@@ -159,7 +159,7 @@ export function StepPersonalDetails({
                           birthDatePrecision: e.target.value as BirthDatePrecision,
                         })
                       }
-                      className="mt-1.5 h-12 w-full rounded-md border border-brand-border bg-brand-bg px-3 text-sm text-brand-text focus:border-brand-primary focus:outline-none"
+                      className="mt-1.5 h-10 sm:h-12 w-full rounded-md border border-brand-border bg-brand-bg px-3 text-sm text-brand-text focus:border-brand-primary focus:outline-none"
                     >
                       <option value="exact">{t.contribute.precisionOptions.exact}</option>
                       <option value="year">{t.contribute.precisionOptions.year}</option>
@@ -183,7 +183,7 @@ export function StepPersonalDetails({
                           livingStatus: e.target.value as LivingStatus,
                         })
                       }
-                      className="mt-1.5 h-12 w-full rounded-md border border-brand-border bg-brand-bg px-3 text-sm text-brand-text focus:border-brand-primary focus:outline-none"
+                      className="mt-1.5 h-10 sm:h-12 w-full rounded-md border border-brand-border bg-brand-bg px-3 text-sm text-brand-text focus:border-brand-primary focus:outline-none"
                     >
                       <option value="living">{t.contribute.livingOptions.living}</option>
                       <option value="deceased">{t.contribute.livingOptions.deceased}</option>
@@ -198,7 +198,7 @@ export function StepPersonalDetails({
       </div>
 
       {/* Applicant Contact Section — Phone Required, Email Optional */}
-      <section className="rounded-lg border border-brand-border bg-brand-bg/60 p-5 sm:p-6">
+      <section className="rounded-lg border border-brand-border bg-brand-bg/60 p-3.5 sm:p-6">
         <h3 className="text-base font-semibold text-brand-primary">
           {t.contribute.applicantContactTitle}
         </h3>
@@ -206,7 +206,7 @@ export function StepPersonalDetails({
           {t.contribute.applicantContactDesc}
         </p>
 
-        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+        <div className="mt-3 grid gap-3 sm:mt-4 sm:gap-4 sm:grid-cols-2">
           <div>
             <label
               htmlFor="applicant-phone"
@@ -223,7 +223,7 @@ export function StepPersonalDetails({
               onChange={(e) => onUpdateContact({ phone: e.target.value })}
               placeholder={t.contribute.contactPhonePlaceholder}
               className={cn(
-                'mt-1.5 h-12 w-full rounded-md border bg-brand-surface px-3.5 text-base text-brand-text placeholder:text-brand-muted/70 focus:border-brand-primary focus:outline-none',
+                'mt-1.5 h-10 sm:h-12 w-full rounded-md border bg-brand-surface px-3.5 text-base text-brand-text placeholder:text-brand-muted/70 focus:border-brand-primary focus:outline-none',
                 showValidation && !phoneValid
                   ? 'border-brand-accent ring-1 ring-brand-accent'
                   : 'border-brand-border'
@@ -245,7 +245,7 @@ export function StepPersonalDetails({
               onChange={(e) => onUpdateContact({ email: e.target.value })}
               placeholder={t.contribute.contactEmailPlaceholder}
               className={cn(
-                'mt-1.5 h-12 w-full rounded-md border bg-brand-surface px-3.5 text-base text-brand-text placeholder:text-brand-muted/70 focus:border-brand-primary focus:outline-none',
+                'mt-1.5 h-10 sm:h-12 w-full rounded-md border bg-brand-surface px-3.5 text-base text-brand-text placeholder:text-brand-muted/70 focus:border-brand-primary focus:outline-none',
                 showValidation && !emailValid
                   ? 'border-brand-accent ring-1 ring-brand-accent'
                   : 'border-brand-border'
@@ -266,7 +266,7 @@ export function StepPersonalDetails({
               value={contact.address}
               onChange={(e) => onUpdateContact({ address: e.target.value })}
               placeholder={t.contribute.contactAddressPlaceholder}
-              className="mt-1.5 h-12 w-full rounded-md border border-brand-border bg-brand-surface px-3.5 text-base text-brand-text placeholder:text-brand-muted/70 focus:border-brand-primary focus:outline-none"
+              className="mt-1.5 h-10 sm:h-12 w-full rounded-md border border-brand-border bg-brand-surface px-3.5 text-base text-brand-text placeholder:text-brand-muted/70 focus:border-brand-primary focus:outline-none"
             />
           </div>
         </div>

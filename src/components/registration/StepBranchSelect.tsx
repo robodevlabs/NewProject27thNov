@@ -45,19 +45,19 @@ export function StepBranchSelect({
   const rootPhoto = rootAncestor ? getApprovedPhotoSrc(rootAncestor) : null;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       <div>
-        <h2 className="text-xl font-semibold text-brand-primary sm:text-2xl">
+        <h2 className="text-lg font-semibold text-brand-primary sm:text-2xl">
           {t.contribute.step1Title}
         </h2>
-        <p className="mt-2 text-base leading-relaxed text-brand-muted">
+        <p className="mt-1 text-sm leading-relaxed text-brand-muted sm:mt-2 sm:text-base">
           {t.contribute.step1Desc}
         </p>
       </div>
 
       {/* Founding Patriarch Anchor */}
-      <div className="flex items-center gap-4 rounded-lg border border-brand-border bg-brand-bg/70 p-4">
-        <div className="flex h-14 w-12 shrink-0 items-center justify-center overflow-hidden rounded-md border border-brand-border bg-brand-surface">
+      <div className="flex items-center gap-3 rounded-lg border border-brand-border bg-brand-bg/70 p-3 sm:gap-4 sm:p-4">
+        <div className="flex h-12 w-10 shrink-0 items-center justify-center overflow-hidden rounded-md border border-brand-border bg-brand-surface sm:h-14 sm:w-12">
           {rootPhoto ? (
             <img
               src={rootPhoto}
@@ -65,17 +65,17 @@ export function StepBranchSelect({
               className="h-full w-full object-cover object-top"
             />
           ) : (
-            <span className="font-editorial text-lg font-semibold text-brand-primary">
+            <span className="font-editorial text-base font-semibold text-brand-primary sm:text-lg">
               {getPersonInitials(rootName)}
             </span>
           )}
         </div>
         <div className="min-w-0">
-          <p className="text-xs font-semibold uppercase tracking-wider text-brand-accent">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-brand-accent sm:text-xs">
             {t.contribute.foundingAncestorLabel}
           </p>
-          <p className="text-lg font-semibold text-brand-primary">{rootName}</p>
-          <p className="text-sm text-brand-muted">
+          <p className="text-base font-semibold text-brand-primary sm:text-lg">{rootName}</p>
+          <p className="text-xs text-brand-muted sm:text-sm">
             {formatGenerationHeader(rootAncestor?.generation_number ?? 19, language)}
           </p>
         </div>
@@ -83,13 +83,13 @@ export function StepBranchSelect({
 
       {/* Six 20th-Generation Branches */}
       {loading ? (
-        <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-2 gap-2.5 sm:gap-3.5 lg:grid-cols-3">
           {BRANCH_INDICES.map((idx) => (
-            <div key={idx} className="skeleton-shimmer h-24 rounded-lg" />
+            <div key={idx} className="skeleton-shimmer h-18 rounded-lg sm:h-24" />
           ))}
         </div>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-2 gap-2.5 sm:gap-4 lg:grid-cols-3">
           {BRANCH_INDICES.map((idx, pos) => {
             const branch =
               branches.find((b) => b.sibling_order === idx) ??
@@ -113,13 +113,13 @@ export function StepBranchSelect({
                 onClick={() => onSelectBranch(branch?.id ?? null, idx)}
                 aria-pressed={isSelected}
                 className={cn(
-                  'group relative flex min-h-24 items-center gap-3.5 rounded-lg border p-4 text-left transition-all',
+                  'group relative flex min-h-16 items-center gap-2.5 rounded-lg border p-2.5 text-left transition-all sm:min-h-24 sm:gap-3.5 sm:p-4',
                   isSelected
                     ? 'border-brand-primary bg-brand-primary/5 ring-2 ring-brand-primary'
                     : 'border-brand-border bg-brand-surface hover:border-brand-accent'
                 )}
               >
-                <div className="flex h-16 w-12 shrink-0 items-center justify-center overflow-hidden rounded-md border border-brand-border bg-brand-bg">
+                <div className="hidden h-16 w-12 shrink-0 items-center justify-center overflow-hidden rounded-md border border-brand-border bg-brand-bg sm:flex">
                   {photoSrc ? (
                     <img
                       src={photoSrc}
@@ -134,17 +134,17 @@ export function StepBranchSelect({
                 </div>
 
                 <div className="min-w-0 flex-1">
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-brand-accent">
+                  <p className="text-[10px] font-semibold uppercase tracking-wider text-brand-accent sm:text-[11px]">
                     {positionLabel}
                   </p>
-                  <p className="truncate text-base font-semibold text-brand-primary">
+                  <p className="truncate text-sm font-semibold text-brand-primary sm:text-base">
                     {displayName}
                   </p>
-                  <p className="mt-0.5 text-xs text-brand-muted">
+                  <p className="mt-0.5 hidden text-xs text-brand-muted sm:block">
                     {formatGenerationHeader(20, language)}
                   </p>
                   {branch && (
-                    <p className="mt-1 text-xs text-brand-muted">
+                    <p className="mt-0.5 text-[11px] text-brand-muted sm:mt-1 sm:text-xs">
                       {formatLocaleNumber(descendantCount, language)}{' '}
                       {t.contribute.recordedDescendantsLabel}
                     </p>
@@ -152,8 +152,8 @@ export function StepBranchSelect({
                 </div>
 
                 {isSelected && (
-                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-primary text-brand-surface">
-                    <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand-primary text-brand-surface sm:h-6 sm:w-6">
+                    <Check className="h-3 w-3 sm:h-3.5 sm:w-3.5" aria-hidden="true" />
                   </span>
                 )}
               </button>

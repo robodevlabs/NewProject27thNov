@@ -71,9 +71,9 @@ export function StepAncestorSelect({
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       <div>
-        <h2 className="text-xl font-semibold text-brand-primary sm:text-2xl">
+        <h2 className="text-lg font-semibold text-brand-primary sm:text-2xl">
           {t.contribute.step2Title}
         </h2>
         <p className="mt-2 text-base leading-relaxed text-brand-muted">
@@ -132,7 +132,7 @@ export function StepAncestorSelect({
               id={`ancestor-level-${level.levelIndex}`}
               value={level.selectedChildId}
               onChange={(e) => handleSelectAtLevel(level.levelIndex, e.target.value)}
-              className="mt-2.5 h-12 w-full rounded-md border border-brand-border bg-brand-bg px-3 text-base text-brand-text focus:border-brand-primary focus:outline-none"
+              className="mt-2.5 h-10 sm:h-12 w-full rounded-md border border-brand-border bg-brand-bg px-3 text-base text-brand-text focus:border-brand-primary focus:outline-none"
             >
               <option value="">
                 {level.levelIndex === 1
@@ -159,7 +159,7 @@ export function StepAncestorSelect({
 
       {/* Continuing Anchor Confirmation */}
       {latestAncestor ? (
-        <div className="rounded-lg border border-brand-accent/50 bg-brand-accent/10 p-4">
+        <div className="rounded-lg border border-brand-accent/50 bg-brand-accent/10 p-3 sm:p-4">
           <p className="text-xs font-semibold uppercase tracking-wider text-brand-accent">
             {t.contribute.continuingFromLabel}
           </p>
@@ -175,7 +175,7 @@ export function StepAncestorSelect({
         </div>
       ) : (
         selectedBranchIndex !== null && (
-          <div className="rounded-lg border border-brand-accent/50 bg-brand-accent/10 p-4">
+          <div className="rounded-lg border border-brand-accent/50 bg-brand-accent/10 p-3 sm:p-4">
             <p className="text-xs font-semibold uppercase tracking-wider text-brand-accent">
               {t.contribute.continuingFromLabel}
             </p>

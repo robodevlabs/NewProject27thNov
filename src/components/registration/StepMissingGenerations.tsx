@@ -29,9 +29,9 @@ export function StepMissingGenerations({
   const anchorGen = anchorAncestor?.generation_number ?? fallbackAnchorGen;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       <div>
-        <h2 className="text-xl font-semibold text-brand-primary sm:text-2xl">
+        <h2 className="text-lg font-semibold text-brand-primary sm:text-2xl">
           {t.contribute.step3Title}
         </h2>
         <p className="mt-2 text-base leading-relaxed text-brand-muted">
@@ -48,7 +48,7 @@ export function StepMissingGenerations({
 
         <div className="space-y-3.5">
           {/* Existing Ancestor Anchor */}
-          <div className="relative rounded-lg border border-brand-primary/30 bg-brand-bg/80 p-4">
+          <div className="relative rounded-lg border border-brand-primary/30 bg-brand-bg/80 p-3 sm:p-4">
             <span
               aria-hidden="true"
               className="absolute -left-[19px] top-6 h-2.5 w-2.5 rounded-full border-2 border-brand-primary bg-brand-surface"
@@ -86,7 +86,7 @@ export function StepMissingGenerations({
               <div
                 key={member.clientId}
                 className={cn(
-                  'relative rounded-lg border bg-brand-surface p-4 transition-colors',
+                  'relative rounded-lg border bg-brand-surface p-3 sm:p-4 transition-colors',
                   isApplicant ? 'border-brand-accent ring-1 ring-brand-accent/30' : 'border-brand-border'
                 )}
               >
@@ -134,7 +134,7 @@ export function StepMissingGenerations({
             <button
               type="button"
               onClick={onRemoveLastGeneration}
-              className="inline-flex h-11 items-center gap-1.5 rounded-md border border-brand-border bg-brand-surface px-4 text-sm font-medium text-brand-primary hover:border-brand-accent"
+              className="inline-flex h-10 sm:h-11 items-center gap-1.5 rounded-md border border-brand-border bg-brand-surface px-4 text-sm font-medium text-brand-primary hover:border-brand-accent"
             >
               <Minus className="h-4 w-4" aria-hidden="true" />
               {t.contribute.removeLastGenBtn}
@@ -143,7 +143,7 @@ export function StepMissingGenerations({
           <button
             type="button"
             onClick={onAddGeneration}
-            className="inline-flex h-11 items-center gap-1.5 rounded-md border border-brand-primary bg-brand-primary px-4 text-sm font-medium text-brand-surface hover:bg-brand-primary/90"
+            className="inline-flex h-10 sm:h-11 items-center gap-1.5 rounded-md border border-brand-primary bg-brand-primary px-4 text-sm font-medium text-brand-surface hover:bg-brand-primary/90"
           >
             <Plus className="h-4 w-4" aria-hidden="true" />
             {t.contribute.addNextGenBtn}

@@ -309,12 +309,12 @@ export function ContributePageView({
 
   const containerClass = embedded
     ? 'mx-auto max-w-4xl'
-    : 'mx-auto max-w-4xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8';
+    : 'mx-auto max-w-4xl px-3.5 py-6 sm:px-6 sm:py-12 lg:px-8';
 
   if (submittedRefId) {
     return (
       <div className={containerClass}>
-        <div className="rounded-xl border border-brand-border bg-brand-surface p-8 text-center sm:p-10">
+        <div className="rounded-xl border border-brand-border bg-brand-surface p-5 text-center sm:p-10">
           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border border-brand-accent/40 bg-brand-accent/10 text-brand-accent">
             <CheckCircle2 className="h-7 w-7" aria-hidden="true" />
           </div>
@@ -348,26 +348,26 @@ export function ContributePageView({
   return (
     <div className={containerClass}>
       {/* Section / Page Header */}
-      <header className="border-b border-brand-border pb-6">
-        <p className="text-xs font-semibold uppercase tracking-widest text-brand-accent">
+      <header className="border-b border-brand-border pb-4 sm:pb-6">
+        <p className="text-[11px] font-semibold uppercase tracking-widest text-brand-accent sm:text-xs">
           {t.contribute.eyebrow}
         </p>
         {embedded ? (
-          <h2 className="font-editorial mt-2 text-3xl font-medium tracking-tight text-brand-primary sm:text-4xl">
+          <h2 className="font-editorial mt-1.5 text-2xl font-medium tracking-tight text-brand-primary sm:mt-2 sm:text-4xl">
             {t.contribute.title}
           </h2>
         ) : (
-          <h1 className="mt-2 text-3xl font-bold tracking-tight text-brand-primary sm:text-4xl">
+          <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-brand-primary sm:mt-2 sm:text-4xl">
             {t.contribute.title}
           </h1>
         )}
-        <p className="mt-2.5 max-w-2xl text-base leading-relaxed text-brand-muted">
+        <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-brand-muted sm:mt-2.5 sm:text-base">
           {t.contribute.subtitle}
         </p>
       </header>
 
       {/* Multi-Step Progress Indicator */}
-      <div className="mt-6">
+      <div className="mt-4 sm:mt-6">
         <StepProgressBar
           currentStep={currentStep}
           maxCompletedStep={maxCompletedStep}
@@ -379,7 +379,7 @@ export function ContributePageView({
       </div>
 
       {/* Active Step Card */}
-      <div className="mt-6 rounded-xl border border-brand-border bg-brand-surface p-5 sm:p-8">
+      <div className="mt-4 rounded-xl border border-brand-border bg-brand-surface p-3.5 sm:mt-6 sm:p-8">
         {currentStep === 1 && (
           <StepBranchSelect
             rootAncestor={rootAncestor}
@@ -451,12 +451,12 @@ export function ContributePageView({
         )}
 
         {/* Navigation Footer */}
-        <div className="mt-8 flex items-center justify-between border-t border-brand-border pt-6">
+        <div className="mt-5 flex items-center justify-between border-t border-brand-border pt-4 sm:mt-8 sm:pt-6">
           <button
             type="button"
             onClick={handleBack}
             disabled={currentStep === 1 || isSubmitting}
-            className="inline-flex h-12 items-center gap-2 rounded-md border border-brand-border bg-brand-surface px-5 text-base font-medium text-brand-primary transition-colors hover:border-brand-accent disabled:cursor-not-allowed disabled:opacity-40"
+            className="inline-flex h-10 items-center gap-2 rounded-md border border-brand-border bg-brand-surface px-4 text-sm font-medium text-brand-primary transition-colors hover:border-brand-accent disabled:cursor-not-allowed disabled:opacity-40 sm:h-12 sm:px-5 sm:text-base"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             {t.contribute.backBtn}
@@ -466,7 +466,7 @@ export function ContributePageView({
             <button
               type="button"
               onClick={handleContinue}
-              className="inline-flex h-12 items-center gap-2 rounded-md bg-brand-primary px-6 text-base font-semibold text-brand-surface transition-colors hover:bg-brand-primary/90"
+              className="inline-flex h-10 items-center gap-2 rounded-md bg-brand-primary px-5 text-sm font-semibold text-brand-surface transition-colors hover:bg-brand-primary/90 sm:h-12 sm:px-6 sm:text-base"
             >
               {t.contribute.continueBtn}
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -476,7 +476,7 @@ export function ContributePageView({
               type="button"
               onClick={handleSubmit}
               disabled={isSubmitting}
-              className="inline-flex h-12 items-center gap-2 rounded-md bg-brand-primary px-7 text-base font-semibold text-brand-surface transition-colors hover:bg-brand-primary/90 disabled:opacity-60"
+              className="inline-flex h-10 items-center gap-2 rounded-md bg-brand-primary px-6 text-sm font-semibold text-brand-surface transition-colors hover:bg-brand-primary/90 disabled:opacity-60 sm:h-12 sm:px-7 sm:text-base"
             >
               {isSubmitting ? t.contribute.submittingBtn : t.contribute.submitBtn}
             </button>

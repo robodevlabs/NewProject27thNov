@@ -34,9 +34,9 @@ export function StepReviewSubmit({
     : fallbackAnchorLabel;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       <div>
-        <h2 className="text-xl font-semibold text-brand-primary sm:text-2xl">
+        <h2 className="text-lg font-semibold text-brand-primary sm:text-2xl">
           {t.contribute.step5Title}
         </h2>
         <p className="mt-2 text-base leading-relaxed text-brand-muted">
@@ -45,7 +45,7 @@ export function StepReviewSubmit({
       </div>
 
       {/* Existing Ancestral Connection */}
-      <section className="rounded-lg border border-brand-border bg-brand-bg/60 p-5">
+      <section className="rounded-lg border border-brand-border bg-brand-bg/60 p-3.5 sm:p-5">
         <div className="flex items-center justify-between gap-2">
           <h3 className="text-xs font-semibold uppercase tracking-wider text-brand-accent">
             {t.contribute.reviewExistingSection}
@@ -92,7 +92,7 @@ export function StepReviewSubmit({
       </section>
 
       {/* Newly Added Generations */}
-      <section className="rounded-lg border border-brand-border bg-brand-surface p-5">
+      <section className="rounded-lg border border-brand-border bg-brand-surface p-3.5 sm:p-5">
         <div className="flex items-center justify-between gap-2 border-b border-brand-border pb-3">
           <h3 className="text-xs font-semibold uppercase tracking-wider text-brand-accent">
             {t.contribute.reviewNewSection}
@@ -151,7 +151,7 @@ export function StepReviewSubmit({
       </section>
 
       {/* Applicant Contact */}
-      <section className="rounded-lg border border-brand-border bg-brand-surface p-5">
+      <section className="rounded-lg border border-brand-border bg-brand-surface p-3.5 sm:p-5">
         <div className="flex items-center justify-between gap-2">
           <h3 className="text-xs font-semibold uppercase tracking-wider text-brand-accent">
             {t.contribute.reviewContactSection}
