@@ -81,7 +81,7 @@ export const en = {
     eyebrow: 'Historical Archive',
     title: 'History of Basistha Rishi & Family Lineage',
     intro:
-      'This archive preserves the sacred Vedic roots, oral traditions, and generational milestones of the Basistra Rishi Bamsawali—tracing our heritage from Maharshi Basistha through Sirapati Rishi (19th Generation) and his six ancestral branches.',
+      'This archive preserves the sacred Vedic roots, oral traditions, and generational milestones of the Bhattarai Bamsa Sirapati Sakha—tracing our heritage from Maharshi Basistha through Sirapati Rishi (19th Generation) and his six ancestral branches.',
     basisthaLabel: 'Founding Ancestor · Gotra Progenitor',
     basisthaName: 'Maharshi Basistha (Basistha Rishi)',
     basisthaCaption: 'Maharshi Basistha — Revered Vedic Sage & Gotra Progenitor',
@@ -288,7 +288,7 @@ export const en = {
     editStepBtn: 'Edit',
     submittedTitle: 'Lineage Submission Received',
     submittedDesc:
-      'Thank you for contributing to the Basistra Rishi Bamsawali archive. An administrator will review your submission before publishing it to the family tree.',
+      'Thank you for contributing to the Bhattarai Bamsa Sirapati Sakha archive. An administrator will review your submission before publishing it to the family tree.',
     submissionRefLabel: 'Reference ID',
     registerAnotherBtn: 'Register Another Lineage',
     viewTreeBtn: 'Explore Family Tree',
