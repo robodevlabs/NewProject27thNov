@@ -12,8 +12,7 @@ import { useLanguage } from '@/hooks/use-language';
 import { FamilyMemberNode } from './FamilyMemberNode';
 import { GenerationHeaderNode } from './GenerationHeaderNode';
 import {
-  TREE_NODE_HEIGHT,
-  TREE_NODE_WIDTH,
+  getTreeNodeDimensions,
   type AppTreeNode,
 } from './tree-layout';
 
@@ -28,6 +27,7 @@ interface DesktopFlowCanvasProps {
   focusNodeId: string | null;
   focusTrigger: number;
   fitTrigger: number;
+  compact?: boolean;
   onReturnToRoot: () => void;
 }
 
@@ -37,6 +37,7 @@ export function DesktopFlowCanvas({
   focusNodeId,
   focusTrigger,
   fitTrigger,
+  compact = false,
   onReturnToRoot,
 }: DesktopFlowCanvasProps) {
   const { t } = useLanguage();
@@ -54,10 +55,14 @@ export function DesktopFlowCanvas({
   React.useEffect(() => {
     if (!rfInstance) return;
     const timer = window.setTimeout(() => {
-      rfInstance.fitView({ padding: 0.2, duration: 350, maxZoom: 0.95 });
+      rfInstance.fitView({
+        padding: compact ? 0.12 : 0.2,
+        duration: 350,
+        maxZoom: compact ? 1.0 : 0.95,
+      });
     }, 60);
     return () => window.clearTimeout(timer);
-  }, [rfInstance, fitTrigger]);
+  }, [rfInstance, fitTrigger, compact]);
 
   React.useEffect(() => {
     if (!rfInstance || !focusNodeId) return;
@@ -76,22 +81,23 @@ export function DesktopFlowCanvas({
       if (childIds.length > 0) {
         rfInstance.fitView({
           nodes: [{ id: focusNodeId }, ...childIds.map((id) => ({ id }))],
-          padding: 0.28,
+          padding: compact ? 0.16 : 0.28,
           duration: 420,
-          maxZoom: 0.92,
-          minZoom: 0.35,
+          maxZoom: compact ? 0.98 : 0.92,
+          minZoom: compact ? 0.25 : 0.35,
         });
       } else {
+        const { width, height } = getTreeNodeDimensions(compact);
         rfInstance.setCenter(
-          target.position.x + TREE_NODE_WIDTH / 2,
-          target.position.y + TREE_NODE_HEIGHT / 2,
-          { zoom: 0.9, duration: 400 }
+          target.position.x + width / 2,
+          target.position.y + height / 2,
+          { zoom: compact ? 0.95 : 0.9, duration: 400 }
         );
       }
     }, 80);
 
     return () => window.clearTimeout(timer);
-  }, [rfInstance, focusNodeId, focusTrigger]);
+  }, [rfInstance, focusNodeId, focusTrigger, compact]);
 
   return (
     <div className="relative h-full w-full bg-brand-bg">
@@ -101,8 +107,8 @@ export function DesktopFlowCanvas({
         nodeTypes={NODE_TYPES}
         onInit={setRfInstance}
         fitView
-        fitViewOptions={{ padding: 0.2, maxZoom: 0.95 }}
-        minZoom={0.2}
+        fitViewOptions={{ padding: compact ? 0.12 : 0.2, maxZoom: compact ? 1.0 : 0.95 }}
+        minZoom={compact ? 0.15 : 0.2}
         maxZoom={1.5}
         nodesDraggable={false}
         nodesConnectable={false}
@@ -121,7 +127,7 @@ export function DesktopFlowCanvas({
       </ReactFlow>
 
       {/* Bottom-left Viewport Controls */}
-      <div className="absolute bottom-4 left-4 z-10 flex items-center gap-1 rounded-lg border border-brand-border bg-brand-surface/95 p-1 shadow-xs backdrop-blur-xs">
+      <div className="absolute bottom-3 left-3 z-10 flex items-center gap-1 rounded-lg border border-brand-border bg-brand-surface/95 p-1 shadow-xs backdrop-blur-xs sm:bottom-4 sm:left-4">
         <button
           type="button"
           onClick={() => rfInstance?.zoomOut({ duration: 200 })}
@@ -143,7 +149,13 @@ export function DesktopFlowCanvas({
         <span className="mx-0.5 h-4 w-px bg-brand-border" aria-hidden="true" />
         <button
           type="button"
-          onClick={() => rfInstance?.fitView({ padding: 0.2, duration: 350, maxZoom: 0.95 })}
+          onClick={() =>
+            rfInstance?.fitView({
+              padding: compact ? 0.12 : 0.2,
+              duration: 350,
+              maxZoom: compact ? 1.0 : 0.95,
+            })
+          }
           aria-label={t.tree.fitToScreen}
           title={t.tree.fitToScreen}
           className="inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium text-brand-primary hover:bg-brand-bg"

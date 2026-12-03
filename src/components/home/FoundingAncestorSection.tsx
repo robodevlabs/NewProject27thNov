@@ -18,7 +18,7 @@ export function FoundingAncestorSection({ sirapati }: FoundingAncestorSectionPro
 
   const photoUrl = sirapati?.photo_path
     ? getPublicPhotoUrl(sirapati.photo_path)
-    : null;
+    : '/images/basistharishi.jpg';
 
   return (
     <section className="border-b border-brand-border bg-brand-surface">

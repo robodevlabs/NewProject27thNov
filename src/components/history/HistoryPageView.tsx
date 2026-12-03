@@ -43,8 +43,55 @@ export function HistoryPageView() {
         </p>
       </header>
 
+      {/* Founding Ancestor: Basistha Rishi */}
+      <section className="mt-10 grid gap-8 rounded-lg border border-brand-accent/40 bg-brand-surface p-6 sm:grid-cols-12 sm:p-8">
+        <div className="sm:col-span-4">
+          <figure className="overflow-hidden rounded-lg border border-brand-border bg-brand-bg p-2">
+            <div className="aspect-4/5 overflow-hidden rounded-md bg-brand-surface">
+              <img
+                src="/images/basistharishi.jpg"
+                alt={t.history.basisthaName}
+                className="h-full w-full object-cover object-top"
+              />
+            </div>
+            <figcaption className="mt-2 px-1 text-center text-xs text-brand-muted">
+              {t.history.basisthaCaption}
+            </figcaption>
+          </figure>
+        </div>
+
+        <div className="space-y-4 sm:col-span-8">
+          <div>
+            <span className="text-xs font-medium uppercase tracking-wider text-brand-accent">
+              {t.history.basisthaLabel}
+            </span>
+            <h2 className="mt-1 text-2xl font-semibold text-brand-primary">
+              {t.history.basisthaName}
+            </h2>
+          </div>
+
+          <div className="space-y-2">
+            <h3 className="text-sm font-semibold text-brand-primary">
+              {t.history.basisthaBioTitle}
+            </h3>
+            <p className="text-sm leading-relaxed text-brand-muted">
+              {t.history.basisthaBioBody}
+            </p>
+          </div>
+
+          <div className="space-y-2 border-t border-brand-border pt-4">
+            <h3 className="text-sm font-semibold text-brand-primary">
+              {t.history.basisthaLegacyTitle}
+            </h3>
+            <p className="text-sm leading-relaxed text-brand-muted">
+              {t.history.basisthaLegacyBody}
+            </p>
+          </div>
+        </div>
+      </section>
+
       {/* Sirapati Rishi Profile & Photo Placeholder */}
-      <section className="mt-10 grid gap-8 rounded-lg border border-brand-border bg-brand-surface p-6 sm:grid-cols-12 sm:p-8">
+      <section className="mt-8 grid gap-8 rounded-lg border border-brand-border bg-brand-surface p-6 sm:grid-cols-12 sm:p-8">
         <div className="sm:col-span-4">
           <div className="flex aspect-square flex-col items-center justify-center rounded-md border border-dashed border-brand-border bg-brand-bg p-4 text-center">
             <ImageIcon className="h-8 w-8 text-brand-muted" aria-hidden="true" />

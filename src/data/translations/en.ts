@@ -79,9 +79,18 @@ export const en = {
   },
   history: {
     eyebrow: 'Historical Archive',
-    title: 'History of Sirapati Rishi & Family Lineage',
+    title: 'History of Basistha Rishi & Family Lineage',
     intro:
-      'This section preserves the documented origins, oral traditions, and generational milestones of the Basistra Rishi Bamsawali. Content below is structured with clearly marked placeholders awaiting final historical review.',
+      'This archive preserves the sacred Vedic roots, oral traditions, and generational milestones of the Basistra Rishi Bamsawali—tracing our heritage from Maharshi Basistha through Sirapati Rishi (19th Generation) and his six ancestral branches.',
+    basisthaLabel: 'Founding Ancestor · Gotra Progenitor',
+    basisthaName: 'Maharshi Basistha (Basistha Rishi)',
+    basisthaCaption: 'Maharshi Basistha — Revered Vedic Sage & Gotra Progenitor',
+    basisthaBioTitle: 'Sacred Heritage & Lineage Root',
+    basisthaBioBody:
+      'Maharshi Basistha (Vasishtha) is revered among the Saptarishis—the seven great sages of Vedic antiquity—known for wisdom, spiritual discipline, and steadfast devotion to truth. As the seer of the seventh Mandala of the Rigveda and preceptor of timeless dharma, he stands as the foundational spiritual ancestor (Mul Purusha) of the Basistha Gotra.',
+    basisthaLegacyTitle: 'From Vedic Gotra to Recorded Generations',
+    basisthaLegacyBody:
+      'Guided by the unbroken tradition of the Basistha Gotra, descendants carried this ancestral identity across generations in the Himalayan foothills. In the nineteenth recorded generation, Sirapati Rishi established the documented root from which our six family branches continue to grow today.',
     profileLabel: '19th Generation Root',
     sirapatiName: 'Sirapati Rishi',
     photoPlaceholder: 'Archival Photograph Placeholder',

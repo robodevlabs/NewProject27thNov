@@ -12,7 +12,6 @@ import {
   formatSiblingPosition,
   useLanguage,
 } from '@/hooks/use-language';
-import { LanguageSwitch } from '@/components/navigation/LanguageSwitch';
 import { listApprovedPersons } from '@/services/persons.service';
 import {
   buildAncestryPath,
@@ -24,7 +23,6 @@ import {
 } from '@/lib/genealogy/person-helpers';
 import type { PublicPerson } from '@/types/genealogy';
 import { DesktopFlowCanvas } from './DesktopFlowCanvas';
-import { MobileVerticalTree } from './MobileVerticalTree';
 import { buildTreeGraph } from './tree-layout';
 import { cn } from '@/lib/utils/cn';
 
@@ -53,6 +51,15 @@ export function FamilyTreeExplorer({
   const [focusNodeId, setFocusNodeId] = React.useState<string | null>(null);
   const [focusTrigger, setFocusTrigger] = React.useState(0);
   const [fitTrigger, setFitTrigger] = React.useState(0);
+  const [isMobile, setIsMobile] = React.useState(false);
+
+  React.useEffect(() => {
+    const mq = window.matchMedia('(max-width: 767px)');
+    const update = () => setIsMobile(mq.matches);
+    update();
+    mq.addEventListener('change', update);
+    return () => mq.removeEventListener('change', update);
+  }, []);
 
   React.useEffect(() => {
     if (personsOverride !== undefined) {
@@ -271,6 +278,7 @@ export function FamilyTreeExplorer({
         matchedIds,
         activeBranchFilter,
         activeGenFilter,
+        compact: isMobile,
         onToggleExpand: handleToggleExpand,
         onOpenProfile: handleOpenProfile,
       }),
@@ -283,6 +291,7 @@ export function FamilyTreeExplorer({
       matchedIds,
       activeBranchFilter,
       activeGenFilter,
+      isMobile,
       handleToggleExpand,
       handleOpenProfile,
     ]
@@ -293,18 +302,18 @@ export function FamilyTreeExplorer({
       className={cn(
         'flex flex-col overflow-hidden bg-brand-bg',
         embedded
-          ? 'h-[580px] w-full rounded-xl border border-brand-border sm:h-[640px]'
-          : 'h-[calc(100vh-4rem)] w-full'
+          ? 'h-[500px] w-full rounded-xl border border-brand-border sm:h-[640px]'
+          : 'h-[calc(100dvh-6.5rem)] w-full md:h-[calc(100vh-4rem)]'
       )}
     >
       {/* Top Control Bar */}
       <header className="z-30 shrink-0 border-b border-brand-border bg-brand-surface">
-        <div className="flex flex-wrap items-center justify-between gap-2.5 px-4 py-2.5 sm:px-6">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 sm:gap-2.5 sm:px-6 sm:py-2.5">
           <div className="flex min-w-0 items-center gap-3">
             {!embedded && (
               <a
                 href={PUBLIC_ROUTES.home}
-                className="flex items-center gap-2 text-brand-primary no-underline hover:text-brand-accent"
+                className="hidden items-center gap-2 text-brand-primary no-underline hover:text-brand-accent sm:flex"
               >
                 <GitFork className="h-4 w-4 shrink-0 text-brand-accent" aria-hidden="true" />
                 <span className="truncate text-sm font-semibold tracking-tight sm:text-base">
@@ -393,7 +402,7 @@ export function FamilyTreeExplorer({
               aria-label={t.tree.allBranches}
               value={activeBranchFilter}
               onChange={(e) => handleBranchChange(e.target.value)}
-              className="hidden h-8 rounded-md border border-brand-border bg-brand-bg px-2.5 text-xs text-brand-text sm:block"
+              className="h-8 rounded-md border border-brand-border bg-brand-bg px-2 text-xs text-brand-text sm:px-2.5"
             >
               <option value="all">{t.tree.allBranches}</option>
               {BRANCHES.map((b) => (
@@ -413,8 +422,6 @@ export function FamilyTreeExplorer({
               <RotateCcw className="h-3.5 w-3.5 md:hidden" aria-hidden="true" />
               <span className="hidden lg:inline">{t.tree.fitToScreen}</span>
             </button>
-
-            {!embedded && <LanguageSwitch />}
           </div>
         </div>
 
@@ -469,33 +476,17 @@ export function FamilyTreeExplorer({
             </p>
           </div>
         ) : (
-          <>
-            <div className="hidden h-full w-full md:block">
-              <DesktopFlowCanvas
-                nodes={nodes}
-                edges={edges}
-                focusNodeId={focusNodeId}
-                focusTrigger={focusTrigger}
-                fitTrigger={fitTrigger}
-                onReturnToRoot={handleReturnToRoot}
-              />
-            </div>
-
-            <div className="h-full overflow-y-auto px-3.5 py-3 md:hidden">
-              <MobileVerticalTree
-                root={rootPerson}
-                childrenMap={childrenMap}
-                expandedIds={expandedIds}
-                selectedId={selectedId}
-                matchedIds={matchedIds}
-                activeBranchFilter={activeBranchFilter}
-                activeGenFilter={activeGenFilter}
-                onSelectBranch={handleBranchChange}
-                onToggleExpand={handleToggleExpand}
-                onOpenProfile={handleOpenProfile}
-              />
-            </div>
-          </>
+          <div className="h-full w-full">
+            <DesktopFlowCanvas
+              nodes={nodes}
+              edges={edges}
+              focusNodeId={focusNodeId}
+              focusTrigger={focusTrigger}
+              fitTrigger={fitTrigger}
+              compact={isMobile}
+              onReturnToRoot={handleReturnToRoot}
+            />
+          </div>
         )}
       </div>
     </div>

@@ -25,6 +25,7 @@ export const FamilyMemberNode = React.memo(function FamilyMemberNode({
     isMatched,
     isDimmed,
     isRoot,
+    compact = false,
     onToggleExpand,
     onOpenProfile,
   } = data;
@@ -51,7 +52,8 @@ export const FamilyMemberNode = React.memo(function FamilyMemberNode({
         }
       }}
       className={cn(
-        'group relative flex h-[248px] w-[176px] cursor-pointer flex-col rounded-lg border bg-brand-surface transition-all select-none',
+        'group relative flex cursor-pointer flex-col rounded-lg border bg-brand-surface transition-all select-none',
+        compact ? 'h-[176px] w-[128px]' : 'h-[248px] w-[176px]',
         isRoot
           ? 'border-brand-primary ring-1 ring-brand-accent/40 shadow-sm'
           : 'border-brand-border hover:border-brand-accent hover:shadow-xs',
@@ -68,7 +70,12 @@ export const FamilyMemberNode = React.memo(function FamilyMemberNode({
       />
 
       {/* Fixed-Aspect Portrait Photograph or Neutral Typographic Initials */}
-      <div className="relative h-[164px] w-full shrink-0 overflow-hidden rounded-t-[7px] bg-brand-bg">
+      <div
+        className={cn(
+          'relative w-full shrink-0 overflow-hidden rounded-t-[7px] bg-brand-bg',
+          compact ? 'h-[112px]' : 'h-[164px]'
+        )}
+      >
         {photoSrc ? (
           <img
             src={photoSrc}
@@ -78,7 +85,12 @@ export const FamilyMemberNode = React.memo(function FamilyMemberNode({
           />
         ) : (
           <div className="flex h-full w-full flex-col items-center justify-center bg-brand-bg text-brand-primary">
-            <span className="font-editorial text-3xl font-semibold tracking-tight">
+            <span
+              className={cn(
+                'font-editorial font-semibold tracking-tight',
+                compact ? 'text-2xl' : 'text-3xl'
+              )}
+            >
               {initials}
             </span>
           </div>
@@ -88,7 +100,8 @@ export const FamilyMemberNode = React.memo(function FamilyMemberNode({
       {/* Name & Natural Generation Number */}
       <div
         className={cn(
-          'flex h-[82px] flex-col items-center justify-center rounded-b-[7px] border-t px-2.5 py-2 text-center',
+          'flex flex-col items-center justify-center rounded-b-[7px] border-t text-center',
+          compact ? 'h-[62px] px-1.5 py-1' : 'h-[82px] px-2.5 py-2',
           isRoot
             ? 'border-brand-primary bg-brand-primary text-brand-surface'
             : 'border-brand-border bg-brand-surface text-brand-text'
@@ -97,7 +110,8 @@ export const FamilyMemberNode = React.memo(function FamilyMemberNode({
         <p
           title={displayName}
           className={cn(
-            'line-clamp-2 text-[13px] font-semibold leading-snug',
+            'line-clamp-2 font-semibold leading-snug',
+            compact ? 'text-[11px] leading-tight' : 'text-[13px]',
             isRoot ? 'text-brand-surface' : 'text-brand-primary'
           )}
         >
@@ -106,7 +120,8 @@ export const FamilyMemberNode = React.memo(function FamilyMemberNode({
 
         <p
           className={cn(
-            'mt-1 text-[11px] font-medium',
+            'font-medium',
+            compact ? 'mt-0.5 text-[10px]' : 'mt-1 text-[11px]',
             isRoot ? 'text-brand-accent' : 'text-brand-muted'
           )}
         >

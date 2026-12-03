@@ -1,18 +1,31 @@
 import * as React from 'react';
 import {
   ArrowLeft,
+  Briefcase,
+  Calendar,
   ChevronDown,
   ChevronRight,
   GitFork,
-  Image as ImageIcon,
+  Hash,
+  HeartPulse,
+  Mail,
+  MapPin,
+  Phone,
+  StickyNote,
+  User,
+  Users,
 } from 'lucide-react';
 import { PUBLIC_ROUTES } from '@/constants/routes';
 import {
   formatGenerationHeader,
   formatLocaleNumber,
+  formatSiblingPosition,
   useLanguage,
 } from '@/hooks/use-language';
-import { listApprovedPersons } from '@/services/persons.service';
+import {
+  getPersonPrivateDetails,
+  listApprovedPersons,
+} from '@/services/persons.service';
 import {
   buildAncestryPath,
   buildChildrenMap,
@@ -22,7 +35,7 @@ import {
   getPersonInitials,
   getPublicDisplayName,
 } from '@/lib/genealogy/person-helpers';
-import type { PublicPerson } from '@/types/genealogy';
+import type { PersonPrivateDetails, PublicPerson } from '@/types/genealogy';
 
 interface MemberProfileViewProps {
   memberId: string;
@@ -46,11 +59,11 @@ function DescendantBranchList({
   }
 
   return (
-    <div className={depth > 0 ? 'ml-4 border-l border-brand-border pl-4' : ''}>
+    <div className={depth > 0 ? 'ml-3 border-l border-brand-border pl-3' : ''}>
       <button
         type="button"
         onClick={() => setExpanded((prev) => !prev)}
-        className="flex items-center gap-1.5 py-1.5 text-xs font-medium text-brand-primary hover:text-brand-accent"
+        className="flex items-center gap-1.5 py-1 text-xs font-medium text-brand-primary hover:text-brand-accent"
       >
         {expanded ? (
           <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
@@ -64,19 +77,19 @@ function DescendantBranchList({
       </button>
 
       {expanded && (
-        <ul className="mt-1 space-y-1.5">
+        <ul className="mt-1 space-y-1">
           {children.map((child) => {
             const grandChildren = childrenMap.get(child.id) ?? [];
             return (
               <li key={child.id}>
-                <div className="flex items-center justify-between rounded-md border border-brand-border bg-brand-bg px-3 py-2">
+                <div className="flex items-center justify-between rounded-md border border-brand-border bg-brand-bg px-2.5 py-1.5">
                   <a
                     href={PUBLIC_ROUTES.familyMember(child.id)}
-                    className="text-sm font-medium text-brand-primary hover:text-brand-accent"
+                    className="text-xs font-medium text-brand-primary hover:text-brand-accent sm:text-sm"
                   >
                     {getPublicDisplayName(child, language)}
                   </a>
-                  <span className="text-xs text-brand-muted">
+                  <span className="text-[11px] text-brand-muted">
                     {formatGenerationHeader(child.generation_number, language)}
                   </span>
                 </div>
@@ -96,10 +109,43 @@ function DescendantBranchList({
   );
 }
 
+function DetailRow({
+  icon: Icon,
+  label,
+  value,
+  mono = false,
+}: {
+  icon: React.ComponentType<{ className?: string; 'aria-hidden'?: boolean }>;
+  label: string;
+  value: string;
+  mono?: boolean;
+}) {
+  return (
+    <div className="flex items-start gap-2.5 rounded-md bg-brand-bg/70 px-2.5 py-2">
+      <Icon className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand-accent" aria-hidden />
+      <div className="min-w-0 flex-1">
+        <dt className="text-[10px] font-medium uppercase tracking-wider text-brand-muted">
+          {label}
+        </dt>
+        <dd
+          className={
+            mono
+              ? 'mt-0.5 break-words font-mono text-xs font-medium text-brand-primary sm:text-sm'
+              : 'mt-0.5 break-words text-xs font-medium text-brand-primary sm:text-sm'
+          }
+        >
+          {value}
+        </dd>
+      </div>
+    </div>
+  );
+}
+
 export function MemberProfileView({ memberId: propMemberId }: MemberProfileViewProps) {
   const { language, t } = useLanguage();
   const [resolvedId, setResolvedId] = React.useState(propMemberId);
   const [persons, setPersons] = React.useState<PublicPerson[]>([]);
+  const [privateDetails, setPrivateDetails] = React.useState<PersonPrivateDetails | null>(null);
   const [loading, setLoading] = React.useState(true);
 
   React.useEffect(() => {
@@ -128,6 +174,24 @@ export function MemberProfileView({ memberId: propMemberId }: MemberProfileViewP
     };
   }, []);
 
+  React.useEffect(() => {
+    if (!resolvedId) {
+      setPrivateDetails(null);
+      return;
+    }
+    let mounted = true;
+    getPersonPrivateDetails(resolvedId)
+      .then((details) => {
+        if (mounted) setPrivateDetails(details);
+      })
+      .catch(() => {
+        if (mounted) setPrivateDetails(null);
+      });
+    return () => {
+      mounted = false;
+    };
+  }, [resolvedId]);
+
   const personMap = React.useMemo(() => buildPersonMap(persons), [persons]);
   const childrenMap = React.useMemo(() => buildChildrenMap(persons), [persons]);
 
@@ -135,16 +199,16 @@ export function MemberProfileView({ memberId: propMemberId }: MemberProfileViewP
 
   if (loading) {
     return (
-      <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8">
-        <div className="skeleton-shimmer h-6 w-36 rounded" />
-        <div className="skeleton-shimmer mt-6 h-56 w-full rounded-lg" />
+      <div className="mx-auto max-w-3xl px-3 py-4 sm:px-6 sm:py-8">
+        <div className="skeleton-shimmer h-28 w-full rounded-xl" />
+        <div className="skeleton-shimmer mt-3 h-40 w-full rounded-xl" />
       </div>
     );
   }
 
   if (!member) {
     return (
-      <div className="mx-auto max-w-3xl px-4 py-14 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-3xl px-3.5 py-8 sm:px-6">
         <a
           href={PUBLIC_ROUTES.familyTree}
           className="inline-flex items-center gap-1.5 text-sm font-medium text-brand-primary hover:text-brand-accent"
@@ -152,14 +216,15 @@ export function MemberProfileView({ memberId: propMemberId }: MemberProfileViewP
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           {t.member.backToTree}
         </a>
-        <div className="mt-6 rounded-lg border border-brand-border bg-brand-surface p-8 text-center">
-          <p className="text-base font-medium text-brand-primary">{t.tree.noMatches}</p>
+        <div className="mt-4 rounded-xl border border-brand-border bg-brand-surface p-6 text-center">
+          <p className="text-sm font-medium text-brand-primary">{t.tree.noMatches}</p>
         </div>
       </div>
     );
   }
 
   const parent = member.parent_id ? personMap.get(member.parent_id) ?? null : null;
+  const siblings = member.parent_id ? childrenMap.get(member.parent_id) ?? [] : [];
   const children = childrenMap.get(member.id) ?? [];
   const totalDescendants = countDescendants(member.id, childrenMap);
   const ancestryPath = buildAncestryPath(member.id, personMap);
@@ -172,27 +237,55 @@ export function MemberProfileView({ memberId: propMemberId }: MemberProfileViewP
       ? member.biography_summary_ne
       : member.biography_summary;
 
+  const siblingPositionText =
+    member.sibling_order != null && siblings.length >= 2
+      ? formatSiblingPosition(member.sibling_order, siblings.length, language)
+      : null;
+
+  const birthDateText = member.birth_date
+    ? member.birth_date_precision && member.birth_date_precision !== 'exact'
+      ? `${member.birth_date} (${member.birth_date_precision})`
+      : member.birth_date
+    : null;
+
+  const livingText =
+    member.is_living === true
+      ? t.contribute.livingOptions.living
+      : member.is_living === false
+      ? t.contribute.livingOptions.deceased
+      : null;
+
+  const hasPrivateContact = Boolean(
+    privateDetails &&
+      (privateDetails.phone ||
+        privateDetails.secondary_phone ||
+        privateDetails.email ||
+        privateDetails.current_location ||
+        privateDetails.permanent_address ||
+        privateDetails.notes)
+  );
+
   return (
-    <article className="mx-auto max-w-4xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <a
-          href={`${PUBLIC_ROUTES.familyTree}?focus=${encodeURIComponent(member.id)}`}
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-brand-primary hover:text-brand-accent"
-        >
-          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          {t.member.backToTree}
-        </a>
+    <article className="mx-auto max-w-3xl px-3 py-3 sm:px-6 sm:py-8">
+      {/* Compact Profile Header: Top Bar + Larger Profile Picture + Quick Stats + Primary CTA */}
+      <header className="overflow-hidden rounded-xl border border-brand-border bg-brand-surface shadow-2xs">
+        <div className="flex items-center justify-between border-b border-brand-border bg-brand-bg/50 px-3.5 py-2 sm:px-6">
+          <a
+            href={`${PUBLIC_ROUTES.familyTree}?focus=${encodeURIComponent(member.id)}`}
+            className="inline-flex items-center gap-1 text-[11px] font-semibold text-brand-primary hover:text-brand-accent sm:text-xs"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>{t.member.backToTree}</span>
+          </a>
 
-        <span className="rounded-sm border border-brand-border bg-brand-surface px-2.5 py-1 text-xs font-medium text-brand-primary">
-          {formatGenerationHeader(member.generation_number, language)}
-        </span>
-      </div>
+          <span className="rounded-full border border-brand-border bg-brand-surface px-2.5 py-0.5 text-[11px] font-semibold text-brand-primary sm:text-xs">
+            {formatGenerationHeader(member.generation_number, language)}
+          </span>
+        </div>
 
-      {/* Header Card */}
-      <header className="mt-6 rounded-lg border border-brand-border bg-brand-surface p-6 sm:p-8">
-        <div className="grid items-start gap-6 sm:grid-cols-12">
-          <div className="sm:col-span-4">
-            <div className="aspect-4/5 w-full overflow-hidden rounded-lg border border-brand-border bg-brand-bg">
+        <div className="px-3.5 py-3.5 sm:px-6 sm:py-5">
+          <div className="flex items-center gap-3.5 sm:gap-5">
+            <div className="h-24 w-24 shrink-0 overflow-hidden rounded-full border-2 border-brand-accent/40 bg-brand-bg shadow-xs sm:h-28 sm:w-28">
               {photoSrc ? (
                 <img
                   src={photoSrc}
@@ -200,97 +293,204 @@ export function MemberProfileView({ memberId: propMemberId }: MemberProfileViewP
                   className="h-full w-full object-cover object-top"
                 />
               ) : (
-                <div className="flex h-full w-full flex-col items-center justify-center p-4 text-center">
-                  <span className="font-editorial text-4xl font-semibold text-brand-primary">
+                <div className="flex h-full w-full items-center justify-center bg-brand-bg text-brand-primary">
+                  <span className="font-editorial text-3xl font-semibold sm:text-4xl">
                     {initials}
                   </span>
-                  <span className="mt-2 inline-flex items-center gap-1 text-xs text-brand-muted">
-                    <ImageIcon className="h-3.5 w-3.5" aria-hidden="true" />
-                    {t.member.photoPlaceholder}
-                  </span>
                 </div>
+              )}
+            </div>
+
+            <div className="min-w-0 flex-1">
+              <h1 className="font-editorial truncate text-xl font-bold text-brand-primary sm:text-2xl">
+                {displayName}
+              </h1>
+              {language === 'en' && member.full_name_ne && (
+                <p className="truncate text-xs text-brand-muted sm:text-sm">
+                  {member.full_name_ne}
+                </p>
+              )}
+              {language === 'ne' && (
+                <p className="truncate text-xs text-brand-muted sm:text-sm">
+                  {member.full_name}
+                </p>
               )}
             </div>
           </div>
 
-          <div className="space-y-4 sm:col-span-8">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-widest text-brand-accent">
-                {t.member.profileEyebrow}
-              </p>
-              <h1 className="font-editorial mt-1.5 text-3xl font-semibold text-brand-primary sm:text-4xl">
-                {displayName}
-              </h1>
-              {language === 'en' && member.full_name_ne && (
-                <p className="mt-1 text-base text-brand-muted">{member.full_name_ne}</p>
-              )}
-              {language === 'ne' && (
-                <p className="mt-1 text-sm text-brand-muted">{member.full_name}</p>
-              )}
-            </div>
-
-            {bio && (
-              <p className="text-sm leading-relaxed text-brand-text sm:text-base">{bio}</p>
+          {/* Compact Badges Row */}
+          <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+            {siblingPositionText && (
+              <span className="rounded-full border border-brand-accent/40 bg-brand-accent/10 px-2.5 py-0.5 text-[11px] font-semibold text-brand-primary">
+                {siblingPositionText}
+              </span>
             )}
+            {member.branch_index != null && (
+              <span className="rounded-full border border-brand-border bg-brand-bg px-2.5 py-0.5 text-[11px] font-medium text-brand-muted">
+                {t.tree.branchPrefix} {formatLocaleNumber(member.branch_index, language)}
+              </span>
+            )}
+            {livingText && (
+              <span className="rounded-full border border-brand-border bg-brand-bg px-2.5 py-0.5 text-[11px] font-medium text-brand-muted">
+                {livingText}
+              </span>
+            )}
+            {member.bansha_number && (
+              <span className="rounded-full border border-brand-border bg-brand-bg px-2.5 py-0.5 font-mono text-[11px] text-brand-primary">
+                {member.bansha_number}
+              </span>
+            )}
+          </div>
 
-            <dl className="grid gap-3 border-t border-brand-border pt-4 text-sm sm:grid-cols-2">
-              <div>
-                <dt className="text-xs text-brand-muted">{t.member.generation}</dt>
-                <dd className="mt-0.5 font-medium text-brand-primary">
-                  {formatGenerationHeader(member.generation_number, language)}
-                </dd>
-              </div>
-              {member.bansha_number && (
-                <div>
-                  <dt className="text-xs text-brand-muted">{t.member.banshaNumber}</dt>
-                  <dd className="mt-0.5 font-mono text-sm text-brand-primary">
-                    {member.bansha_number}
-                  </dd>
-                </div>
-              )}
-              {member.gender && (
-                <div>
-                  <dt className="text-xs text-brand-muted">{t.member.gender}</dt>
-                  <dd className="mt-0.5 text-brand-text">{member.gender}</dd>
-                </div>
-              )}
-              {member.occupation && (
-                <div>
-                  <dt className="text-xs text-brand-muted">{t.member.occupation}</dt>
-                  <dd className="mt-0.5 text-brand-text">{member.occupation}</dd>
-                </div>
-              )}
-              <div>
-                <dt className="text-xs text-brand-muted">{t.member.totalDescendants}</dt>
-                <dd className="mt-0.5 font-medium text-brand-primary">
-                  {formatLocaleNumber(totalDescendants, language)}
-                </dd>
-              </div>
-            </dl>
-
-            <div className="pt-2">
-              <a
-                href={`${PUBLIC_ROUTES.familyTree}?focus=${encodeURIComponent(member.id)}`}
-                className="inline-flex h-10 items-center gap-2 rounded-md bg-brand-primary px-4 text-xs font-semibold text-brand-surface hover:bg-brand-primary/90"
-              >
-                <GitFork className="h-4 w-4 text-brand-accent" aria-hidden="true" />
-                <span>{t.member.exploreDescendants}</span>
-              </a>
+          {/* Facebook-style 3-Stat Bar */}
+          <div className="mt-3 grid grid-cols-3 divide-x divide-brand-border rounded-lg border border-brand-border bg-brand-bg/60 py-2 text-center">
+            <div>
+              <p className="text-sm font-bold text-brand-primary sm:text-base">
+                {formatLocaleNumber(member.generation_number, language)}
+              </p>
+              <p className="text-[10px] font-medium text-brand-muted sm:text-xs">
+                {t.member.generation}
+              </p>
             </div>
+            <div>
+              <p className="text-sm font-bold text-brand-primary sm:text-base">
+                {formatLocaleNumber(children.length, language)}
+              </p>
+              <p className="text-[10px] font-medium text-brand-muted sm:text-xs">
+                {t.member.children}
+              </p>
+            </div>
+            <div>
+              <p className="text-sm font-bold text-brand-primary sm:text-base">
+                {formatLocaleNumber(totalDescendants, language)}
+              </p>
+              <p className="text-[10px] font-medium text-brand-muted sm:text-xs">
+                {t.member.totalDescendants}
+              </p>
+            </div>
+          </div>
+
+          {/* Primary Action */}
+          <div className="mt-3">
+            <a
+              href={`${PUBLIC_ROUTES.familyTree}?focus=${encodeURIComponent(member.id)}`}
+              className="inline-flex h-9 w-full items-center justify-center gap-2 rounded-lg bg-brand-primary px-4 text-xs font-semibold text-brand-surface hover:bg-brand-primary/90 sm:h-10 sm:w-auto"
+            >
+              <GitFork className="h-3.5 w-3.5 text-brand-accent" aria-hidden="true" />
+              <span>{t.member.exploreDescendants}</span>
+            </a>
           </div>
         </div>
       </header>
 
+      {/* About / All Recorded Persons Columns */}
+      <section className="mt-3 rounded-xl border border-brand-border bg-brand-surface p-3.5 sm:mt-4 sm:p-5">
+        <h2 className="text-xs font-semibold uppercase tracking-wider text-brand-accent">
+          {t.member.personalSection}
+        </h2>
+
+        {bio && (
+          <p className="mt-2 text-xs leading-relaxed text-brand-text sm:text-sm">{bio}</p>
+        )}
+
+        <dl className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
+          <DetailRow icon={User} label={t.member.fullNameEn} value={member.full_name} />
+          {member.full_name_ne && (
+            <DetailRow icon={User} label={t.member.fullNameNe} value={member.full_name_ne} />
+          )}
+          <DetailRow
+            icon={Users}
+            label={t.member.generation}
+            value={formatGenerationHeader(member.generation_number, language)}
+          />
+          {siblingPositionText && (
+            <DetailRow icon={Users} label={t.tree.branchPrefix} value={siblingPositionText} />
+          )}
+          {member.bansha_number && (
+            <DetailRow
+              icon={Hash}
+              label={t.member.banshaNumber}
+              value={member.bansha_number}
+              mono
+            />
+          )}
+          {birthDateText && (
+            <DetailRow icon={Calendar} label={t.member.dateOfBirth} value={birthDateText} />
+          )}
+          {member.death_date && (
+            <DetailRow icon={Calendar} label={t.member.dateOfDeath} value={member.death_date} />
+          )}
+          {livingText && (
+            <DetailRow
+              icon={HeartPulse}
+              label={t.contribute.livingStatusLabel}
+              value={livingText}
+            />
+          )}
+          {member.gender && (
+            <DetailRow icon={User} label={t.member.gender} value={member.gender} />
+          )}
+          {member.occupation && (
+            <DetailRow icon={Briefcase} label={t.member.occupation} value={member.occupation} />
+          )}
+        </dl>
+      </section>
+
+      {/* Private Contact & Address Details (visible to authorized admins via RLS) */}
+      {hasPrivateContact && privateDetails && (
+        <section className="mt-3 rounded-xl border border-brand-border bg-brand-surface p-3.5 sm:mt-4 sm:p-5">
+          <h2 className="text-xs font-semibold uppercase tracking-wider text-brand-accent">
+            {t.member.contactSection}
+          </h2>
+          <dl className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-2">
+            {privateDetails.phone && (
+              <DetailRow icon={Phone} label={t.member.phone} value={privateDetails.phone} />
+            )}
+            {privateDetails.secondary_phone && (
+              <DetailRow
+                icon={Phone}
+                label={t.member.secondaryPhone}
+                value={privateDetails.secondary_phone}
+              />
+            )}
+            {privateDetails.email && (
+              <DetailRow icon={Mail} label={t.member.email} value={privateDetails.email} />
+            )}
+            {privateDetails.current_location && (
+              <DetailRow
+                icon={MapPin}
+                label={t.member.currentAddress}
+                value={privateDetails.current_location}
+              />
+            )}
+            {privateDetails.permanent_address && (
+              <DetailRow
+                icon={MapPin}
+                label={t.member.permanentAddress}
+                value={privateDetails.permanent_address}
+              />
+            )}
+            {privateDetails.notes && (
+              <DetailRow
+                icon={StickyNote}
+                label={t.member.historicalNotes}
+                value={privateDetails.notes}
+              />
+            )}
+          </dl>
+        </section>
+      )}
+
       {/* Ancestry Path */}
-      <section className="mt-6 rounded-lg border border-brand-border bg-brand-surface p-6">
-        <h2 className="text-sm font-semibold uppercase tracking-wider text-brand-accent">
+      <section className="mt-3 rounded-xl border border-brand-border bg-brand-surface p-3.5 sm:mt-4 sm:p-5">
+        <h2 className="text-xs font-semibold uppercase tracking-wider text-brand-accent">
           {t.member.ancestryPath}
         </h2>
-        <div className="mt-3 flex flex-wrap items-center gap-1.5 text-sm">
+        <div className="mt-2 flex flex-wrap items-center gap-1 text-xs sm:text-sm">
           {ancestryPath.map((node, idx) => (
             <React.Fragment key={node.id}>
               {idx > 0 && (
-                <ChevronRight className="h-3.5 w-3.5 text-brand-muted" aria-hidden="true" />
+                <ChevronRight className="h-3 w-3 shrink-0 text-brand-muted" aria-hidden="true" />
               )}
               {node.id === member.id ? (
                 <span className="font-semibold text-brand-primary">
@@ -310,62 +510,70 @@ export function MemberProfileView({ memberId: propMemberId }: MemberProfileViewP
       </section>
 
       {/* Parent & Direct Children */}
-      <section className="mt-6 grid gap-6 sm:grid-cols-2">
-        <div className="rounded-lg border border-brand-border bg-brand-surface p-6">
-          <h2 className="text-sm font-semibold uppercase tracking-wider text-brand-accent">
+      <section className="mt-3 grid gap-3 sm:mt-4 sm:grid-cols-2 sm:gap-4">
+        <div className="rounded-xl border border-brand-border bg-brand-surface p-3.5 sm:p-5">
+          <h2 className="text-xs font-semibold uppercase tracking-wider text-brand-accent">
             {t.member.parent}
           </h2>
           {parent ? (
             <a
               href={PUBLIC_ROUTES.familyMember(parent.id)}
-              className="mt-3 flex items-center justify-between rounded-md border border-brand-border bg-brand-bg p-3 hover:border-brand-accent"
+              className="mt-2 flex items-center justify-between rounded-lg border border-brand-border bg-brand-bg px-3 py-2 hover:border-brand-accent"
             >
-              <span className="font-medium text-brand-primary">
+              <span className="text-xs font-medium text-brand-primary sm:text-sm">
                 {getPublicDisplayName(parent, language)}
               </span>
-              <span className="text-xs text-brand-muted">
+              <span className="text-[11px] text-brand-muted">
                 {formatGenerationHeader(parent.generation_number, language)}
               </span>
             </a>
           ) : (
-            <p className="mt-3 text-sm text-brand-muted">{t.member.rootAncestorNote}</p>
+            <p className="mt-2 text-xs text-brand-muted sm:text-sm">{t.member.rootAncestorNote}</p>
           )}
         </div>
 
-        <div className="rounded-lg border border-brand-border bg-brand-surface p-6">
-          <h2 className="text-sm font-semibold uppercase tracking-wider text-brand-accent">
+        <div className="rounded-xl border border-brand-border bg-brand-surface p-3.5 sm:p-5">
+          <h2 className="text-xs font-semibold uppercase tracking-wider text-brand-accent">
             {t.member.children}
           </h2>
           {children.length > 0 ? (
-            <ul className="mt-3 space-y-2">
-              {children.map((child) => (
-                <li key={child.id}>
-                  <a
-                    href={PUBLIC_ROUTES.familyMember(child.id)}
-                    className="flex items-center justify-between rounded-md border border-brand-border bg-brand-bg p-3 hover:border-brand-accent"
-                  >
-                    <span className="font-medium text-brand-primary">
-                      {getPublicDisplayName(child, language)}
-                    </span>
-                    <span className="text-xs text-brand-muted">
-                      {formatGenerationHeader(child.generation_number, language)}
-                    </span>
-                  </a>
-                </li>
-              ))}
+            <ul className="mt-2 space-y-1.5">
+              {children.map((child) => {
+                const childPos =
+                  child.sibling_order != null && children.length >= 2
+                    ? formatSiblingPosition(child.sibling_order, children.length, language)
+                    : null;
+                return (
+                  <li key={child.id}>
+                    <a
+                      href={PUBLIC_ROUTES.familyMember(child.id)}
+                      className="flex items-center justify-between gap-2 rounded-lg border border-brand-border bg-brand-bg px-3 py-2 hover:border-brand-accent"
+                    >
+                      <span className="truncate text-xs font-medium text-brand-primary sm:text-sm">
+                        {getPublicDisplayName(child, language)}
+                      </span>
+                      <span className="shrink-0 text-[11px] text-brand-muted">
+                        {childPos
+                          ? `${childPos} · ${formatGenerationHeader(child.generation_number, language)}`
+                          : formatGenerationHeader(child.generation_number, language)}
+                      </span>
+                    </a>
+                  </li>
+                );
+              })}
             </ul>
           ) : (
-            <p className="mt-3 text-sm text-brand-muted">{t.member.noChildrenNote}</p>
+            <p className="mt-2 text-xs text-brand-muted sm:text-sm">{t.member.noChildrenNote}</p>
           )}
         </div>
       </section>
 
       {children.length > 0 && (
-        <section className="mt-6 rounded-lg border border-brand-border bg-brand-surface p-6">
-          <h2 className="text-sm font-semibold uppercase tracking-wider text-brand-accent">
+        <section className="mt-3 rounded-xl border border-brand-border bg-brand-surface p-3.5 sm:mt-4 sm:p-5">
+          <h2 className="text-xs font-semibold uppercase tracking-wider text-brand-accent">
             {t.member.lineageSection}
           </h2>
-          <div className="mt-3">
+          <div className="mt-2">
             <DescendantBranchList member={member} childrenMap={childrenMap} />
           </div>
         </section>
