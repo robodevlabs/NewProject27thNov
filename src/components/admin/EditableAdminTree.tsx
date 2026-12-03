@@ -117,6 +117,11 @@ function TreeNodeRow({
             </p>
             <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-brand-muted">
               <span>{formatGenerationHeader(person.generation_number, language)}</span>
+              {person.sibling_order != null && (
+                <span className="rounded bg-brand-bg px-1.5 py-0.2 font-medium text-brand-primary">
+                  #{formatLocaleNumber(person.sibling_order, language)}
+                </span>
+              )}
               {person.bansha_number && (
                 <span className="font-mono text-brand-primary">· {person.bansha_number}</span>
               )}

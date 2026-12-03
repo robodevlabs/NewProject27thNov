@@ -46,18 +46,25 @@ export function HomePageView() {
   );
 
   const branches = React.useMemo(() => {
-    const gen20 = persons.filter((p) => p.generation_number === 20);
+    const gen20 = persons
+      .filter((p) => p.generation_number === 20)
+      .sort((a, b) => {
+        const sa = a.sibling_order ?? Number.MAX_SAFE_INTEGER;
+        const sb = b.sibling_order ?? Number.MAX_SAFE_INTEGER;
+        if (sa !== sb) return sa - sb;
+        return a.full_name.localeCompare(b.full_name);
+      });
 
     // Track which person IDs have already been assigned to a branch
     // so the same member is never shown under two different branches.
     const assignedIds = new Set<string>();
     const branchMap = new Map<number, PublicPerson | null>();
 
-    // Pass 1: exact branch_index matches (1–6)
+    // Pass 1: exact sibling_order matches (1–6), or branch_index if sibling_order unset
     for (const index of BRANCH_INDICES) {
-      const person = gen20.find(
-        (p) => p.branch_index === index && !assignedIds.has(p.id)
-      );
+      const person =
+        gen20.find((p) => p.sibling_order === index && !assignedIds.has(p.id)) ??
+        gen20.find((p) => p.sibling_order == null && p.branch_index === index && !assignedIds.has(p.id));
       if (person) {
         branchMap.set(index, person);
         assignedIds.add(person.id);

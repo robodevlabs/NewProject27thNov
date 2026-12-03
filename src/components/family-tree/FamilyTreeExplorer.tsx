@@ -108,9 +108,10 @@ export function FamilyTreeExplorer({
 
     if (branchParam >= 1 && branchParam <= 6) {
       setActiveBranchFilter(branchParam);
-      const branchMember = persons.find(
-        (m) => m.generation_number === 20 && m.branch_index === branchParam
-      );
+      const branchMember =
+        persons.find(
+          (m) => m.generation_number === 20 && (m.sibling_order ?? m.branch_index) === branchParam
+        ) ?? null;
       if (branchMember) {
         setSelectedId(branchMember.id);
         setExpandedIds(new Set([rootPerson.id, branchMember.id]));
@@ -233,7 +234,7 @@ export function FamilyTreeExplorer({
       return;
     }
     const branchNode = persons.find(
-      (m) => m.generation_number === 20 && m.branch_index === nextBranch
+      (m) => m.generation_number === 20 && (m.sibling_order ?? m.branch_index) === nextBranch
     );
     if (branchNode && rootPerson) {
       setSelectedId(branchNode.id);

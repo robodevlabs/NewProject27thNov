@@ -12,6 +12,7 @@ export async function listApprovedPersons(): Promise<PublicPerson[]> {
     .select('*')
     .eq('approval_status', 'approved')
     .order('generation_number', { ascending: true })
+    .order('sibling_order', { ascending: true, nullsFirst: false })
     .order('full_name', { ascending: true });
 
   if (error) {

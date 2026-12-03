@@ -21,6 +21,7 @@ export interface Database {
           bansha_number: string | null;
           generation_number: number;
           parent_id: string | null;
+          sibling_order: number | null;
           full_name: string;
           full_name_ne: string | null;
           birth_date: string | null;
@@ -42,6 +43,7 @@ export interface Database {
           bansha_number?: string | null;
           generation_number: number;
           parent_id?: string | null;
+          sibling_order?: number | null;
           full_name: string;
           full_name_ne?: string | null;
           birth_date?: string | null;
@@ -62,6 +64,7 @@ export interface Database {
           bansha_number?: string | null;
           generation_number?: number;
           parent_id?: string | null;
+          sibling_order?: number | null;
           full_name?: string;
           full_name_ne?: string | null;
           birth_date?: string | null;
@@ -405,6 +408,13 @@ export interface Database {
           p_private_data?: Record<string, unknown>;
         };
         Returns: Database['public']['Tables']['persons']['Row'];
+      };
+      reorder_siblings_admin: {
+        Args: {
+          p_parent_id: string;
+          p_ordered_child_ids: string[];
+        };
+        Returns: Array<Database['public']['Tables']['persons']['Row']>;
       };
     };
     Enums: Record<string, never>;

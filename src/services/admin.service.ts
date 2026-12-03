@@ -373,6 +373,7 @@ export async function listPersons({
     .from('persons')
     .select('*', { count: 'exact' })
     .order('generation_number', { ascending: true })
+    .order('sibling_order', { ascending: true, nullsFirst: false })
     .order('full_name', { ascending: true })
     .range(from, to);
 
@@ -419,6 +420,7 @@ export async function getPersonById(id: string): Promise<PersonDetail | null> {
     .from('persons')
     .select('*')
     .eq('parent_id', id)
+    .order('sibling_order', { ascending: true, nullsFirst: false })
     .order('full_name', { ascending: true });
 
   return {
@@ -482,6 +484,18 @@ export async function uploadApprovedMemberPhoto(
       error: error instanceof Error ? error.message : 'Failed to upload photograph.',
     };
   }
+}
+
+export async function reorderSiblingsAdmin(
+  parentId: string,
+  orderedChildIds: string[]
+): Promise<{ data: PublicPerson[] | null; error: string | null }> {
+  const { data, error } = await getSupabaseClient().rpc('reorder_siblings_admin', {
+    p_parent_id: parentId,
+    p_ordered_child_ids: orderedChildIds,
+  });
+  if (error) return { data: null, error: error.message };
+  return { data: (data ?? []) as PublicPerson[], error: null };
 }
 
 // ─── Activity log ─────────────────────────────────────────────────────────────

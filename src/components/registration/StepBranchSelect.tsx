@@ -87,8 +87,8 @@ export function StepBranchSelect({
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {BRANCH_INDICES.map((idx, pos) => {
             const branch =
-              branches.find((b) => b.branch_index === idx) ??
-              (branches.every((b) => b.branch_index == null) ? branches[pos] : undefined) ??
+              branches.find((b) => b.sibling_order === idx) ??
+              branches[pos] ??
               null;
 
             const isSelected = branch

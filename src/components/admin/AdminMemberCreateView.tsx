@@ -12,6 +12,8 @@ import { ADMIN_ROUTES, PUBLIC_ROUTES } from '@/constants/routes';
 import { formatGenerationHeader, formatLocaleNumber, useLanguage } from '@/hooks/use-language';
 import { AdminShell } from '@/components/layout/AdminShell';
 import { EditableAdminTree } from '@/components/admin/EditableAdminTree';
+import { SiblingOrderPanel } from '@/components/admin/SiblingOrderPanel';
+import { buildChildrenMap } from '@/lib/genealogy/person-helpers';
 import { listApprovedPersons } from '@/services/persons.service';
 import {
   archivePersonAdmin,
@@ -94,6 +96,31 @@ export function AdminMemberCreateView({ currentPath }: AdminMemberCreateViewProp
     () => approvedPersons.find((p) => p.id === selectedParentId) ?? null,
     [approvedPersons, selectedParentId]
   );
+
+  const childrenMap = React.useMemo(
+    () => buildChildrenMap(approvedPersons),
+    [approvedPersons]
+  );
+
+  const siblingPanelParent = React.useMemo(() => {
+    if (editingPerson?.parent_id) {
+      return approvedPersons.find((p) => p.id === editingPerson.parent_id) ?? null;
+    }
+    if (selectedParent) return selectedParent;
+    return approvedPersons.find((p) => (childrenMap.get(p.id)?.length ?? 0) >= 2) ?? null;
+  }, [editingPerson, selectedParent, approvedPersons, childrenMap]);
+
+  const siblingPanelChildren = React.useMemo(
+    () => (siblingPanelParent ? childrenMap.get(siblingPanelParent.id) ?? [] : []),
+    [siblingPanelParent, childrenMap]
+  );
+
+  const nextAutoSiblingOrder = React.useMemo(() => {
+    if (!selectedParent) return null;
+    const kids = childrenMap.get(selectedParent.id) ?? [];
+    const maxOrder = kids.reduce((max, k) => Math.max(max, k.sibling_order ?? 0), 0);
+    return maxOrder + 1;
+  }, [selectedParent, childrenMap]);
 
   const hasApprovedMembers = approvedPersons.length > 0;
   const computedGeneration = editingPerson
@@ -313,8 +340,8 @@ export function AdminMemberCreateView({ currentPath }: AdminMemberCreateViewProp
         </header>
 
         <div className="grid items-start gap-6 lg:grid-cols-12">
-          {/* Left: Clickable Editable Family Tree */}
-          <div className="lg:col-span-6">
+          {/* Left: Clickable Editable Family Tree + Sibling Order Manager */}
+          <div className="space-y-5 lg:col-span-6">
             <EditableAdminTree
               persons={approvedPersons}
               loading={loadingTree}
@@ -327,6 +354,14 @@ export function AdminMemberCreateView({ currentPath }: AdminMemberCreateViewProp
               onSelectAddChild={handleSelectAddChild}
               onSelectEdit={handleSelectEdit}
             />
+
+            {siblingPanelParent && siblingPanelChildren.length >= 2 && (
+              <SiblingOrderPanel
+                parent={siblingPanelParent}
+                siblings={siblingPanelChildren}
+                onOrderSaved={loadApproved}
+              />
+            )}
           </div>
 
           {/* Right: Streamlined Add / Edit Form */}
@@ -421,9 +456,16 @@ export function AdminMemberCreateView({ currentPath }: AdminMemberCreateViewProp
                                 : c.selectParentOption}
                             </p>
                           </div>
-                          <span className="rounded-sm border border-brand-border bg-brand-surface px-2 py-0.5 text-xs font-medium text-brand-primary">
-                            → {formatGenerationHeader(computedGeneration, language)}
-                          </span>
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span className="rounded-sm border border-brand-border bg-brand-surface px-2 py-0.5 text-xs font-medium text-brand-primary">
+                              → {formatGenerationHeader(computedGeneration, language)}
+                            </span>
+                            {nextAutoSiblingOrder != null && (
+                              <span className="rounded-sm border border-brand-accent/40 bg-brand-accent/15 px-2 py-0.5 text-xs font-medium text-brand-primary">
+                                #{formatLocaleNumber(nextAutoSiblingOrder, language)}
+                              </span>
+                            )}
+                          </div>
                         </div>
 
                         <select

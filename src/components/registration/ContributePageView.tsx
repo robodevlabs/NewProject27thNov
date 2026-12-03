@@ -99,7 +99,12 @@ export function ContributePageView({
     () =>
       persons
         .filter((p) => p.generation_number === 20)
-        .sort((a, b) => (a.branch_index ?? 99) - (b.branch_index ?? 99)),
+        .sort((a, b) => {
+          const sa = a.sibling_order ?? Number.MAX_SAFE_INTEGER;
+          const sb = b.sibling_order ?? Number.MAX_SAFE_INTEGER;
+          if (sa !== sb) return sa - sb;
+          return a.full_name.localeCompare(b.full_name);
+        }),
     [persons]
   );
 

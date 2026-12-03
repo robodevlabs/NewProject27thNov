@@ -42,7 +42,9 @@ function getVisibleChildren(
 ): PublicPerson[] {
   const children = childrenMap.get(member.id) ?? [];
   if (member.id === rootId && activeBranchFilter !== 'all') {
-    return children.filter((child) => child.branch_index === activeBranchFilter);
+    return children.filter(
+      (child) => (child.sibling_order ?? child.branch_index) === activeBranchFilter
+    );
   }
   return children;
 }

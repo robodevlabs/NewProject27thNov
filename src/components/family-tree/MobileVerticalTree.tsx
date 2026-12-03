@@ -61,7 +61,9 @@ function MobileTreeItem({
   const rawChildren = childrenMap.get(member.id) ?? [];
   const visibleChildren =
     member.id === rootId && activeBranchFilter !== 'all'
-      ? rawChildren.filter((c) => c.branch_index === activeBranchFilter)
+      ? rawChildren.filter(
+          (c) => (c.sibling_order ?? c.branch_index) === activeBranchFilter
+        )
       : rawChildren;
 
   const isExpanded = expandedIds.has(member.id);
