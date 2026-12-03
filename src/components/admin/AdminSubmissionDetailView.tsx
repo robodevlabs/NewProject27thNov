@@ -179,16 +179,6 @@ export function AdminSubmissionDetailView({ currentPath }: AdminSubmissionDetail
         issues.push(d.validationContinuity);
       }
     }
-    const seenBansha = new Set<string>();
-    for (const m of orderedMembers) {
-      const bn = m.bansha_number?.trim().toUpperCase();
-      if (!bn) continue;
-      if (seenBansha.has(bn)) {
-        issues.push(d.validationBanshaDuplicate);
-        break;
-      }
-      seenBansha.add(bn);
-    }
     return issues;
   }, [detail, orderedMembers, d]);
 
