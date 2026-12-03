@@ -1,19 +1,16 @@
 import * as React from 'react';
-import { Search } from 'lucide-react';
+import { Phone, Search } from 'lucide-react';
 import { formatLocaleNumber, useLanguage } from '@/hooks/use-language';
 import { AdminShell } from '@/components/layout/AdminShell';
 import { TableRowsSkeleton } from '@/components/admin/AdminSkeletons';
-import { listSubmissions } from '@/services/admin.service';
+import { listSubmissions, type SubmissionListFilter } from '@/services/admin.service';
 import { ADMIN_ROUTES } from '@/constants/routes';
-import type { SubmissionWithMemberCount } from '@/types/genealogy';
-import type { SubmissionStatus } from '@/types/database';
+import type { SubmissionListItem } from '@/types/genealogy';
 import { cn } from '@/lib/utils/cn';
 
 interface AdminSubmissionsViewProps {
   currentPath: string;
 }
-
-type FilterValue = SubmissionStatus | 'all';
 
 function StatusBadge({ status, t }: { status: string; t: ReturnType<typeof useLanguage>['t'] }) {
   const label = (t.admin.statusLabels as Record<string, string>)[status] ?? status;
@@ -37,18 +34,17 @@ const PAGE_SIZE = 10;
 
 export function AdminSubmissionsView({ currentPath }: AdminSubmissionsViewProps) {
   const { language, t } = useLanguage();
-  const [statusFilter, setStatusFilter] = React.useState<FilterValue>('all');
+  const [statusFilter, setStatusFilter] = React.useState<SubmissionListFilter>('all');
   const [search, setSearch] = React.useState('');
   const [debouncedSearch, setDebouncedSearch] = React.useState('');
   const [page, setPage] = React.useState(1);
-  const [data, setData] = React.useState<SubmissionWithMemberCount[]>([]);
+  const [data, setData] = React.useState<SubmissionListItem[]>([]);
   const [count, setCount] = React.useState(0);
   const [loading, setLoading] = React.useState(true);
   const [loadError, setLoadError] = React.useState(false);
 
-  // Debounce search
   React.useEffect(() => {
-    const id = setTimeout(() => setDebouncedSearch(search), 400);
+    const id = setTimeout(() => setDebouncedSearch(search), 350);
     return () => clearTimeout(id);
   }, [search]);
 
@@ -59,29 +55,30 @@ export function AdminSubmissionsView({ currentPath }: AdminSubmissionsViewProps)
   React.useEffect(() => {
     let mounted = true;
     setLoading(true);
-    listSubmissions({ status: statusFilter, search: debouncedSearch, page, pageSize: PAGE_SIZE }).then(
-      ({ data: d, count: c }) => {
+    setLoadError(false);
+    listSubmissions({ status: statusFilter, search: debouncedSearch, page, pageSize: PAGE_SIZE })
+      .then(({ data: d, count: c }) => {
         if (!mounted) return;
         setData(d);
         setCount(c);
-        setLoadError(d.length === 0 && c === 0 && page === 1 ? false : false);
         setLoading(false);
-      }
-    ).catch(() => {
-      if (!mounted) return;
-      setLoadError(true);
-      setLoading(false);
-    });
-    return () => { mounted = false; };
+      })
+      .catch(() => {
+        if (!mounted) return;
+        setLoadError(true);
+        setLoading(false);
+      });
+    return () => {
+      mounted = false;
+    };
   }, [statusFilter, debouncedSearch, page]);
 
   const totalPages = Math.max(1, Math.ceil(count / PAGE_SIZE));
 
-  const filterTabs: { value: FilterValue; label: string }[] = [
+  const filterTabs: { value: SubmissionListFilter; label: string }[] = [
     { value: 'all', label: t.admin.submissions.filterAll },
-    { value: 'submitted', label: t.admin.submissions.filterPending },
+    { value: 'pending_review', label: t.admin.submissions.filterPending },
     { value: 'under_review', label: t.admin.submissions.filterUnderReview },
-    { value: 'correction_requested', label: t.admin.submissions.filterCorrectionRequested },
     { value: 'approved', label: t.admin.submissions.filterApproved },
     { value: 'rejected', label: t.admin.submissions.filterRejected },
   ];
@@ -95,7 +92,7 @@ export function AdminSubmissionsView({ currentPath }: AdminSubmissionsViewProps)
         </header>
 
         {/* Search */}
-        <div className="relative max-w-sm">
+        <div className="relative max-w-md">
           <Search
             className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-brand-muted"
             aria-hidden="true"
@@ -109,7 +106,7 @@ export function AdminSubmissionsView({ currentPath }: AdminSubmissionsViewProps)
           />
         </div>
 
-        {/* Filter tabs */}
+        {/* Status Filter Tabs */}
         <div className="flex flex-wrap gap-2">
           {filterTabs.map((tab) => (
             <button
@@ -134,12 +131,15 @@ export function AdminSubmissionsView({ currentPath }: AdminSubmissionsViewProps)
           </div>
         )}
 
-        {/* Table */}
+        {/* Submissions Table */}
         <div className="overflow-x-auto rounded-lg border border-brand-border bg-brand-surface">
           <table className="w-full text-left text-sm">
             <thead className="border-b border-brand-border bg-brand-bg/60 text-xs text-brand-muted">
               <tr>
                 <th className="px-4 py-3 font-medium">{t.admin.submissions.columns.submitter}</th>
+                <th className="px-4 py-3 font-medium">{t.admin.submissions.columns.contact}</th>
+                <th className="px-4 py-3 font-medium">{t.admin.submissions.columns.branch}</th>
+                <th className="px-4 py-3 font-medium">{t.admin.submissions.columns.latestAncestor}</th>
                 <th className="px-4 py-3 font-medium">{t.admin.submissions.columns.members}</th>
                 <th className="px-4 py-3 font-medium">{t.admin.submissions.columns.status}</th>
                 <th className="px-4 py-3 font-medium">{t.admin.submissions.columns.submittedAt}</th>
@@ -153,18 +153,63 @@ export function AdminSubmissionsView({ currentPath }: AdminSubmissionsViewProps)
               )}
             >
               {loading && data.length === 0 ? (
-                <TableRowsSkeleton rows={5} cols={5} />
+                <TableRowsSkeleton rows={5} cols={8} />
               ) : data.length === 0 ? (
-                    <tr>
-                      <td colSpan={5} className="px-4 py-10 text-center text-sm text-brand-muted">
-                        {t.admin.emptyState}
-                      </td>
-                    </tr>
-                  ) : data.map((sub) => (
+                <tr>
+                  <td colSpan={8} className="px-4 py-10 text-center text-sm text-brand-muted">
+                    {t.admin.emptyState}
+                  </td>
+                </tr>
+              ) : (
+                data.map((sub) => {
+                  const branchNum = sub.selected_branch_index ?? sub.parent_person?.branch_index;
+                  const ancestorName = sub.parent_person
+                    ? language === 'ne' && sub.parent_person.full_name_ne
+                      ? sub.parent_person.full_name_ne
+                      : sub.parent_person.full_name
+                    : null;
+
+                  return (
                     <tr key={sub.id} className="hover:bg-brand-bg/40">
                       <td className="px-4 py-3">
                         <p className="font-medium text-brand-text">{sub.submitter_name}</p>
-                        <p className="text-xs text-brand-muted">{sub.submitter_email}</p>
+                        {sub.submitter_name_ne && (
+                          <p className="text-xs text-brand-muted">{sub.submitter_name_ne}</p>
+                        )}
+                      </td>
+                      <td className="px-4 py-3 text-xs">
+                        {sub.submitter_phone ? (
+                          <a
+                            href={`tel:${sub.submitter_phone}`}
+                            className="inline-flex items-center gap-1 font-medium text-brand-primary hover:text-brand-accent"
+                          >
+                            <Phone className="h-3 w-3" aria-hidden="true" />
+                            <span>{sub.submitter_phone}</span>
+                          </a>
+                        ) : (
+                          <span className="text-brand-muted">{t.admin.submissions.noApplicantPhone}</span>
+                        )}
+                        {sub.submitter_email && (
+                          <p className="mt-0.5 text-brand-muted">{sub.submitter_email}</p>
+                        )}
+                      </td>
+                      <td className="px-4 py-3 text-xs text-brand-text">
+                        {branchNum != null
+                          ? `${t.tree.branchPrefix} ${formatLocaleNumber(branchNum, language)}`
+                          : '—'}
+                      </td>
+                      <td className="px-4 py-3 text-xs text-brand-text">
+                        {ancestorName ? (
+                          <span>
+                            {ancestorName}{' '}
+                            <span className="text-brand-muted">
+                              ({t.tree.generationPrefix}{' '}
+                              {formatLocaleNumber(sub.parent_person!.generation_number, language)})
+                            </span>
+                          </span>
+                        ) : (
+                          <span className="text-brand-muted">{t.admin.submissions.noAncestor}</span>
+                        )}
                       </td>
                       <td className="px-4 py-3 text-xs text-brand-muted">
                         {formatLocaleNumber(sub.member_count, language)}
@@ -172,7 +217,7 @@ export function AdminSubmissionsView({ currentPath }: AdminSubmissionsViewProps)
                       <td className="px-4 py-3">
                         <StatusBadge status={sub.status} t={t} />
                       </td>
-                      <td className="px-4 py-3 text-xs text-brand-muted">
+                      <td className="whitespace-nowrap px-4 py-3 text-xs text-brand-muted">
                         {new Date(sub.created_at).toLocaleDateString()}
                       </td>
                       <td className="px-4 py-3 text-right">
@@ -180,11 +225,13 @@ export function AdminSubmissionsView({ currentPath }: AdminSubmissionsViewProps)
                           href={ADMIN_ROUTES.submissionDetail(sub.id)}
                           className="text-xs font-medium text-brand-primary hover:text-brand-accent"
                         >
-                          Review →
+                          {t.admin.submissions.reviewAction} →
                         </a>
                       </td>
                     </tr>
-                  ))}
+                  );
+                })
+              )}
             </tbody>
           </table>
         </div>

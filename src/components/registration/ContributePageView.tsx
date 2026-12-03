@@ -176,19 +176,35 @@ export function ContributePageView() {
 
     try {
       const targetParentUuid = UUID_REGEX.test(anchorAncestor.id) ? anchorAncestor.id : null;
+      const selectedBranch = selectedBranchId ? getDemoMemberById(selectedBranchId) : undefined;
+      const selectedGen21Id =
+        ancestorChain[1] && UUID_REGEX.test(ancestorChain[1]) ? ancestorChain[1] : null;
+      const selectedGen22Id =
+        ancestorChain[2] && UUID_REGEX.test(ancestorChain[2]) ? ancestorChain[2] : null;
 
       if (isSupabaseConfigured()) {
         const submission = await createSubmission({
           submitterName: applicant.fullName.trim(),
+          submitterNameNe: applicant.fullNameNe.trim() || null,
           submitterEmail: contact.email.trim(),
           submitterPhone: contact.phone.trim() || null,
           targetParentPersonId: targetParentUuid,
+          selectedBranchIndex: selectedBranch?.branchIndex ?? null,
+          selectedGen21PersonId: selectedGen21Id,
+          selectedGen22PersonId: selectedGen22Id,
           members: members.map((member, index) => ({
             fullName: member.fullName.trim(),
+            fullNameNe: member.fullNameNe.trim() || null,
             generationNumber: member.generationNo,
             parentPersonId: index === 0 ? targetParentUuid : null,
             birthDate: member.birthDate.trim() || null,
             birthDatePrecision: member.birthDatePrecision,
+            isLiving:
+              member.livingStatus === 'living'
+                ? true
+                : member.livingStatus === 'deceased'
+                ? false
+                : null,
             contactEmail: index === members.length - 1 ? contact.email.trim() : null,
             contactPhone:
               index === members.length - 1 ? contact.phone.trim() || null : null,
