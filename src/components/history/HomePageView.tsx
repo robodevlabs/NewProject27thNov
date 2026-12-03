@@ -47,15 +47,38 @@ export function HomePageView() {
 
   const branches = React.useMemo(() => {
     const gen20 = persons.filter((p) => p.generation_number === 20);
-    return BRANCH_INDICES.map((index, pos) => {
-      const byIndex = gen20.find((p) => p.branch_index === index);
-      const fallbackByOrder =
-        byIndex ?? (gen20.every((p) => p.branch_index == null) ? gen20[pos] : undefined);
-      return {
-        index,
-        person: fallbackByOrder ?? null,
-      };
-    });
+
+    // Track which person IDs have already been assigned to a branch
+    // so the same member is never shown under two different branches.
+    const assignedIds = new Set<string>();
+    const branchMap = new Map<number, PublicPerson | null>();
+
+    // Pass 1: exact branch_index matches (1–6)
+    for (const index of BRANCH_INDICES) {
+      const person = gen20.find(
+        (p) => p.branch_index === index && !assignedIds.has(p.id)
+      );
+      if (person) {
+        branchMap.set(index, person);
+        assignedIds.add(person.id);
+      }
+    }
+
+    // Pass 2: fill any remaining unmatched branches with unassigned
+    // gen-20 members in order, so all six branches show when records exist
+    // even if branch_index isn't set on every row.
+    const unassigned = gen20.filter((p) => !assignedIds.has(p.id));
+    let unassignedIdx = 0;
+    for (const index of BRANCH_INDICES) {
+      if (!branchMap.has(index) && unassignedIdx < unassigned.length) {
+        branchMap.set(index, unassigned[unassignedIdx++]!);
+      }
+    }
+
+    return BRANCH_INDICES.map((index) => ({
+      index,
+      person: branchMap.get(index) ?? null,
+    }));
   }, [persons]);
 
   return (

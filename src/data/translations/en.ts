@@ -1,6 +1,6 @@
 export const en = {
   site: {
-    name: 'Basistra Rishi Bamsawali',
+    name: 'Bhattarai Bamsa Sirapati Sakha',
     shortName: 'Bamsawali Archive',
     tagline: 'Digital Family Genealogy Archive',
     demoNotice:

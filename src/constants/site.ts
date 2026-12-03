@@ -1,5 +1,5 @@
 export const SITE_CONFIG = {
-  name: 'Basistra Rishi Bamsawali',
+  name: 'Bhattarai Bamsa Sirapati Sakha',
   shortName: 'Bamsawali Archive',
   organization: 'RoboDev Labs',
   description:
