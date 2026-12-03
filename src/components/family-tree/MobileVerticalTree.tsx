@@ -3,6 +3,7 @@ import { ChevronDown, ChevronRight, User } from 'lucide-react';
 import {
   formatGenerationHeader,
   formatLocaleNumber,
+  formatSiblingPosition,
   useLanguage,
 } from '@/hooks/use-language';
 import {
@@ -246,7 +247,7 @@ export function MobileVerticalTree({
                 : 'border-brand-border bg-brand-surface text-brand-muted'
             )}
           >
-            {t.tree.branchPrefix} {formatLocaleNumber(b, language)}
+            {formatSiblingPosition(b, 6, language)}
           </button>
         ))}
       </div>

@@ -9,7 +9,12 @@ import {
   UserPlus,
 } from 'lucide-react';
 import { ADMIN_ROUTES, PUBLIC_ROUTES } from '@/constants/routes';
-import { formatGenerationHeader, formatLocaleNumber, useLanguage } from '@/hooks/use-language';
+import {
+  formatGenerationHeader,
+  formatLocaleNumber,
+  formatSiblingPosition,
+  useLanguage,
+} from '@/hooks/use-language';
 import { AdminShell } from '@/components/layout/AdminShell';
 import { EditableAdminTree } from '@/components/admin/EditableAdminTree';
 import { SiblingOrderPanel } from '@/components/admin/SiblingOrderPanel';
@@ -462,7 +467,11 @@ export function AdminMemberCreateView({ currentPath }: AdminMemberCreateViewProp
                             </span>
                             {nextAutoSiblingOrder != null && (
                               <span className="rounded-sm border border-brand-accent/40 bg-brand-accent/15 px-2 py-0.5 text-xs font-medium text-brand-primary">
-                                #{formatLocaleNumber(nextAutoSiblingOrder, language)}
+                                {formatSiblingPosition(
+                                  nextAutoSiblingOrder,
+                                  nextAutoSiblingOrder,
+                                  language
+                                )}
                               </span>
                             )}
                           </div>

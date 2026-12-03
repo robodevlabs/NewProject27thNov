@@ -1,11 +1,13 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import { PublicNavbar } from '@/components/layout/PublicNavbar';
 import { FamilyTreeExplorer } from '@/components/family-tree/FamilyTreeExplorer';
 ---
 
 <BaseLayout
   title="Family Tree"
-  description="Interactive genealogy explorer for Basistra Rishi Bamsawali (Generations 19–26)."
+  description="Interactive genealogy explorer for Basistra Rishi Banshawali."
 >
+  <PublicNavbar client:load currentPath="/family-tree" />
   <FamilyTreeExplorer client:load />
 </BaseLayout>

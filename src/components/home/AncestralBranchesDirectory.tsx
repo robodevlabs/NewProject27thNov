@@ -3,6 +3,7 @@ import { PUBLIC_ROUTES } from '@/constants/routes';
 import {
   formatGenerationHeader,
   formatLocaleNumber,
+  formatSiblingPosition,
   useLanguage,
 } from '@/hooks/use-language';
 import { getPublicPhotoUrl } from '@/services/storage.service';
@@ -144,7 +145,7 @@ export function AncestralBranchesDirectory({
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2 text-xs">
                           <span className="font-semibold uppercase tracking-wider text-brand-accent">
-                            {t.tree.branchPrefix} {formatLocaleNumber(branch.index, language)}
+                            {formatSiblingPosition(branch.index, 6, language)}
                           </span>
                           <span className="text-brand-border" aria-hidden="true">
                             ·

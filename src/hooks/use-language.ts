@@ -63,6 +63,58 @@ export function formatGenerationHeader(gen: number, lang: Language): string {
   return `${gen}${suffix} Generation`;
 }
 
+const EN_MIDDLE_POSITIONS = [
+  'Eldest',
+  'Second',
+  'Third',
+  'Fourth',
+  'Fifth',
+  'Sixth',
+  'Seventh',
+  'Eighth',
+  'Ninth',
+  'Tenth',
+] as const;
+
+const NE_MIDDLE_POSITIONS = [
+  'जेठो',
+  'माइलो',
+  'साइलो',
+  'काइलो',
+  'ठाइलो',
+  'अन्तरे',
+  'जन्तरे',
+  'खन्तरे',
+  'मन्तरे',
+] as const;
+
+/**
+ * Formats sibling birth-order position (1 = Eldest/जेठो, last = Youngest/कान्छो,
+ * with middle positions filled sequentially).
+ */
+export function formatSiblingPosition(
+  order: number,
+  totalSiblings: number,
+  lang: Language
+): string {
+  const safeOrder = Math.max(1, Math.floor(order));
+  const safeTotal = Math.max(safeOrder, Math.floor(totalSiblings));
+
+  if (lang === 'ne') {
+    if (safeOrder === 1) return 'जेठो';
+    if (safeTotal >= 2 && safeOrder === safeTotal) return 'कान्छो';
+    const neLabel = NE_MIDDLE_POSITIONS[safeOrder - 1];
+    if (neLabel) return neLabel;
+    return `${formatLocaleNumber(safeOrder, 'ne')} औं`;
+  }
+
+  if (safeOrder === 1) return 'Eldest';
+  if (safeTotal >= 2 && safeOrder === safeTotal) return 'Youngest';
+  const enLabel = EN_MIDDLE_POSITIONS[safeOrder - 1];
+  if (enLabel) return enLabel;
+  return `${safeOrder}th`;
+}
+
 /**
  * React hook synchronizing English/Nepali language state across all Astro React islands.
  */

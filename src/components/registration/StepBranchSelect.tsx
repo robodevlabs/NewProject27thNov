@@ -1,5 +1,10 @@
 import { Check } from 'lucide-react';
-import { formatGenerationHeader, formatLocaleNumber, useLanguage } from '@/hooks/use-language';
+import {
+  formatGenerationHeader,
+  formatLocaleNumber,
+  formatSiblingPosition,
+  useLanguage,
+} from '@/hooks/use-language';
 import {
   countDescendants,
   getApprovedPhotoSrc,
@@ -94,9 +99,10 @@ export function StepBranchSelect({
             const isSelected = branch
               ? branch.id === selectedBranchId
               : selectedBranchIndex === idx;
+            const positionLabel = formatSiblingPosition(idx, 6, language);
             const displayName = branch
               ? getPublicDisplayName(branch, language)
-              : `${t.tree.branchPrefix} ${formatLocaleNumber(idx, language)}`;
+              : positionLabel;
             const photoSrc = branch ? getApprovedPhotoSrc(branch) : null;
             const descendantCount = branch ? countDescendants(branch.id, childrenMap) : 0;
 
@@ -121,17 +127,20 @@ export function StepBranchSelect({
                       className="h-full w-full object-cover object-top"
                     />
                   ) : (
-                    <span className="font-editorial text-lg font-semibold text-brand-primary">
-                      {formatLocaleNumber(idx, language)}
+                    <span className="font-editorial px-1 text-center text-xs font-semibold text-brand-primary">
+                      {positionLabel}
                     </span>
                   )}
                 </div>
 
                 <div className="min-w-0 flex-1">
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-brand-accent">
+                    {positionLabel}
+                  </p>
                   <p className="truncate text-base font-semibold text-brand-primary">
                     {displayName}
                   </p>
-                  <p className="mt-0.5 text-sm text-brand-muted">
+                  <p className="mt-0.5 text-xs text-brand-muted">
                     {formatGenerationHeader(20, language)}
                   </p>
                   {branch && (

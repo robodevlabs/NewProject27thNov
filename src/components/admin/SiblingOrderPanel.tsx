@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { ArrowDown, ArrowUp, Calendar, Check, CheckCircle2 } from 'lucide-react';
-import { formatLocaleNumber, useLanguage } from '@/hooks/use-language';
+import { formatSiblingPosition, useLanguage } from '@/hooks/use-language';
 import {
   getPublicDisplayName,
   suggestSiblingOrderByBirthDate,
@@ -129,8 +129,8 @@ export function SiblingOrderPanel({
             className="flex items-center justify-between gap-2 rounded-md border border-brand-border bg-brand-bg px-3 py-2"
           >
             <div className="flex min-w-0 items-center gap-2.5">
-              <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-primary text-xs font-semibold text-brand-surface">
-                {formatLocaleNumber(idx + 1, language)}
+              <span className="inline-flex h-6 shrink-0 items-center justify-center rounded-full bg-brand-primary px-2.5 text-[11px] font-semibold text-brand-surface">
+                {formatSiblingPosition(idx + 1, draft.length, language)}
               </span>
               <div className="min-w-0">
                 <p className="truncate text-sm font-medium text-brand-primary">

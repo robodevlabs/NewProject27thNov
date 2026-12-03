@@ -1,6 +1,11 @@
 import * as React from 'react';
 import { ChevronDown, ChevronRight, Plus, Search } from 'lucide-react';
-import { formatGenerationHeader, formatLocaleNumber, useLanguage } from '@/hooks/use-language';
+import {
+  formatGenerationHeader,
+  formatLocaleNumber,
+  formatSiblingPosition,
+  useLanguage,
+} from '@/hooks/use-language';
 import {
   buildAncestryPath,
   buildChildrenMap,
@@ -28,6 +33,7 @@ interface EditableAdminTreeProps {
 interface TreeNodeRowProps {
   person: PublicPerson;
   depth: number;
+  siblingCount: number;
   childrenMap: Map<string, PublicPerson[]>;
   expandedIds: Set<string>;
   matchedIds: Set<string>;
@@ -41,6 +47,7 @@ interface TreeNodeRowProps {
 function TreeNodeRow({
   person,
   depth,
+  siblingCount,
   childrenMap,
   expandedIds,
   matchedIds,
@@ -117,9 +124,9 @@ function TreeNodeRow({
             </p>
             <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-brand-muted">
               <span>{formatGenerationHeader(person.generation_number, language)}</span>
-              {person.sibling_order != null && (
+              {person.sibling_order != null && siblingCount >= 2 && (
                 <span className="rounded bg-brand-bg px-1.5 py-0.2 font-medium text-brand-primary">
-                  #{formatLocaleNumber(person.sibling_order, language)}
+                  {formatSiblingPosition(person.sibling_order, siblingCount, language)}
                 </span>
               )}
               {person.bansha_number && (
@@ -156,6 +163,7 @@ function TreeNodeRow({
               key={child.id}
               person={child}
               depth={depth + 1}
+              siblingCount={children.length}
               childrenMap={childrenMap}
               expandedIds={expandedIds}
               matchedIds={matchedIds}
@@ -279,6 +287,7 @@ export function EditableAdminTree({
               key={root.id}
               person={root}
               depth={0}
+              siblingCount={roots.length}
               childrenMap={childrenMap}
               expandedIds={effectiveExpandedIds}
               matchedIds={matchedIds}

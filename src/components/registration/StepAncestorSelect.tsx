@@ -1,5 +1,9 @@
 import { ChevronRight } from 'lucide-react';
-import { formatGenerationHeader, formatLocaleNumber, useLanguage } from '@/hooks/use-language';
+import {
+  formatGenerationHeader,
+  formatSiblingPosition,
+  useLanguage,
+} from '@/hooks/use-language';
 import { buildAncestryPath, getPublicDisplayName } from '@/lib/genealogy/person-helpers';
 import type { PublicPerson } from '@/types/genealogy';
 
@@ -135,12 +139,19 @@ export function StepAncestorSelect({
                   ? t.contribute.selectAncestorOption
                   : t.contribute.stopHereOption}
               </option>
-              {level.options.map((child) => (
-                <option key={child.id} value={child.id}>
-                  {getPublicDisplayName(child, language)} —{' '}
-                  {formatGenerationHeader(child.generation_number, language)}
-                </option>
-              ))}
+              {level.options.map((child) => {
+                const posText =
+                  child.sibling_order != null && level.options.length >= 2
+                    ? ` · ${formatSiblingPosition(child.sibling_order, level.options.length, language)}`
+                    : '';
+                return (
+                  <option key={child.id} value={child.id}>
+                    {getPublicDisplayName(child, language)} —{' '}
+                    {formatGenerationHeader(child.generation_number, language)}
+                    {posText}
+                  </option>
+                );
+              })}
             </select>
           </div>
         ))}
@@ -169,7 +180,7 @@ export function StepAncestorSelect({
               {t.contribute.continuingFromLabel}
             </p>
             <p className="mt-1 text-lg font-semibold text-brand-primary">
-              {t.tree.branchPrefix} {formatLocaleNumber(selectedBranchIndex, language)} ·{' '}
+              {formatSiblingPosition(selectedBranchIndex, 6, language)} ·{' '}
               {formatGenerationHeader(20, language)}
             </p>
             <p className="mt-1 text-sm text-brand-muted">{t.contribute.noFurtherRecorded}</p>

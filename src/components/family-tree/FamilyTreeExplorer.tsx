@@ -9,7 +9,7 @@ import {
 import { PUBLIC_ROUTES } from '@/constants/routes';
 import {
   formatGenerationHeader,
-  formatLocaleNumber,
+  formatSiblingPosition,
   useLanguage,
 } from '@/hooks/use-language';
 import { LanguageSwitch } from '@/components/navigation/LanguageSwitch';
@@ -292,7 +292,9 @@ export function FamilyTreeExplorer({
     <div
       className={cn(
         'flex flex-col overflow-hidden bg-brand-bg',
-        embedded ? 'h-[580px] w-full rounded-xl border border-brand-border sm:h-[640px]' : 'h-screen w-screen'
+        embedded
+          ? 'h-[580px] w-full rounded-xl border border-brand-border sm:h-[640px]'
+          : 'h-[calc(100vh-4rem)] w-full'
       )}
     >
       {/* Top Control Bar */}
@@ -396,7 +398,7 @@ export function FamilyTreeExplorer({
               <option value="all">{t.tree.allBranches}</option>
               {BRANCHES.map((b) => (
                 <option key={b} value={b}>
-                  {t.tree.branchPrefix} {formatLocaleNumber(b, language)}
+                  {formatSiblingPosition(b, 6, language)}
                 </option>
               ))}
             </select>

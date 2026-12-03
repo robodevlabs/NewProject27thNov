@@ -1,7 +1,11 @@
 import * as React from 'react';
 import { ArrowLeft, ArrowRight, CheckCircle2 } from 'lucide-react';
 import { PUBLIC_ROUTES } from '@/constants/routes';
-import { formatLocaleNumber, useLanguage } from '@/hooks/use-language';
+import {
+  formatLocaleNumber,
+  formatSiblingPosition,
+  useLanguage,
+} from '@/hooks/use-language';
 import { isSupabaseConfigured } from '@/lib/config/env';
 import { listApprovedPersons } from '@/services/persons.service';
 import { createSubmission } from '@/services/submissions.service';
@@ -115,7 +119,7 @@ export function ContributePageView({
   const fallbackAnchorGen = selectedBranchIndex !== null ? 20 : 19;
   const fallbackAnchorLabel =
     selectedBranchIndex !== null
-      ? `${t.tree.branchPrefix} ${formatLocaleNumber(selectedBranchIndex, language)}`
+      ? formatSiblingPosition(selectedBranchIndex, 6, language)
       : t.home.sirapatiTitle;
 
   const syncMembersToAnchor = React.useCallback((anchorGen: number) => {
