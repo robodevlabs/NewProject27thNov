@@ -16,6 +16,7 @@ export interface DraftGenerationMember {
 }
 
 export interface ApplicantContact {
-  email: string;
   phone: string;
+  email: string;
+  address: string;
 }

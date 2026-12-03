@@ -454,6 +454,36 @@ export async function archivePersonAdmin(
   return { data: data as PublicPerson, error: null };
 }
 
+export async function createPersonAdmin(
+  personData: Record<string, unknown>,
+  privateData?: Record<string, unknown>
+): Promise<{ data: PublicPerson | null; error: string | null }> {
+  const { data, error } = await getSupabaseClient().rpc('create_person_admin', {
+    p_person_data: personData,
+    p_private_data: privateData,
+  });
+  if (error) return { data: null, error: error.message };
+  return { data: data as PublicPerson, error: null };
+}
+
+export async function uploadApprovedMemberPhoto(
+  file: File
+): Promise<{ path: string | null; error: string | null }> {
+  const extension = file.name.split('.').pop()?.toLowerCase() || 'jpg';
+  const safeExtension = /^[a-z0-9]+$/.test(extension) ? extension : 'jpg';
+  const objectPath = `approved/${crypto.randomUUID()}.${safeExtension}`;
+
+  try {
+    const asset = await uploadAsset('publicPhotos', objectPath, file);
+    return { path: asset.path, error: null };
+  } catch (error) {
+    return {
+      path: null,
+      error: error instanceof Error ? error.message : 'Failed to upload photograph.',
+    };
+  }
+}
+
 // ─── Activity log ─────────────────────────────────────────────────────────────
 
 export interface ListAuditLogsParams {

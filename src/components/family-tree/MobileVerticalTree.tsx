@@ -1,22 +1,23 @@
 import * as React from 'react';
 import { ChevronDown, ChevronRight, User } from 'lucide-react';
 import {
-  getDemoChildren,
-  getDemoMemberById,
-  getMemberDisplayName,
-  ROOT_ANCESTOR_ID,
-  type FamilyMember,
-} from '@/data/demo-family';
-import {
   formatGenerationHeader,
   formatLocaleNumber,
   useLanguage,
 } from '@/hooks/use-language';
+import {
+  getApprovedPhotoSrc,
+  getPersonInitials,
+  getPublicDisplayName,
+} from '@/lib/genealogy/person-helpers';
+import type { PublicPerson } from '@/types/genealogy';
 import { cn } from '@/lib/utils/cn';
 
 const BRANCHES = [1, 2, 3, 4, 5, 6] as const;
 
 interface MobileVerticalTreeProps {
+  root: PublicPerson | null;
+  childrenMap: Map<string, PublicPerson[]>;
   expandedIds: Set<string>;
   selectedId: string | null;
   matchedIds: Set<string>;
@@ -28,7 +29,9 @@ interface MobileVerticalTreeProps {
 }
 
 interface MobileTreeItemProps {
-  member: FamilyMember;
+  member: PublicPerson;
+  rootId: string;
+  childrenMap: Map<string, PublicPerson[]>;
   depth: number;
   expandedIds: Set<string>;
   selectedId: string | null;
@@ -41,6 +44,8 @@ interface MobileTreeItemProps {
 
 function MobileTreeItem({
   member,
+  rootId,
+  childrenMap,
   depth,
   expandedIds,
   selectedId,
@@ -53,23 +58,23 @@ function MobileTreeItem({
   const { language, t } = useLanguage();
   const cardRef = React.useRef<HTMLDivElement | null>(null);
 
-  const rawChildren = getDemoChildren(member.id);
+  const rawChildren = childrenMap.get(member.id) ?? [];
   const visibleChildren =
-    member.id === ROOT_ANCESTOR_ID && activeBranchFilter !== 'all'
-      ? rawChildren.filter((c) => c.branchIndex === activeBranchFilter)
+    member.id === rootId && activeBranchFilter !== 'all'
+      ? rawChildren.filter((c) => c.branch_index === activeBranchFilter)
       : rawChildren;
 
   const isExpanded = expandedIds.has(member.id);
   const isSelected = selectedId === member.id;
   const isMatched = matchedIds.has(member.id);
-  const isRoot = member.id === ROOT_ANCESTOR_ID;
+  const isRoot = member.id === rootId;
   const isGenDimmed =
-    activeGenFilter !== 'all' && member.generationNo !== activeGenFilter;
+    activeGenFilter !== 'all' && member.generation_number !== activeGenFilter;
 
-  const displayName = getMemberDisplayName(member, language);
-  const photoSrc = member.photo ?? '/images/oldman.png';
+  const displayName = getPublicDisplayName(member, language);
+  const initials = getPersonInitials(displayName);
+  const photoSrc = getApprovedPhotoSrc(member);
 
-  // Smoothly scroll newly selected/expanded card into view on mobile
   React.useEffect(() => {
     if (isSelected && cardRef.current) {
       cardRef.current.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -101,19 +106,24 @@ function MobileTreeItem({
           onClick={() => onOpenProfile(member.id)}
           className="flex min-w-0 flex-1 items-center gap-3 text-left"
         >
-          {/* Fixed-aspect portrait thumbnail */}
           <div
             className={cn(
-              'h-15 w-12 shrink-0 overflow-hidden rounded-lg border bg-brand-bg',
+              'flex h-15 w-12 shrink-0 items-center justify-center overflow-hidden rounded-lg border bg-brand-bg',
               isRoot ? 'border-brand-surface/30' : 'border-brand-border'
             )}
           >
-            <img
-              src={photoSrc}
-              alt={displayName}
-              loading="lazy"
-              className="h-full w-full object-cover object-top"
-            />
+            {photoSrc ? (
+              <img
+                src={photoSrc}
+                alt={displayName}
+                loading="lazy"
+                className="h-full w-full object-cover object-top"
+              />
+            ) : (
+              <span className="font-editorial text-sm font-semibold text-brand-primary">
+                {initials}
+              </span>
+            )}
           </div>
 
           <div className="min-w-0 flex-1">
@@ -134,7 +144,7 @@ function MobileTreeItem({
                     : 'bg-brand-bg text-brand-muted'
                 )}
               >
-                {formatGenerationHeader(member.generationNo, language)}
+                {formatGenerationHeader(member.generation_number, language)}
               </span>
               <span
                 className={cn(
@@ -179,6 +189,8 @@ function MobileTreeItem({
             <MobileTreeItem
               key={child.id}
               member={child}
+              rootId={rootId}
+              childrenMap={childrenMap}
               depth={depth + 1}
               expandedIds={expandedIds}
               selectedId={selectedId}
@@ -196,17 +208,17 @@ function MobileTreeItem({
 }
 
 export function MobileVerticalTree({
+  root,
+  childrenMap,
   activeBranchFilter,
   onSelectBranch,
   ...rest
 }: MobileVerticalTreeProps) {
   const { language, t } = useLanguage();
-  const root = getDemoMemberById(ROOT_ANCESTOR_ID);
   if (!root) return null;
 
   return (
     <div className="space-y-3 pb-14">
-      {/* Mobile Quick Branch Pills */}
       <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
         <button
           type="button"
@@ -241,6 +253,8 @@ export function MobileVerticalTree({
 
       <MobileTreeItem
         member={root}
+        rootId={root.id}
+        childrenMap={childrenMap}
         depth={0}
         activeBranchFilter={activeBranchFilter}
         {...rest}

@@ -1,0 +1,11 @@
+---
+import PublicLayout from '@/layouts/PublicLayout.astro';
+import { MemberProfileView } from '@/components/member/MemberProfileView';
+---
+
+<PublicLayout
+  title="Member Profile"
+  description="Individual family member record in Basistra Rishi Banshawali."
+>
+  <MemberProfileView client:load memberId="" />
+</PublicLayout>

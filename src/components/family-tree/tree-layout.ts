@@ -1,10 +1,5 @@
 import type { Edge, Node } from '@xyflow/react';
-import {
-  getDemoChildren,
-  getDemoMemberById,
-  ROOT_ANCESTOR_ID,
-  type FamilyMember,
-} from '@/data/demo-family';
+import type { PublicPerson } from '@/types/genealogy';
 
 export const TREE_NODE_WIDTH = 176;
 export const TREE_NODE_HEIGHT = 248;
@@ -13,7 +8,7 @@ const V_GAP = 28;
 const HEADER_Y = -62;
 
 export interface FamilyNodeData extends Record<string, unknown> {
-  member: FamilyMember;
+  member: PublicPerson;
   childCount: number;
   isExpanded: boolean;
   isSelected: boolean;
@@ -29,32 +24,38 @@ export interface GenerationHeaderData extends Record<string, unknown> {
   generationNo: number;
 }
 
-export type AppTreeNode = Node<FamilyNodeData, 'familyMember'> | Node<GenerationHeaderData, 'generationHeader'>;
+export type AppTreeNode =
+  | Node<FamilyNodeData, 'familyMember'>
+  | Node<GenerationHeaderData, 'generationHeader'>;
 
 interface SubtreeLayout {
-  member: FamilyMember;
+  member: PublicPerson;
   children: SubtreeLayout[];
   height: number;
 }
 
 function getVisibleChildren(
-  member: FamilyMember,
+  member: PublicPerson,
+  rootId: string,
+  childrenMap: Map<string, PublicPerson[]>,
   activeBranchFilter: number | 'all'
-): FamilyMember[] {
-  const children = getDemoChildren(member.id);
-  if (member.id === ROOT_ANCESTOR_ID && activeBranchFilter !== 'all') {
-    return children.filter((child) => child.branchIndex === activeBranchFilter);
+): PublicPerson[] {
+  const children = childrenMap.get(member.id) ?? [];
+  if (member.id === rootId && activeBranchFilter !== 'all') {
+    return children.filter((child) => child.branch_index === activeBranchFilter);
   }
   return children;
 }
 
 function measureSubtree(
-  member: FamilyMember,
+  member: PublicPerson,
+  rootId: string,
+  childrenMap: Map<string, PublicPerson[]>,
   expandedIds: Set<string>,
   activeBranchFilter: number | 'all'
 ): SubtreeLayout {
   const visibleChildren = expandedIds.has(member.id)
-    ? getVisibleChildren(member, activeBranchFilter)
+    ? getVisibleChildren(member, rootId, childrenMap, activeBranchFilter)
     : [];
 
   if (visibleChildren.length === 0) {
@@ -66,7 +67,7 @@ function measureSubtree(
   }
 
   const childLayouts = visibleChildren.map((child) =>
-    measureSubtree(child, expandedIds, activeBranchFilter)
+    measureSubtree(child, rootId, childrenMap, expandedIds, activeBranchFilter)
   );
 
   const childrenTotalHeight =
@@ -85,11 +86,9 @@ export interface TreeGraphResult {
   edges: Edge[];
 }
 
-/**
- * Builds a left-to-right horizontal generation layout where each generation
- * occupies a dedicated column with a generation header above it.
- */
 export function buildTreeGraph(params: {
+  root: PublicPerson | null;
+  childrenMap: Map<string, PublicPerson[]>;
   expandedIds: Set<string>;
   selectedId: string | null;
   ancestryIds: Set<string>;
@@ -100,6 +99,8 @@ export function buildTreeGraph(params: {
   onOpenProfile: (id: string) => void;
 }): TreeGraphResult {
   const {
+    root,
+    childrenMap,
     expandedIds,
     selectedId,
     ancestryIds,
@@ -110,27 +111,43 @@ export function buildTreeGraph(params: {
     onOpenProfile,
   } = params;
 
-  const root = getDemoMemberById(ROOT_ANCESTOR_ID);
   if (!root) {
     return { nodes: [], edges: [] };
   }
 
-  const rootLayout = measureSubtree(root, expandedIds, activeBranchFilter);
+  const rootLayout = measureSubtree(
+    root,
+    root.id,
+    childrenMap,
+    expandedIds,
+    activeBranchFilter
+  );
   const memberNodes: Node<FamilyNodeData, 'familyMember'>[] = [];
   const edges: Edge[] = [];
-  const visibleGenerations = new Set<number>();
+  const columnXByGen = new Map<number, number>();
+  const baseGen = root.generation_number;
 
-  function assignPositions(subtree: SubtreeLayout, topY: number, depth: number) {
-    const { member, children, height } = subtree;
-    const x = depth * (TREE_NODE_WIDTH + COL_GAP);
-    const y = topY + height / 2 - TREE_NODE_HEIGHT / 2;
+  function placeNode(layout: SubtreeLayout, topY: number) {
+    const { member, children, height } = layout;
+    const x = (member.generation_number - baseGen) * (TREE_NODE_WIDTH + COL_GAP);
+    const y = topY + (height - TREE_NODE_HEIGHT) / 2;
 
-    visibleGenerations.add(member.generationNo);
+    if (!columnXByGen.has(member.generation_number)) {
+      columnXByGen.set(member.generation_number, x);
+    }
 
-    const rawChildren = getVisibleChildren(member, activeBranchFilter);
-    const isRoot = member.id === ROOT_ANCESTOR_ID;
+    const totalChildren = getVisibleChildren(
+      member,
+      root!.id,
+      childrenMap,
+      activeBranchFilter
+    ).length;
+
+    const isInAncestry = ancestryIds.has(member.id);
+    const isMatched = matchedIds.has(member.id);
     const isDimmed =
-      activeGenFilter !== 'all' && member.generationNo !== activeGenFilter;
+      (activeGenFilter !== 'all' && member.generation_number !== activeGenFilter) ||
+      (matchedIds.size > 0 && !isMatched && !isInAncestry && member.id !== selectedId);
 
     memberNodes.push({
       id: member.id,
@@ -138,63 +155,60 @@ export function buildTreeGraph(params: {
       position: { x, y },
       data: {
         member,
-        childCount: rawChildren.length,
+        childCount: totalChildren,
         isExpanded: expandedIds.has(member.id),
         isSelected: selectedId === member.id,
-        isInAncestry: ancestryIds.has(member.id),
-        isMatched: matchedIds.has(member.id),
+        isInAncestry,
+        isMatched,
         isDimmed,
-        isRoot,
+        isRoot: member.id === root!.id,
         onToggleExpand,
         onOpenProfile,
       },
-      draggable: false,
-      selectable: true,
     });
 
-    if (children.length === 0) return;
+    if (children.length > 0) {
+      const childrenTotalHeight =
+        children.reduce((sum, child) => sum + child.height, 0) +
+        V_GAP * (children.length - 1);
+      let cursorY = topY + (height - childrenTotalHeight) / 2;
 
-    const childrenTotalHeight =
-      children.reduce((sum, c) => sum + c.height, 0) + V_GAP * (children.length - 1);
-    let childTopY = topY + (height - childrenTotalHeight) / 2;
+      for (const child of children) {
+        const isHighlightedEdge =
+          ancestryIds.has(member.id) && ancestryIds.has(child.member.id);
 
-    for (const child of children) {
-      const childInAncestry =
-        ancestryIds.has(member.id) && ancestryIds.has(child.member.id);
+        edges.push({
+          id: `${member.id}->${child.member.id}`,
+          source: member.id,
+          target: child.member.id,
+          type: 'smoothstep',
+          animated: false,
+          style: {
+            stroke: isHighlightedEdge ? '#B28B50' : '#D2C9B8',
+            strokeWidth: isHighlightedEdge ? 2.2 : 1.35,
+          },
+        });
 
-      edges.push({
-        id: `${member.id}->${child.member.id}`,
-        source: member.id,
-        target: child.member.id,
-        type: 'smoothstep',
-        style: {
-          stroke: childInAncestry ? '#B28B50' : '#D5CEC0',
-          strokeWidth: childInAncestry ? 2.2 : 1.5,
-        },
-      });
-
-      assignPositions(child, childTopY, depth + 1);
-      childTopY += child.height + V_GAP;
+        placeNode(child, cursorY);
+        cursorY += child.height + V_GAP;
+      }
     }
   }
 
-  assignPositions(rootLayout, 0, 0);
+  placeNode(rootLayout, 0);
 
   const headerNodes: Node<GenerationHeaderData, 'generationHeader'>[] = Array.from(
-    visibleGenerations
+    columnXByGen.entries()
   )
-    .sort((a, b) => a - b)
-    .map((genNo) => ({
-      id: `gen-header-${genNo}`,
+    .sort((a, b) => a[0] - b[0])
+    .map(([gen, x]) => ({
+      id: `gen-header-${gen}`,
       type: 'generationHeader',
-      position: {
-        x: (genNo - root.generationNo) * (TREE_NODE_WIDTH + COL_GAP),
-        y: HEADER_Y,
-      },
-      data: { generationNo: genNo },
-      draggable: false,
+      position: { x, y: HEADER_Y },
       selectable: false,
+      draggable: false,
       focusable: false,
+      data: { generationNo: gen },
     }));
 
   return {

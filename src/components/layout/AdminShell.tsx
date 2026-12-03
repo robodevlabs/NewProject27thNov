@@ -10,6 +10,7 @@ import {
   ClipboardList,
   Settings,
   LogOut,
+  UserPlus,
 } from 'lucide-react';
 import { ADMIN_ROUTES, PUBLIC_ROUTES } from '@/constants/routes';
 import { useLanguage } from '@/hooks/use-language';
@@ -46,6 +47,7 @@ export function AdminShell({ currentPath, children }: AdminShellProps) {
     { label: t.admin.nav.overview, href: ADMIN_ROUTES.overview, icon: LayoutDashboard },
     { label: t.admin.nav.submissions, href: ADMIN_ROUTES.submissions, icon: FileCheck2 },
     { label: t.admin.nav.members, href: ADMIN_ROUTES.members, icon: Users },
+    { label: t.admin.nav.addMember, href: ADMIN_ROUTES.memberNew, icon: UserPlus },
     { label: t.admin.nav.familyTree, href: ADMIN_ROUTES.familyTree, icon: GitFork },
     { label: t.admin.nav.activity, href: ADMIN_ROUTES.activity, icon: ClipboardList },
     { label: t.admin.nav.settings, href: ADMIN_ROUTES.settings, icon: Settings },

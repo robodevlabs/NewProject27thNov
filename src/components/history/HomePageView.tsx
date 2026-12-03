@@ -6,7 +6,8 @@ import { ArchivalLineageHero } from '@/components/home/ArchivalLineageHero';
 import { FoundingAncestorSection } from '@/components/home/FoundingAncestorSection';
 import { AncestralBranchesDirectory } from '@/components/home/AncestralBranchesDirectory';
 import { GenerationsContinuitySection } from '@/components/home/GenerationsContinuitySection';
-import { DescendantStorySection } from '@/components/home/DescendantStorySection';
+import { FamilyTreeExplorer } from '@/components/family-tree/FamilyTreeExplorer';
+import { ContributePageView } from '@/components/registration/ContributePageView';
 
 const BRANCH_INDICES = [1, 2, 3, 4, 5, 6] as const;
 
@@ -79,7 +80,22 @@ export function HomePageView() {
 
       <GenerationsContinuitySection allPersons={persons} />
 
-      <DescendantStorySection />
+      {/* Embedded Family Tree Chart */}
+      <section
+        id="family-tree-chart"
+        className="border-b border-brand-border bg-brand-surface"
+      >
+        <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8">
+          <FamilyTreeExplorer embedded personsOverride={persons} />
+        </div>
+      </section>
+
+      {/* Elder-Friendly Direct Registration Form Immediately Below Family Tree */}
+      <section id="register-family" className="bg-brand-bg">
+        <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-16 lg:px-8">
+          <ContributePageView embedded personsOverride={persons} />
+        </div>
+      </section>
     </div>
   );
 }

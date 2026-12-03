@@ -1,8 +1,12 @@
 import * as React from 'react';
 import { Handle, Position, type Node, type NodeProps } from '@xyflow/react';
 import { Minus, Plus } from 'lucide-react';
-import { getMemberDisplayName, getMemberInitials } from '@/data/demo-family';
 import { formatLocaleNumber, useLanguage } from '@/hooks/use-language';
+import {
+  getApprovedPhotoSrc,
+  getPersonInitials,
+  getPublicDisplayName,
+} from '@/lib/genealogy/person-helpers';
 import { cn } from '@/lib/utils/cn';
 import type { FamilyNodeData } from './tree-layout';
 
@@ -25,9 +29,9 @@ export const FamilyMemberNode = React.memo(function FamilyMemberNode({
     onOpenProfile,
   } = data;
 
-  const displayName = getMemberDisplayName(member, language);
-  const initials = getMemberInitials(member.fullName);
-  const photoSrc = member.photo ?? '/images/oldman.png';
+  const displayName = getPublicDisplayName(member, language);
+  const initials = getPersonInitials(displayName);
+  const photoSrc = getApprovedPhotoSrc(member);
 
   return (
     <div
@@ -63,7 +67,7 @@ export const FamilyMemberNode = React.memo(function FamilyMemberNode({
         className="!h-1.5 !w-1.5 !border-0 !bg-transparent"
       />
 
-      {/* Fixed-Aspect Portrait Photograph */}
+      {/* Fixed-Aspect Portrait Photograph or Neutral Typographic Initials */}
       <div className="relative h-[164px] w-full shrink-0 overflow-hidden rounded-t-[7px] bg-brand-bg">
         {photoSrc ? (
           <img
@@ -73,8 +77,10 @@ export const FamilyMemberNode = React.memo(function FamilyMemberNode({
             className="h-full w-full object-cover object-top transition-transform duration-300 group-hover:scale-[1.03]"
           />
         ) : (
-          <div className="flex h-full w-full items-center justify-center text-xl font-semibold text-brand-primary">
-            {initials}
+          <div className="flex h-full w-full flex-col items-center justify-center bg-brand-bg text-brand-primary">
+            <span className="font-editorial text-3xl font-semibold tracking-tight">
+              {initials}
+            </span>
           </div>
         )}
       </div>
@@ -104,7 +110,7 @@ export const FamilyMemberNode = React.memo(function FamilyMemberNode({
             isRoot ? 'text-brand-accent' : 'text-brand-muted'
           )}
         >
-          {t.tree.generationPrefix} {formatLocaleNumber(member.generationNo, language)}
+          {t.tree.generationPrefix} {formatLocaleNumber(member.generation_number, language)}
         </p>
       </div>
 

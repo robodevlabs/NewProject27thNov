@@ -66,9 +66,17 @@ export function AdminMembersView({ currentPath }: AdminMembersViewProps) {
   return (
     <AdminShell currentPath={currentPath}>
       <div className="space-y-6">
-        <header>
-          <h1 className="text-2xl font-bold text-brand-primary">{t.admin.members.title}</h1>
-          <p className="mt-1 text-sm text-brand-muted">{t.admin.members.subtitle}</p>
+        <header className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h1 className="text-2xl font-bold text-brand-primary">{t.admin.members.title}</h1>
+            <p className="mt-1 text-sm text-brand-muted">{t.admin.members.subtitle}</p>
+          </div>
+          <a
+            href={ADMIN_ROUTES.memberNew}
+            className="inline-flex h-10 items-center gap-2 rounded-md bg-brand-primary px-4 text-xs font-semibold text-brand-surface hover:bg-brand-primary/90"
+          >
+            + {t.admin.nav.addMember}
+          </a>
         </header>
 
         <div className="flex flex-col gap-3 sm:flex-row">

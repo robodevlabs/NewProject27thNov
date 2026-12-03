@@ -1,11 +1,28 @@
+import * as React from 'react';
 import { ArrowRight, Image as ImageIcon } from 'lucide-react';
 import { PUBLIC_ROUTES } from '@/constants/routes';
-import { DEMO_FAMILY_MEMBERS, getMemberDisplayName } from '@/data/demo-family';
 import { formatLocaleNumber, useLanguage } from '@/hooks/use-language';
+import { listApprovedPersons } from '@/services/persons.service';
+import { getPublicDisplayName } from '@/lib/genealogy/person-helpers';
+import type { PublicPerson } from '@/types/genealogy';
 
 export function HistoryPageView() {
   const { language, t } = useLanguage();
-  const sixChildren = DEMO_FAMILY_MEMBERS.filter((m) => m.generationNo === 20);
+  const [sixChildren, setSixChildren] = React.useState<PublicPerson[]>([]);
+
+  React.useEffect(() => {
+    listApprovedPersons()
+      .then((list) => {
+        setSixChildren(
+          list
+            .filter((p) => p.generation_number === 20)
+            .sort((a, b) => (a.branch_index ?? 99) - (b.branch_index ?? 99))
+        );
+      })
+      .catch(() => {
+        setSixChildren([]);
+      });
+  }, []);
 
   return (
     <article className="mx-auto max-w-4xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
@@ -62,59 +79,56 @@ export function HistoryPageView() {
         </div>
       </section>
 
-      {/* Six Children (Generation 20) */}
+      {/* Six Children / Branches */}
       <section className="mt-12">
         <h2 className="text-2xl font-semibold text-brand-primary">
           {t.history.sixChildrenTitle}
         </h2>
         <p className="mt-2 text-sm text-brand-muted">{t.history.sixChildrenSubtitle}</p>
 
-        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {sixChildren.map((child, idx) => (
-            <div
-              key={child.id}
-              className="flex flex-col justify-between rounded-lg border border-brand-border bg-brand-surface p-5"
-            >
-              <div>
-                <div className="flex items-center justify-between text-xs">
-                  <span className="font-medium text-brand-accent">
-                    {t.tree.branchPrefix} {formatLocaleNumber(idx + 1, language)}
-                  </span>
-                  <span className="text-brand-muted">{child.bangshaNumber}</span>
-                </div>
-                <h3 className="mt-2 text-base font-semibold text-brand-primary">
-                  {getMemberDisplayName(child, language)}
-                </h3>
-              </div>
-
+        {sixChildren.length === 0 ? (
+          <div className="mt-6 rounded-lg border border-brand-border bg-brand-surface p-6 text-sm text-brand-muted">
+            {t.home.branchesEmptyNotice}
+          </div>
+        ) : (
+          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {sixChildren.map((child, idx) => (
               <a
-                href={PUBLIC_ROUTES.familyMember(child.id)}
-                className="mt-4 inline-flex items-center gap-1 text-xs font-medium text-brand-primary hover:text-brand-accent"
+                key={child.id}
+                href={`${PUBLIC_ROUTES.familyTree}?branch=${child.branch_index ?? idx + 1}`}
+                className="group rounded-lg border border-brand-border bg-brand-surface p-5 transition-colors hover:border-brand-accent"
               >
-                {t.tree.viewProfile}
-                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                <span className="text-xs font-medium text-brand-accent">
+                  {t.tree.branchPrefix}{' '}
+                  {formatLocaleNumber(child.branch_index ?? idx + 1, language)}
+                </span>
+                <h3 className="mt-2 text-base font-semibold text-brand-primary group-hover:text-brand-accent">
+                  {getPublicDisplayName(child, language)}
+                </h3>
+                <span className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-brand-muted group-hover:text-brand-primary">
+                  {t.home.branchCardCta}
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </span>
               </a>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        )}
       </section>
 
       {/* Archival Timeline */}
       <section className="mt-12 rounded-lg border border-brand-border bg-brand-surface p-6 sm:p-8">
-        <h2 className="text-xl font-semibold text-brand-primary">
-          {t.history.timelineTitle}
-        </h2>
-        <ol className="mt-6 space-y-6 border-l border-brand-border pl-6">
-          {(t.history.timelineItems as readonly { era: string; title: string; detail: string }[]).map((item) => (
+        <h2 className="text-xl font-semibold text-brand-primary">{t.history.timelineTitle}</h2>
+        <ol className="mt-6 space-y-5 border-l border-brand-border pl-5">
+          {t.history.timelineItems.map((item) => (
             <li key={item.era} className="relative">
               <span
                 aria-hidden="true"
-                className="absolute -left-[29px] top-1.5 h-2.5 w-2.5 rounded-full border-2 border-brand-surface bg-brand-accent"
+                className="absolute -left-[25px] top-1.5 h-2.5 w-2.5 rounded-full border-2 border-brand-accent bg-brand-surface"
               />
-              <p className="text-xs font-medium uppercase tracking-wider text-brand-accent">
+              <p className="text-xs font-semibold uppercase tracking-wider text-brand-accent">
                 {item.era}
               </p>
-              <h3 className="mt-1 text-base font-semibold text-brand-primary">{item.title}</h3>
+              <h3 className="mt-0.5 text-base font-semibold text-brand-primary">{item.title}</h3>
               <p className="mt-1 text-sm text-brand-muted">{item.detail}</p>
             </li>
           ))}

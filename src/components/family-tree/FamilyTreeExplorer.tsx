@@ -8,33 +8,45 @@ import {
 } from 'lucide-react';
 import { PUBLIC_ROUTES } from '@/constants/routes';
 import {
-  DEMO_FAMILY_MEMBERS,
-  getDemoAncestryPath,
-  getDemoMemberById,
-  getMemberBranchIndex,
-  getMemberDisplayName,
-  ROOT_ANCESTOR_ID,
-} from '@/data/demo-family';
-import {
   formatGenerationHeader,
   formatLocaleNumber,
   useLanguage,
 } from '@/hooks/use-language';
 import { LanguageSwitch } from '@/components/navigation/LanguageSwitch';
+import { listApprovedPersons } from '@/services/persons.service';
+import {
+  buildAncestryPath,
+  buildChildrenMap,
+  buildPersonMap,
+  findRootPerson,
+  getPersonBranchIndex,
+  getPublicDisplayName,
+} from '@/lib/genealogy/person-helpers';
+import type { PublicPerson } from '@/types/genealogy';
 import { DesktopFlowCanvas } from './DesktopFlowCanvas';
 import { MobileVerticalTree } from './MobileVerticalTree';
 import { buildTreeGraph } from './tree-layout';
+import { cn } from '@/lib/utils/cn';
 
-const GENERATIONS = [19, 20, 21, 22, 23, 24, 25, 26] as const;
 const BRANCHES = [1, 2, 3, 4, 5, 6] as const;
 
-export function FamilyTreeExplorer() {
+interface FamilyTreeExplorerProps {
+  embedded?: boolean;
+  personsOverride?: PublicPerson[];
+}
+
+export function FamilyTreeExplorer({
+  embedded = false,
+  personsOverride,
+}: FamilyTreeExplorerProps) {
   const { language, t } = useLanguage();
 
-  const [selectedId, setSelectedId] = React.useState<string | null>(ROOT_ANCESTOR_ID);
-  const [expandedIds, setExpandedIds] = React.useState<Set<string>>(
-    () => new Set([ROOT_ANCESTOR_ID])
-  );
+  const [persons, setPersons] = React.useState<PublicPerson[]>(personsOverride ?? []);
+  const [loading, setLoading] = React.useState(personsOverride === undefined);
+  const [loadError, setLoadError] = React.useState(false);
+
+  const [selectedId, setSelectedId] = React.useState<string | null>(null);
+  const [expandedIds, setExpandedIds] = React.useState<Set<string>>(() => new Set());
   const [searchQuery, setSearchQuery] = React.useState('');
   const [activeGenFilter, setActiveGenFilter] = React.useState<number | 'all'>('all');
   const [activeBranchFilter, setActiveBranchFilter] = React.useState<number | 'all'>('all');
@@ -42,31 +54,75 @@ export function FamilyTreeExplorer() {
   const [focusTrigger, setFocusTrigger] = React.useState(0);
   const [fitTrigger, setFitTrigger] = React.useState(0);
 
-  // Restore ?branch= or ?focus= navigation context on mount
   React.useEffect(() => {
+    if (personsOverride !== undefined) {
+      setPersons(personsOverride);
+      setLoading(false);
+      return;
+    }
+    let mounted = true;
+    setLoading(true);
+    setLoadError(false);
+    listApprovedPersons()
+      .then((list) => {
+        if (!mounted) return;
+        setPersons(list);
+        setLoading(false);
+      })
+      .catch(() => {
+        if (!mounted) return;
+        setLoadError(true);
+        setLoading(false);
+      });
+    return () => {
+      mounted = false;
+    };
+  }, [personsOverride]);
+
+  const personMap = React.useMemo(() => buildPersonMap(persons), [persons]);
+  const childrenMap = React.useMemo(() => buildChildrenMap(persons), [persons]);
+  const rootPerson = React.useMemo(() => findRootPerson(persons), [persons]);
+
+  const availableGenerations = React.useMemo(() => {
+    const gens = Array.from(new Set(persons.map((p) => p.generation_number)));
+    gens.sort((a, b) => a - b);
+    return gens;
+  }, [persons]);
+
+  // Initialize root & ?branch= / ?focus= navigation context once persons load
+  React.useEffect(() => {
+    if (!rootPerson) return;
+
     const params = new URLSearchParams(window.location.search);
     const branchParam = Number(params.get('branch'));
     const focusParam = params.get('focus');
 
-    if (branchParam >= 1 && branchParam <= 6) {
-      setActiveBranchFilter(branchParam);
-      const branchMember = DEMO_FAMILY_MEMBERS.find(
-        (m) => m.generationNo === 20 && m.branchIndex === branchParam
-      );
-      if (branchMember) {
-        setSelectedId(branchMember.id);
-        setExpandedIds(new Set([ROOT_ANCESTOR_ID, branchMember.id]));
-        setFocusNodeId(branchMember.id);
-      }
-    }
-
-    if (focusParam && getDemoMemberById(focusParam)) {
-      const path = getDemoAncestryPath(focusParam);
+    if (focusParam && personMap.has(focusParam)) {
+      const path = buildAncestryPath(focusParam, personMap);
       setSelectedId(focusParam);
       setExpandedIds(new Set(path.map((n) => n.id)));
       setFocusNodeId(focusParam);
+      setFocusTrigger((c) => c + 1);
+      return;
     }
-  }, []);
+
+    if (branchParam >= 1 && branchParam <= 6) {
+      setActiveBranchFilter(branchParam);
+      const branchMember = persons.find(
+        (m) => m.generation_number === 20 && m.branch_index === branchParam
+      );
+      if (branchMember) {
+        setSelectedId(branchMember.id);
+        setExpandedIds(new Set([rootPerson.id, branchMember.id]));
+        setFocusNodeId(branchMember.id);
+        setFocusTrigger((c) => c + 1);
+        return;
+      }
+    }
+
+    setSelectedId((prev) => prev ?? rootPerson.id);
+    setExpandedIds((prev) => (prev.size === 0 ? new Set([rootPerson.id]) : prev));
+  }, [rootPerson, personMap, persons]);
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
 
@@ -79,33 +135,33 @@ export function FamilyTreeExplorer() {
       return [];
     }
 
-    return DEMO_FAMILY_MEMBERS.filter((member) => {
-      if (hasGen && member.generationNo !== activeGenFilter) return false;
+    return persons.filter((member) => {
+      if (hasGen && member.generation_number !== activeGenFilter) return false;
       if (hasBranch) {
-        const branchIdx = getMemberBranchIndex(member.id);
-        if (member.id !== ROOT_ANCESTOR_ID && branchIdx !== activeBranchFilter) {
+        const branchIdx = getPersonBranchIndex(member.id, personMap);
+        if (member.id !== rootPerson?.id && branchIdx !== activeBranchFilter) {
           return false;
         }
       }
       if (hasSearch) {
-        const matchesEn = member.fullName.toLowerCase().includes(normalizedQuery);
-        const matchesNe = member.fullNameNe?.toLowerCase().includes(normalizedQuery) ?? false;
+        const matchesEn = member.full_name.toLowerCase().includes(normalizedQuery);
+        const matchesNe = member.full_name_ne?.toLowerCase().includes(normalizedQuery) ?? false;
         return matchesEn || matchesNe;
       }
       return true;
     });
-  }, [normalizedQuery, activeGenFilter, activeBranchFilter]);
+  }, [persons, personMap, rootPerson, normalizedQuery, activeGenFilter, activeBranchFilter]);
 
   const matchedIds = React.useMemo(
     () => new Set(filteredMatches.map((m) => m.id)),
     [filteredMatches]
   );
 
-  const selectedMember = selectedId ? getDemoMemberById(selectedId) ?? null : null;
+  const selectedMember = selectedId ? personMap.get(selectedId) ?? null : null;
 
   const ancestryPath = React.useMemo(
-    () => (selectedId ? getDemoAncestryPath(selectedId) : []),
-    [selectedId]
+    () => (selectedId ? buildAncestryPath(selectedId, personMap) : []),
+    [selectedId, personMap]
   );
 
   const ancestryIds = React.useMemo(
@@ -113,38 +169,44 @@ export function FamilyTreeExplorer() {
     [ancestryPath]
   );
 
-  const handleToggleExpand = React.useCallback((id: string) => {
-    setSelectedId(id);
-    setExpandedIds((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) {
-        next.delete(id);
-      } else {
-        const path = getDemoAncestryPath(id);
+  const handleToggleExpand = React.useCallback(
+    (id: string) => {
+      setSelectedId(id);
+      setExpandedIds((prev) => {
+        const next = new Set(prev);
+        if (next.has(id)) {
+          next.delete(id);
+        } else {
+          const path = buildAncestryPath(id, personMap);
+          for (const ancestor of path) {
+            next.add(ancestor.id);
+          }
+          next.add(id);
+        }
+        return next;
+      });
+      setFocusNodeId(id);
+      setFocusTrigger((c) => c + 1);
+    },
+    [personMap]
+  );
+
+  const handleFocusMember = React.useCallback(
+    (id: string) => {
+      setSelectedId(id);
+      const path = buildAncestryPath(id, personMap);
+      setExpandedIds((prev) => {
+        const next = new Set(prev);
         for (const ancestor of path) {
           next.add(ancestor.id);
         }
-        next.add(id);
-      }
-      return next;
-    });
-    setFocusNodeId(id);
-    setFocusTrigger((c) => c + 1);
-  }, []);
-
-  const handleFocusMember = React.useCallback((id: string) => {
-    setSelectedId(id);
-    const path = getDemoAncestryPath(id);
-    setExpandedIds((prev) => {
-      const next = new Set(prev);
-      for (const ancestor of path) {
-        next.add(ancestor.id);
-      }
-      return next;
-    });
-    setFocusNodeId(id);
-    setFocusTrigger((c) => c + 1);
-  }, []);
+        return next;
+      });
+      setFocusNodeId(id);
+      setFocusTrigger((c) => c + 1);
+    },
+    [personMap]
+  );
 
   const handleOpenProfile = React.useCallback((id: string) => {
     window.location.href = PUBLIC_ROUTES.familyMember(id);
@@ -154,11 +216,13 @@ export function FamilyTreeExplorer() {
     setActiveBranchFilter('all');
     setActiveGenFilter('all');
     setSearchQuery('');
-    setSelectedId(ROOT_ANCESTOR_ID);
-    setExpandedIds(new Set([ROOT_ANCESTOR_ID]));
+    if (rootPerson) {
+      setSelectedId(rootPerson.id);
+      setExpandedIds(new Set([rootPerson.id]));
+    }
     setFocusNodeId(null);
     setFitTrigger((c) => c + 1);
-  }, []);
+  }, [rootPerson]);
 
   const handleBranchChange = (val: string) => {
     const nextBranch = val === 'all' ? 'all' : Number(val);
@@ -168,12 +232,12 @@ export function FamilyTreeExplorer() {
       setFitTrigger((c) => c + 1);
       return;
     }
-    const branchNode = DEMO_FAMILY_MEMBERS.find(
-      (m) => m.generationNo === 20 && m.branchIndex === nextBranch
+    const branchNode = persons.find(
+      (m) => m.generation_number === 20 && m.branch_index === nextBranch
     );
-    if (branchNode) {
+    if (branchNode && rootPerson) {
       setSelectedId(branchNode.id);
-      setExpandedIds(new Set([ROOT_ANCESTOR_ID, branchNode.id]));
+      setExpandedIds(new Set([rootPerson.id, branchNode.id]));
       setFocusNodeId(branchNode.id);
       setFocusTrigger((c) => c + 1);
     }
@@ -182,10 +246,10 @@ export function FamilyTreeExplorer() {
   const handleGenerationChange = (val: string) => {
     const nextGen = val === 'all' ? 'all' : Number(val);
     setActiveGenFilter(nextGen);
-    if (nextGen !== 'all') {
-      const toExpand = new Set<string>([ROOT_ANCESTOR_ID]);
-      for (const member of DEMO_FAMILY_MEMBERS) {
-        if (member.generationNo < nextGen) {
+    if (nextGen !== 'all' && rootPerson) {
+      const toExpand = new Set<string>([rootPerson.id]);
+      for (const member of persons) {
+        if (member.generation_number < nextGen) {
           toExpand.add(member.id);
         }
       }
@@ -198,6 +262,8 @@ export function FamilyTreeExplorer() {
   const { nodes, edges } = React.useMemo(
     () =>
       buildTreeGraph({
+        root: rootPerson,
+        childrenMap,
         expandedIds,
         selectedId,
         ancestryIds,
@@ -208,6 +274,8 @@ export function FamilyTreeExplorer() {
         onOpenProfile: handleOpenProfile,
       }),
     [
+      rootPerson,
+      childrenMap,
       expandedIds,
       selectedId,
       ancestryIds,
@@ -220,36 +288,41 @@ export function FamilyTreeExplorer() {
   );
 
   return (
-    <div className="flex h-screen w-screen flex-col overflow-hidden bg-brand-bg">
-      {/* Minimal Top Control Bar */}
+    <div
+      className={cn(
+        'flex flex-col overflow-hidden bg-brand-bg',
+        embedded ? 'h-[580px] w-full rounded-xl border border-brand-border sm:h-[640px]' : 'h-screen w-screen'
+      )}
+    >
+      {/* Top Control Bar */}
       <header className="z-30 shrink-0 border-b border-brand-border bg-brand-surface">
         <div className="flex flex-wrap items-center justify-between gap-2.5 px-4 py-2.5 sm:px-6">
-          {/* Left: Family Name + Selected Member */}
           <div className="flex min-w-0 items-center gap-3">
-            <a
-              href={PUBLIC_ROUTES.home}
-              className="flex items-center gap-2 text-brand-primary no-underline hover:text-brand-accent"
-            >
-              <GitFork className="h-4 w-4 shrink-0 text-brand-accent" aria-hidden="true" />
-              <span className="truncate text-sm font-semibold tracking-tight sm:text-base">
-                {t.site.name}
-              </span>
-            </a>
+            {!embedded && (
+              <a
+                href={PUBLIC_ROUTES.home}
+                className="flex items-center gap-2 text-brand-primary no-underline hover:text-brand-accent"
+              >
+                <GitFork className="h-4 w-4 shrink-0 text-brand-accent" aria-hidden="true" />
+                <span className="truncate text-sm font-semibold tracking-tight sm:text-base">
+                  {t.site.name}
+                </span>
+              </a>
+            )}
 
             {selectedMember && (
               <div className="hidden items-center gap-1.5 rounded-md border border-brand-border bg-brand-bg px-2.5 py-1 text-xs xl:flex">
                 <span className="text-brand-muted">{t.tree.selectedLabel}:</span>
                 <span className="font-semibold text-brand-primary">
-                  {getMemberDisplayName(selectedMember, language)}
+                  {getPublicDisplayName(selectedMember, language)}
                 </span>
                 <span className="text-[11px] text-brand-muted">
-                  · {formatGenerationHeader(selectedMember.generationNo, language)}
+                  · {formatGenerationHeader(selectedMember.generation_number, language)}
                 </span>
               </div>
             )}
           </div>
 
-          {/* Right: Search, Generation, Branch, Fit, Language */}
           <div className="flex flex-1 flex-wrap items-center justify-end gap-2">
             {/* Search by Name */}
             <div className="relative w-full sm:w-56 md:w-64">
@@ -281,10 +354,10 @@ export function FamilyTreeExplorer() {
                             className="flex w-full items-center justify-between px-3 py-2 text-left text-xs hover:bg-brand-bg"
                           >
                             <span className="font-medium text-brand-primary">
-                              {getMemberDisplayName(match, language)}
+                              {getPublicDisplayName(match, language)}
                             </span>
                             <span className="text-[11px] text-brand-muted">
-                              {formatGenerationHeader(match.generationNo, language)}
+                              {formatGenerationHeader(match.generation_number, language)}
                             </span>
                           </button>
                         </li>
@@ -297,22 +370,22 @@ export function FamilyTreeExplorer() {
               )}
             </div>
 
-            {/* Generation Selector */}
-            <select
-              aria-label={t.tree.allGenerations}
-              value={activeGenFilter}
-              onChange={(e) => handleGenerationChange(e.target.value)}
-              className="h-8 rounded-md border border-brand-border bg-brand-bg px-2.5 text-xs text-brand-text"
-            >
-              <option value="all">{t.tree.allGenerations}</option>
-              {GENERATIONS.map((gen) => (
-                <option key={gen} value={gen}>
-                  {formatGenerationHeader(gen, language)}
-                </option>
-              ))}
-            </select>
+            {availableGenerations.length > 0 && (
+              <select
+                aria-label={t.tree.allGenerations}
+                value={activeGenFilter}
+                onChange={(e) => handleGenerationChange(e.target.value)}
+                className="h-8 rounded-md border border-brand-border bg-brand-bg px-2.5 text-xs text-brand-text"
+              >
+                <option value="all">{t.tree.allGenerations}</option>
+                {availableGenerations.map((gen) => (
+                  <option key={gen} value={gen}>
+                    {formatGenerationHeader(gen, language)}
+                  </option>
+                ))}
+              </select>
+            )}
 
-            {/* Branch Focus Selector */}
             <select
               aria-label={t.tree.allBranches}
               value={activeBranchFilter}
@@ -327,7 +400,6 @@ export function FamilyTreeExplorer() {
               ))}
             </select>
 
-            {/* Reset / Fit to Screen */}
             <button
               type="button"
               onClick={handleReturnToRoot}
@@ -339,72 +411,89 @@ export function FamilyTreeExplorer() {
               <span className="hidden lg:inline">{t.tree.fitToScreen}</span>
             </button>
 
-            <LanguageSwitch />
+            {!embedded && <LanguageSwitch />}
           </div>
         </div>
 
-        {/* Compact Ancestry Breadcrumb Bar */}
-        <div className="flex items-center justify-between gap-3 border-t border-brand-border bg-brand-bg/70 px-4 py-1.5 text-xs sm:px-6">
-          <nav
-            aria-label={t.tree.ancestryBreadcrumb}
-            className="flex min-w-0 items-center gap-1 overflow-x-auto whitespace-nowrap"
-          >
-            <span className="mr-1 shrink-0 font-semibold text-brand-accent">
-              {t.tree.ancestryBreadcrumb}:
-            </span>
-            {ancestryPath.map((node, index) => (
-              <React.Fragment key={node.id}>
-                {index > 0 && (
-                  <ChevronRight className="h-3 w-3 shrink-0 text-brand-muted" aria-hidden="true" />
-                )}
-                <button
-                  type="button"
-                  onClick={() => handleFocusMember(node.id)}
-                  className={
-                    node.id === selectedId
-                      ? 'shrink-0 font-semibold text-brand-primary'
-                      : 'shrink-0 text-brand-muted hover:text-brand-primary hover:underline'
-                  }
-                >
-                  {getMemberDisplayName(node, language)}
-                </button>
-              </React.Fragment>
-            ))}
-          </nav>
-
-          <span className="hidden shrink-0 text-[11px] text-brand-muted md:inline">
-            {t.site.demoNotice}
-          </span>
-        </div>
+        {/* Ancestry Breadcrumb Bar */}
+        {ancestryPath.length > 0 && (
+          <div className="flex items-center justify-between gap-3 border-t border-brand-border bg-brand-bg/70 px-4 py-1.5 text-xs sm:px-6">
+            <nav
+              aria-label={t.tree.ancestryBreadcrumb}
+              className="flex min-w-0 items-center gap-1 overflow-x-auto whitespace-nowrap"
+            >
+              <span className="mr-1 shrink-0 font-semibold text-brand-accent">
+                {t.tree.ancestryBreadcrumb}:
+              </span>
+              {ancestryPath.map((node, index) => (
+                <React.Fragment key={node.id}>
+                  {index > 0 && (
+                    <ChevronRight className="h-3 w-3 shrink-0 text-brand-muted" aria-hidden="true" />
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => handleFocusMember(node.id)}
+                    className={
+                      node.id === selectedId
+                        ? 'shrink-0 font-semibold text-brand-primary'
+                        : 'shrink-0 text-brand-muted hover:text-brand-primary hover:underline'
+                    }
+                  >
+                    {getPublicDisplayName(node, language)}
+                  </button>
+                </React.Fragment>
+              ))}
+            </nav>
+          </div>
+        )}
       </header>
 
       {/* Main Viewport Canvas */}
       <div className="relative flex-1 overflow-hidden">
-        {/* Desktop & Tablet: @xyflow/react Full-Screen Portrait Canvas */}
-        <div className="hidden h-full w-full md:block">
-          <DesktopFlowCanvas
-            nodes={nodes}
-            edges={edges}
-            focusNodeId={focusNodeId}
-            focusTrigger={focusTrigger}
-            fitTrigger={fitTrigger}
-            onReturnToRoot={handleReturnToRoot}
-          />
-        </div>
+        {loading ? (
+          <div className="flex h-full items-center justify-center p-8 text-sm text-brand-muted">
+            {t.admin.loadingData}
+          </div>
+        ) : loadError ? (
+          <div className="flex h-full items-center justify-center p-8 text-center text-sm text-brand-muted">
+            {t.home.branchesLoadError}
+          </div>
+        ) : !rootPerson ? (
+          <div className="flex h-full flex-col items-center justify-center p-8 text-center">
+            <GitFork className="h-8 w-8 text-brand-accent" aria-hidden="true" />
+            <p className="mt-3 max-w-md text-sm text-brand-muted">
+              {t.home.branchesEmptyNotice}
+            </p>
+          </div>
+        ) : (
+          <>
+            <div className="hidden h-full w-full md:block">
+              <DesktopFlowCanvas
+                nodes={nodes}
+                edges={edges}
+                focusNodeId={focusNodeId}
+                focusTrigger={focusTrigger}
+                fitTrigger={fitTrigger}
+                onReturnToRoot={handleReturnToRoot}
+              />
+            </div>
 
-        {/* Mobile: Clean Vertical Expandable Portrait Tree */}
-        <div className="h-full overflow-y-auto px-3.5 py-3 md:hidden">
-          <MobileVerticalTree
-            expandedIds={expandedIds}
-            selectedId={selectedId}
-            matchedIds={matchedIds}
-            activeBranchFilter={activeBranchFilter}
-            activeGenFilter={activeGenFilter}
-            onSelectBranch={handleBranchChange}
-            onToggleExpand={handleToggleExpand}
-            onOpenProfile={handleOpenProfile}
-          />
-        </div>
+            <div className="h-full overflow-y-auto px-3.5 py-3 md:hidden">
+              <MobileVerticalTree
+                root={rootPerson}
+                childrenMap={childrenMap}
+                expandedIds={expandedIds}
+                selectedId={selectedId}
+                matchedIds={matchedIds}
+                activeBranchFilter={activeBranchFilter}
+                activeGenFilter={activeGenFilter}
+                onSelectBranch={handleBranchChange}
+                onToggleExpand={handleToggleExpand}
+                onOpenProfile={handleOpenProfile}
+              />
+            </div>
+          </>
+        )}
       </div>
     </div>
   );

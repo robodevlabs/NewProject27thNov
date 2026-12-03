@@ -1,10 +1,14 @@
 import { ChevronRight } from 'lucide-react';
-import { getDemoAncestryPath, getMemberDisplayName, type FamilyMember } from '@/data/demo-family';
 import { formatGenerationHeader, useLanguage } from '@/hooks/use-language';
+import { buildAncestryPath, getPublicDisplayName } from '@/lib/genealogy/person-helpers';
+import type { PublicPerson } from '@/types/genealogy';
 import type { ApplicantContact, DraftGenerationMember, RegistrationStep } from './types';
 
 interface StepReviewSubmitProps {
-  anchorAncestor: FamilyMember;
+  personMap: Map<string, PublicPerson>;
+  anchorAncestor: PublicPerson | null;
+  fallbackAnchorLabel: string;
+  fallbackAnchorGen: number;
   members: DraftGenerationMember[];
   contact: ApplicantContact;
   submitError: string | null;
@@ -12,14 +16,22 @@ interface StepReviewSubmitProps {
 }
 
 export function StepReviewSubmit({
+  personMap,
   anchorAncestor,
+  fallbackAnchorLabel,
+  fallbackAnchorGen,
   members,
   contact,
   submitError,
   onJumpToStep,
 }: StepReviewSubmitProps) {
   const { language, t } = useLanguage();
-  const ancestryPath = getDemoAncestryPath(anchorAncestor.id);
+  const ancestryPath = anchorAncestor
+    ? buildAncestryPath(anchorAncestor.id, personMap)
+    : [];
+  const anchorLabel = anchorAncestor
+    ? getPublicDisplayName(anchorAncestor, language)
+    : fallbackAnchorLabel;
 
   return (
     <div className="space-y-6">
@@ -27,7 +39,7 @@ export function StepReviewSubmit({
         <h2 className="text-xl font-semibold text-brand-primary sm:text-2xl">
           {t.contribute.step5Title}
         </h2>
-        <p className="mt-1.5 text-sm leading-relaxed text-brand-muted">
+        <p className="mt-2 text-base leading-relaxed text-brand-muted">
           {t.contribute.step5Desc}
         </p>
       </div>
@@ -41,32 +53,41 @@ export function StepReviewSubmit({
           <button
             type="button"
             onClick={() => onJumpToStep(2)}
-            className="text-xs font-medium text-brand-primary underline-offset-4 hover:underline"
+            className="text-sm font-medium text-brand-primary underline-offset-4 hover:underline"
           >
             {t.contribute.editStepBtn}
           </button>
         </div>
 
-        <div className="mt-3 flex flex-wrap items-center gap-1.5 text-sm">
-          {ancestryPath.map((node, index) => (
-            <span key={node.id} className="inline-flex items-center gap-1.5">
-              {index > 0 && (
-                <ChevronRight className="h-3.5 w-3.5 text-brand-muted" aria-hidden="true" />
-              )}
-              <span
-                className={
-                  index === ancestryPath.length - 1
-                    ? 'font-semibold text-brand-primary'
-                    : 'text-brand-text'
-                }
-              >
-                {getMemberDisplayName(node, language)}{' '}
-                <span className="text-xs font-normal text-brand-muted">
-                  ({formatGenerationHeader(node.generationNo, language)})
+        <div className="mt-3 flex flex-wrap items-center gap-1.5 text-base">
+          {ancestryPath.length > 0 ? (
+            ancestryPath.map((node, index) => (
+              <span key={node.id} className="inline-flex items-center gap-1.5">
+                {index > 0 && (
+                  <ChevronRight className="h-4 w-4 text-brand-muted" aria-hidden="true" />
+                )}
+                <span
+                  className={
+                    index === ancestryPath.length - 1
+                      ? 'font-semibold text-brand-primary'
+                      : 'text-brand-text'
+                  }
+                >
+                  {getPublicDisplayName(node, language)}{' '}
+                  <span className="text-xs font-normal text-brand-muted">
+                    ({formatGenerationHeader(node.generation_number, language)})
+                  </span>
                 </span>
               </span>
+            ))
+          ) : (
+            <span className="font-semibold text-brand-primary">
+              {anchorLabel}{' '}
+              <span className="text-xs font-normal text-brand-muted">
+                ({formatGenerationHeader(fallbackAnchorGen, language)})
+              </span>
             </span>
-          ))}
+          )}
         </div>
       </section>
 
@@ -79,7 +100,7 @@ export function StepReviewSubmit({
           <button
             type="button"
             onClick={() => onJumpToStep(4)}
-            className="text-xs font-medium text-brand-primary underline-offset-4 hover:underline"
+            className="text-sm font-medium text-brand-primary underline-offset-4 hover:underline"
           >
             {t.contribute.editStepBtn}
           </button>
@@ -90,36 +111,37 @@ export function StepReviewSubmit({
             const isApplicant = index === members.length - 1;
             const prev = index > 0 ? members[index - 1] : null;
             const parentName =
-              index === 0
-                ? getMemberDisplayName(anchorAncestor, language)
-                : prev?.fullName.trim() || '';
+              index === 0 ? anchorLabel : prev?.fullName.trim() || '';
 
             return (
-              <li key={member.clientId} className="flex flex-wrap items-center justify-between gap-2 py-3 first:pt-0 last:pb-0">
+              <li
+                key={member.clientId}
+                className="flex flex-wrap items-center justify-between gap-2 py-3.5 first:pt-0 last:pb-0"
+              >
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-sm font-semibold text-brand-primary">
+                    <span className="text-base font-semibold text-brand-primary">
                       {member.fullName.trim()}
                     </span>
                     {member.fullNameNe.trim() && (
-                      <span className="text-sm text-brand-muted">
+                      <span className="text-base text-brand-muted">
                         ({member.fullNameNe.trim()})
                       </span>
                     )}
                     {isApplicant && (
-                      <span className="rounded-sm border border-brand-accent/40 bg-brand-accent/10 px-2 py-0.5 text-[11px] font-semibold text-brand-primary">
+                      <span className="rounded-sm border border-brand-accent/40 bg-brand-accent/10 px-2 py-0.5 text-xs font-semibold text-brand-primary">
                         {t.contribute.applicantBadge}
                       </span>
                     )}
                   </div>
-                  <p className="mt-0.5 text-xs text-brand-muted">
+                  <p className="mt-0.5 text-sm text-brand-muted">
                     {formatGenerationHeader(member.generationNo, language)} ·{' '}
                     {t.contribute.childOfPrefix} {parentName}
                     {member.birthDate.trim() ? ` · ${member.birthDate.trim()}` : ''}
                   </p>
                 </div>
 
-                <span className="text-xs text-brand-muted">
+                <span className="text-sm text-brand-muted">
                   {t.contribute.livingOptions[member.livingStatus]}
                 </span>
               </li>
@@ -137,14 +159,19 @@ export function StepReviewSubmit({
           <button
             type="button"
             onClick={() => onJumpToStep(4)}
-            className="text-xs font-medium text-brand-primary underline-offset-4 hover:underline"
+            className="text-sm font-medium text-brand-primary underline-offset-4 hover:underline"
           >
             {t.contribute.editStepBtn}
           </button>
         </div>
-        <div className="mt-2.5 flex flex-wrap gap-x-6 gap-y-1 text-sm text-brand-text">
-          <span>{contact.email.trim()}</span>
-          {contact.phone.trim() && <span className="text-brand-muted">{contact.phone.trim()}</span>}
+        <div className="mt-2.5 flex flex-wrap gap-x-6 gap-y-1 text-base text-brand-text">
+          <span className="font-medium">{contact.phone.trim()}</span>
+          {contact.email.trim() && (
+            <span className="text-brand-muted">{contact.email.trim()}</span>
+          )}
+          {contact.address.trim() && (
+            <span className="text-brand-muted">{contact.address.trim()}</span>
+          )}
         </div>
       </section>
 

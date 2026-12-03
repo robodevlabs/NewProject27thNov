@@ -11,14 +11,17 @@ export async function createSubmission(input: SubmissionCreateInput): Promise<Su
   const submissionId = crypto.randomUUID();
   const now = new Date().toISOString();
 
+  const normalizedEmail = parsed.submitterEmail?.trim() || null;
+  const normalizedPhone = parsed.submitterPhone.trim();
+
   // Insert without .select() so anonymous submitters do not require SELECT access on submissions.
   const { error: submissionError } = await supabase.from('submissions').insert({
     id: submissionId,
     submitter_name: parsed.submitterName,
     submitter_name_ne: parsed.submitterNameNe ?? null,
-    submitter_email: parsed.submitterEmail,
-    submitter_phone: parsed.submitterPhone ?? null,
-    submitter_address: parsed.submitterAddress ?? null,
+    submitter_email: normalizedEmail,
+    submitter_phone: normalizedPhone,
+    submitter_address: parsed.submitterAddress?.trim() || null,
     target_parent_person_id: parsed.targetParentPersonId,
     selected_branch_index: parsed.selectedBranchIndex ?? null,
     selected_gen21_person_id: parsed.selectedGen21PersonId ?? null,
@@ -50,8 +53,8 @@ export async function createSubmission(input: SubmissionCreateInput): Promise<Su
     notes: member.notes ?? null,
     pending_photo_path: member.pendingPhotoPath ?? null,
     supporting_document_path: member.supportingDocumentPath ?? null,
-    contact_email: member.contactEmail ?? null,
-    contact_phone: member.contactPhone ?? null,
+    contact_email: member.contactEmail?.trim() || null,
+    contact_phone: member.contactPhone?.trim() || null,
   }));
 
   const { error: membersError } = await supabase
@@ -66,9 +69,9 @@ export async function createSubmission(input: SubmissionCreateInput): Promise<Su
     id: submissionId,
     submitter_name: parsed.submitterName,
     submitter_name_ne: parsed.submitterNameNe ?? null,
-    submitter_email: parsed.submitterEmail,
-    submitter_phone: parsed.submitterPhone ?? null,
-    submitter_address: parsed.submitterAddress ?? null,
+    submitter_email: normalizedEmail,
+    submitter_phone: normalizedPhone,
+    submitter_address: parsed.submitterAddress?.trim() || null,
     target_parent_person_id: parsed.targetParentPersonId,
     selected_branch_index: parsed.selectedBranchIndex ?? null,
     selected_gen21_person_id: parsed.selectedGen21PersonId ?? null,

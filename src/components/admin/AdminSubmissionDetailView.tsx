@@ -111,7 +111,7 @@ export function AdminSubmissionDetailView({ currentPath }: AdminSubmissionDetail
       setApplicantDraft({
         submitter_name: res.submitter_name,
         submitter_name_ne: res.submitter_name_ne ?? '',
-        submitter_email: res.submitter_email,
+        submitter_email: res.submitter_email ?? '',
         submitter_phone: res.submitter_phone ?? '',
         submitter_address: res.submitter_address ?? '',
       });
@@ -240,8 +240,8 @@ export function AdminSubmissionDetailView({ currentPath }: AdminSubmissionDetail
     const parentRef = m.parent_submission_member_id
       ? `member:${m.parent_submission_member_id}`
       : m.parent_person_id
-      ? `person:${m.parent_person_id}`
-      : '';
+        ? `person:${m.parent_person_id}`
+        : '';
     setMemberDraft({
       full_name: m.full_name,
       full_name_ne: m.full_name_ne ?? '',
@@ -302,8 +302,8 @@ export function AdminSubmissionDetailView({ currentPath }: AdminSubmissionDetail
         memberDraft.is_living === 'true'
           ? true
           : memberDraft.is_living === 'false'
-          ? false
-          : null,
+            ? false
+            : null,
       parent_person_id,
       parent_submission_member_id,
       pending_photo_path: memberDraft.pending_photo_path.trim() || null,
@@ -400,11 +400,11 @@ export function AdminSubmissionDetailView({ currentPath }: AdminSubmissionDetail
               className={cn(
                 'inline-flex rounded-sm border px-3 py-1 text-xs font-semibold',
                 detail.status === 'approved' &&
-                  'border-brand-primary/25 bg-brand-primary/10 text-brand-primary',
+                'border-brand-primary/25 bg-brand-primary/10 text-brand-primary',
                 detail.status === 'rejected' && 'border-red-200 bg-red-50 text-red-700',
                 detail.status !== 'approved' &&
-                  detail.status !== 'rejected' &&
-                  'border-brand-accent/40 bg-brand-accent/15 text-brand-primary'
+                detail.status !== 'rejected' &&
+                'border-brand-accent/40 bg-brand-accent/15 text-brand-primary'
               )}
             >
               {(t.admin.statusLabels as Record<string, string>)[detail.status] ?? detail.status}
@@ -500,7 +500,6 @@ export function AdminSubmissionDetailView({ currentPath }: AdminSubmissionDetail
                         </label>
                         <input
                           type="email"
-                          required
                           value={applicantDraft.submitter_email}
                           onChange={(e) =>
                             setApplicantDraft((s) => ({ ...s, submitter_email: e.target.value }))
@@ -783,8 +782,8 @@ export function AdminSubmissionDetailView({ currentPath }: AdminSubmissionDetail
                   const parentLabel = m.parent_submission_member_id
                     ? orderedMembers.find((x) => x.id === m.parent_submission_member_id)?.full_name
                     : m.parent_person_id && detail.parent_person?.id === m.parent_person_id
-                    ? detail.parent_person.full_name
-                    : null;
+                      ? detail.parent_person.full_name
+                      : null;
 
                   return (
                     <div
@@ -903,9 +902,9 @@ export function AdminSubmissionDetailView({ currentPath }: AdminSubmissionDetail
                                   setMemberDraft((s) =>
                                     s
                                       ? {
-                                          ...s,
-                                          is_living: e.target.value as 'true' | 'false' | 'unknown',
-                                        }
+                                        ...s,
+                                        is_living: e.target.value as 'true' | 'false' | 'unknown',
+                                      }
                                       : s
                                   )
                                 }
@@ -1180,8 +1179,8 @@ export function AdminSubmissionDetailView({ currentPath }: AdminSubmissionDetail
                 {submittingAction
                   ? '…'
                   : modalMode === 'approve'
-                  ? d.approveModal.confirmBtn
-                  : d.rejectModal.submitBtn}
+                    ? d.approveModal.confirmBtn
+                    : d.rejectModal.submitBtn}
               </button>
             </div>
           </form>

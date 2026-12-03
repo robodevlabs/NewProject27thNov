@@ -1,0 +1,8 @@
+---
+import AdminLayout from '@/layouts/AdminLayout.astro';
+import { AdminMemberCreateView } from '@/components/admin/AdminMemberCreateView';
+---
+
+<AdminLayout title="Add Family Member">
+  <AdminMemberCreateView client:load currentPath="/admin/members/new" />
+</AdminLayout>

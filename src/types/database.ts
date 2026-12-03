@@ -132,7 +132,7 @@ export interface Database {
           id: string;
           submitter_name: string;
           submitter_name_ne: string | null;
-          submitter_email: string;
+          submitter_email: string | null;
           submitter_phone: string | null;
           submitter_address: string | null;
           target_parent_person_id: string | null;
@@ -152,7 +152,7 @@ export interface Database {
           id?: string;
           submitter_name: string;
           submitter_name_ne?: string | null;
-          submitter_email: string;
+          submitter_email?: string | null;
           submitter_phone?: string | null;
           submitter_address?: string | null;
           target_parent_person_id?: string | null;
@@ -171,7 +171,7 @@ export interface Database {
         Update: {
           submitter_name?: string;
           submitter_name_ne?: string | null;
-          submitter_email?: string;
+          submitter_email?: string | null;
           submitter_phone?: string | null;
           submitter_address?: string | null;
           target_parent_person_id?: string | null;
@@ -397,6 +397,13 @@ export interface Database {
       };
       archive_person_admin: {
         Args: { p_person_id: string; p_reason?: string };
+        Returns: Database['public']['Tables']['persons']['Row'];
+      };
+      create_person_admin: {
+        Args: {
+          p_person_data: Record<string, unknown>;
+          p_private_data?: Record<string, unknown>;
+        };
         Returns: Database['public']['Tables']['persons']['Row'];
       };
     };
