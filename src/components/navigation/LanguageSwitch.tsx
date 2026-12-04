@@ -23,7 +23,10 @@ export function LanguageSwitch({ className }: LanguageSwitchProps) {
         className
       )}
     >
-      <Globe className="mx-1.5 h-3.5 w-3.5 text-brand-muted" aria-hidden="true" />
+      <Globe
+        className="mx-1.5 hidden h-3.5 w-3.5 text-brand-muted sm:block"
+        aria-hidden="true"
+      />
       {options.map((opt) => {
         const active = language === opt.code;
         return (
@@ -31,9 +34,10 @@ export function LanguageSwitch({ className }: LanguageSwitchProps) {
             key={opt.code}
             type="button"
             aria-pressed={active}
+            title={opt.label}
             onClick={() => setLanguage(opt.code)}
             className={cn(
-              'rounded-sm px-2.5 py-1 text-xs font-medium transition-colors',
+              'inline-flex min-h-11 items-center justify-center rounded-sm px-2 text-xs font-medium transition-colors sm:min-h-10 sm:px-2.5',
               active
                 ? 'bg-brand-primary text-brand-surface'
                 : 'text-brand-muted hover:text-brand-primary'

@@ -133,18 +133,18 @@ export function DesktopFlowCanvas({
           onClick={() => rfInstance?.zoomOut({ duration: 200 })}
           aria-label={t.tree.zoomOut}
           title={t.tree.zoomOut}
-          className="inline-flex h-8 w-8 items-center justify-center rounded-md text-brand-primary hover:bg-brand-bg"
+          className="inline-flex h-11 w-11 items-center justify-center rounded-md text-brand-primary hover:bg-brand-bg sm:h-8 sm:w-8"
         >
-          <ZoomOut className="h-4 w-4" aria-hidden="true" />
+          <ZoomOut className="h-5 w-5 sm:h-4 sm:w-4" aria-hidden="true" />
         </button>
         <button
           type="button"
           onClick={() => rfInstance?.zoomIn({ duration: 200 })}
           aria-label={t.tree.zoomIn}
           title={t.tree.zoomIn}
-          className="inline-flex h-8 w-8 items-center justify-center rounded-md text-brand-primary hover:bg-brand-bg"
+          className="inline-flex h-11 w-11 items-center justify-center rounded-md text-brand-primary hover:bg-brand-bg sm:h-8 sm:w-8"
         >
-          <ZoomIn className="h-4 w-4" aria-hidden="true" />
+          <ZoomIn className="h-5 w-5 sm:h-4 sm:w-4" aria-hidden="true" />
         </button>
         <span className="mx-0.5 h-4 w-px bg-brand-border" aria-hidden="true" />
         <button
@@ -158,17 +158,19 @@ export function DesktopFlowCanvas({
           }
           aria-label={t.tree.fitToScreen}
           title={t.tree.fitToScreen}
-          className="inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium text-brand-primary hover:bg-brand-bg"
+          className="inline-flex h-11 items-center gap-1.5 rounded-md px-3 text-sm font-medium text-brand-primary hover:bg-brand-bg sm:h-8 sm:px-2.5 sm:text-xs"
         >
-          <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
+          <Maximize2 className="h-4 w-4 sm:h-3.5 sm:w-3.5" aria-hidden="true" />
           <span className="hidden sm:inline">{t.tree.fitToScreen}</span>
         </button>
         <button
           type="button"
           onClick={onReturnToRoot}
-          className="inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium text-brand-muted hover:bg-brand-bg hover:text-brand-primary"
+          aria-label={t.tree.returnToRoot}
+          title={t.tree.returnToRoot}
+          className="inline-flex h-11 items-center gap-1.5 rounded-md px-3 text-sm font-medium text-brand-muted hover:bg-brand-bg hover:text-brand-primary sm:h-8 sm:px-2.5 sm:text-xs"
         >
-          <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+          <RotateCcw className="h-4 w-4 sm:h-3.5 sm:w-3.5" aria-hidden="true" />
           <span className="hidden lg:inline">{t.tree.returnToRoot}</span>
         </button>
       </div>

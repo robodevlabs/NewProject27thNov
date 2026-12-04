@@ -12,12 +12,31 @@ interface PublicNavbarProps {
 export function PublicNavbar({ currentPath }: PublicNavbarProps) {
   const { t } = useLanguage();
   const [scrolled, setScrolled] = React.useState(false);
+  const [activePath, setActivePath] = React.useState(currentPath);
+
+  React.useEffect(() => {
+    setActivePath(currentPath);
+  }, [currentPath]);
+
+  React.useEffect(() => {
+    const updatePath = () => setActivePath(window.location.pathname);
+    document.addEventListener('astro:page-load', updatePath);
+    window.addEventListener('popstate', updatePath);
+    return () => {
+      document.removeEventListener('astro:page-load', updatePath);
+      window.removeEventListener('popstate', updatePath);
+    };
+  }, []);
 
   React.useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    document.addEventListener('astro:page-load', onScroll);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      document.removeEventListener('astro:page-load', onScroll);
+    };
   }, []);
 
   const navItems = [
@@ -29,8 +48,8 @@ export function PublicNavbar({ currentPath }: PublicNavbarProps) {
 
   const isActive = (href: string) =>
     href === '/'
-      ? currentPath === '/'
-      : currentPath === href || currentPath.startsWith(`${href}/`);
+      ? activePath === '/'
+      : activePath === href || activePath.startsWith(`${href}/`);
 
   return (
     <header
@@ -45,6 +64,8 @@ export function PublicNavbar({ currentPath }: PublicNavbarProps) {
       <div className="mx-auto flex h-12 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6 md:h-16 lg:px-8">
         <a
           href={PUBLIC_ROUTES.home}
+          aria-label={t.site.name}
+          title={t.site.name}
           className="group flex min-w-0 items-center gap-2.5 text-brand-primary no-underline"
         >
           <span
@@ -53,7 +74,10 @@ export function PublicNavbar({ currentPath }: PublicNavbarProps) {
           >
             <span className="h-2 w-2 rounded-full bg-brand-accent" />
           </span>
-          <span className="font-editorial truncate text-base font-semibold tracking-tight text-brand-primary sm:text-xl">
+          <span className="font-editorial truncate text-base font-semibold tracking-tight text-brand-primary sm:hidden">
+            {t.site.shortName}
+          </span>
+          <span className="font-editorial hidden truncate text-base font-semibold tracking-tight text-brand-primary sm:inline sm:text-xl">
             {t.site.name}
           </span>
         </a>
@@ -69,7 +93,7 @@ export function PublicNavbar({ currentPath }: PublicNavbarProps) {
                       href={item.href}
                       aria-current={active ? 'page' : undefined}
                       className={cn(
-                        'relative rounded-md px-3 py-2 text-sm font-medium transition-colors',
+                        'relative inline-flex min-h-11 items-center rounded-md px-3 py-2 text-sm font-medium transition-colors',
                         active
                           ? 'text-brand-primary'
                           : 'text-brand-muted hover:text-brand-primary'
@@ -112,7 +136,7 @@ export function PublicNavbar({ currentPath }: PublicNavbarProps) {
               href={item.href}
               aria-current={active ? 'page' : undefined}
               className={cn(
-                'relative flex flex-col items-center justify-center gap-0.5 px-1 py-2 text-center transition-colors',
+                'relative flex min-h-[3.5rem] flex-col items-center justify-center gap-1 px-1 py-2 text-center transition-colors',
                 active
                   ? 'text-brand-primary'
                   : 'text-brand-muted hover:text-brand-primary'
@@ -120,12 +144,12 @@ export function PublicNavbar({ currentPath }: PublicNavbarProps) {
             >
               <Icon
                 className={cn(
-                  'h-4 w-4 shrink-0',
+                  'h-[18px] w-[18px] shrink-0',
                   active ? 'text-brand-accent' : 'text-brand-muted'
                 )}
                 aria-hidden="true"
               />
-              <span className="max-w-full truncate text-[11px] font-medium leading-tight">
+              <span className="line-clamp-2 max-w-full text-xs font-medium leading-tight">
                 {item.label}
               </span>
               {active && (

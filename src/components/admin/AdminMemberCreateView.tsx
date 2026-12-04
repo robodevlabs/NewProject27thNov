@@ -324,11 +324,11 @@ export function AdminMemberCreateView({ currentPath }: AdminMemberCreateViewProp
           <div>
             <a
               href={ADMIN_ROUTES.members}
-              className="text-xs font-medium text-brand-primary hover:text-brand-accent"
+              className="inline-flex min-h-9 items-center text-sm font-medium text-brand-primary hover:text-brand-accent"
             >
               {t.admin.members.detail.backToList}
             </a>
-            <h1 className="mt-1 text-2xl font-bold text-brand-primary">{c.title}</h1>
+            <h1 className="mt-1 text-xl font-bold text-brand-primary sm:text-2xl">{c.title}</h1>
             <p className="mt-0.5 text-sm text-brand-muted">{c.subtitle}</p>
           </div>
 
@@ -336,7 +336,7 @@ export function AdminMemberCreateView({ currentPath }: AdminMemberCreateViewProp
             <button
               type="button"
               onClick={() => handleSwitchToAdd()}
-              className="inline-flex h-9 items-center gap-1.5 rounded-md border border-brand-border bg-brand-surface px-3 text-xs font-medium text-brand-primary hover:border-brand-accent"
+              className="inline-flex h-11 items-center gap-1.5 rounded-md border border-brand-border bg-brand-surface px-3 text-sm font-medium text-brand-primary hover:border-brand-accent sm:h-9 sm:text-xs"
             >
               <Plus className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{c.switchToAddBtn}</span>
@@ -372,7 +372,7 @@ export function AdminMemberCreateView({ currentPath }: AdminMemberCreateViewProp
           {/* Right: Streamlined Add / Edit Form */}
           <div ref={formRef} className="lg:sticky lg:top-20 lg:col-span-6">
             {createdPerson ? (
-              <div className="rounded-lg border border-brand-primary/25 bg-brand-surface p-7 text-center space-y-5">
+              <div className="space-y-5 rounded-lg border border-brand-primary/25 bg-brand-surface p-4 text-center sm:p-7">
                 <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-brand-accent/40 bg-brand-accent/10 text-brand-accent">
                   <CheckCircle2 className="h-6 w-6" aria-hidden="true" />
                 </div>
@@ -386,14 +386,14 @@ export function AdminMemberCreateView({ currentPath }: AdminMemberCreateViewProp
                 <div className="flex flex-wrap items-center justify-center gap-2.5">
                   <a
                     href={PUBLIC_ROUTES.familyMember(createdPerson.id)}
-                    className="inline-flex h-10 items-center gap-2 rounded-md border border-brand-border bg-brand-bg px-4 text-xs font-semibold text-brand-primary hover:border-brand-accent"
+                    className="inline-flex h-11 items-center gap-2 rounded-md border border-brand-border bg-brand-bg px-4 text-sm font-semibold text-brand-primary hover:border-brand-accent sm:text-xs"
                   >
                     <User className="h-4 w-4" aria-hidden="true" />
                     <span>{c.viewProfileBtn}</span>
                   </a>
                   <a
                     href={`${PUBLIC_ROUTES.familyTree}?focus=${encodeURIComponent(createdPerson.id)}`}
-                    className="inline-flex h-10 items-center gap-2 rounded-md bg-brand-primary px-4 text-xs font-semibold text-brand-surface hover:bg-brand-primary/90"
+                    className="inline-flex h-11 items-center gap-2 rounded-md bg-brand-primary px-4 text-sm font-semibold text-brand-surface hover:bg-brand-primary/90 sm:text-xs"
                   >
                     <GitFork className="h-4 w-4" aria-hidden="true" />
                     <span>{c.viewTreeBtn}</span>
@@ -401,7 +401,7 @@ export function AdminMemberCreateView({ currentPath }: AdminMemberCreateViewProp
                   <button
                     type="button"
                     onClick={() => handleSwitchToAdd(selectedParentId)}
-                    className="inline-flex h-10 items-center gap-2 rounded-md border border-brand-accent bg-brand-accent/15 px-4 text-xs font-semibold text-brand-primary hover:bg-brand-accent/25"
+                    className="inline-flex h-11 items-center gap-2 rounded-md border border-brand-accent bg-brand-accent/15 px-4 text-sm font-semibold text-brand-primary hover:bg-brand-accent/25 sm:text-xs"
                   >
                     <UserPlus className="h-4 w-4" aria-hidden="true" />
                     <span>{c.addAnotherBtn}</span>
@@ -411,7 +411,7 @@ export function AdminMemberCreateView({ currentPath }: AdminMemberCreateViewProp
             ) : (
               <form
                 onSubmit={handleSubmit}
-                className="rounded-lg border border-brand-border bg-brand-surface p-5 space-y-4"
+                className="space-y-4 rounded-lg border border-brand-border bg-brand-surface p-4 sm:p-5"
               >
                 {error && (
                   <div className="rounded-md border border-red-200 bg-red-50 px-4 py-2.5 text-xs text-red-700">
@@ -429,7 +429,7 @@ export function AdminMemberCreateView({ currentPath }: AdminMemberCreateViewProp
                 {editingPerson ? (
                   <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-brand-accent/60 bg-brand-accent/10 p-3.5">
                     <div>
-                      <p className="text-[11px] font-semibold uppercase tracking-wider text-brand-accent">
+                      <p className="text-xs font-semibold uppercase tracking-wider text-brand-accent">
                         {c.editingModeTitle}
                       </p>
                       <p className="text-base font-semibold text-brand-primary">
@@ -440,7 +440,7 @@ export function AdminMemberCreateView({ currentPath }: AdminMemberCreateViewProp
                     <button
                       type="button"
                       onClick={() => handleSelectAddChild(editingPerson)}
-                      className="inline-flex h-8 items-center gap-1 rounded-md bg-brand-primary px-3 text-xs font-medium text-brand-surface"
+                      className="inline-flex h-11 items-center gap-1 rounded-md bg-brand-primary px-3 text-sm font-medium text-brand-surface sm:h-9 sm:text-xs"
                     >
                       <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>{c.addChildUnderBtn}</span>
@@ -452,7 +452,7 @@ export function AdminMemberCreateView({ currentPath }: AdminMemberCreateViewProp
                       <>
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <div>
-                            <p className="text-[11px] font-semibold uppercase tracking-wider text-brand-accent">
+                            <p className="text-xs font-semibold uppercase tracking-wider text-brand-accent">
                               {c.parentLabel} <span className="text-brand-accent">*</span>
                             </p>
                             <p className="text-sm font-semibold text-brand-primary">
@@ -483,7 +483,7 @@ export function AdminMemberCreateView({ currentPath }: AdminMemberCreateViewProp
                           onChange={(e) => setSelectedParentId(e.target.value)}
                           disabled={loadingTree}
                           aria-label={c.parentLabel}
-                          className="h-9 w-full rounded-md border border-brand-border bg-brand-surface px-2.5 text-xs"
+                          className="h-11 w-full rounded-md border border-brand-border bg-brand-surface px-2.5 text-base sm:h-9 sm:text-xs"
                         >
                           <option value="">{c.selectParentOption}</option>
                           {approvedPersons.map((p) => (
@@ -500,7 +500,7 @@ export function AdminMemberCreateView({ currentPath }: AdminMemberCreateViewProp
                         <select
                           value={rootGeneration}
                           onChange={(e) => setRootGeneration(Number(e.target.value))}
-                          className="h-9 w-full rounded-md border border-brand-border bg-brand-surface px-2.5 text-xs"
+                          className="h-11 w-full rounded-md border border-brand-border bg-brand-surface px-2.5 text-base sm:h-9 sm:text-xs"
                         >
                           {Array.from({ length: 22 }, (_, i) => i + 1).map((g) => (
                             <option key={g} value={g}>
@@ -515,7 +515,7 @@ export function AdminMemberCreateView({ currentPath }: AdminMemberCreateViewProp
                       <select
                         value={branchIndex}
                         onChange={(e) => setBranchIndex(e.target.value)}
-                        className="h-9 w-full rounded-md border border-brand-border bg-brand-surface px-2.5 text-xs"
+                        className="h-11 w-full rounded-md border border-brand-border bg-brand-surface px-2.5 text-base sm:h-9 sm:text-xs"
                       >
                         <option value="">{c.selectBranchOption}</option>
                         {[1, 2, 3, 4, 5, 6].map((b) => (
@@ -653,7 +653,7 @@ export function AdminMemberCreateView({ currentPath }: AdminMemberCreateViewProp
                             />
                           </div>
                         )}
-                        <label className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-md border border-brand-border bg-brand-surface px-3 text-xs font-medium text-brand-primary hover:border-brand-accent">
+                        <label className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-md border border-brand-border bg-brand-surface px-3 text-sm font-medium text-brand-primary hover:border-brand-accent sm:h-9 sm:text-xs">
                           <Upload className="h-3.5 w-3.5" aria-hidden="true" />
                           <span>
                             {uploadingPhoto
@@ -702,7 +702,7 @@ export function AdminMemberCreateView({ currentPath }: AdminMemberCreateViewProp
                       type="button"
                       onClick={handleArchiveEditing}
                       disabled={submitting}
-                      className="h-10 rounded-md border border-red-200 bg-red-50 px-4 text-xs font-medium text-red-700 hover:bg-red-100 disabled:opacity-50"
+                      className="h-11 rounded-md border border-red-200 bg-red-50 px-4 text-sm font-medium text-red-700 hover:bg-red-100 disabled:opacity-50 sm:h-10 sm:text-xs"
                     >
                       {t.admin.members.archiveBtn}
                     </button>
@@ -714,7 +714,7 @@ export function AdminMemberCreateView({ currentPath }: AdminMemberCreateViewProp
                     type="submit"
                     disabled={submitting || fullName.trim().length < 2}
                     className={cn(
-                      'h-10 rounded-md bg-brand-primary px-6 text-xs font-semibold text-brand-surface disabled:opacity-50'
+                      'h-11 rounded-md bg-brand-primary px-6 text-sm font-semibold text-brand-surface disabled:opacity-50 sm:h-10 sm:text-xs'
                     )}
                   >
                     {submitting

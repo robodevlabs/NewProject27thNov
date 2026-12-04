@@ -15,13 +15,13 @@ export function AdminSettingsView({ currentPath }: AdminSettingsViewProps) {
     <AdminShell currentPath={currentPath}>
       <div className="space-y-6">
         <header>
-          <h1 className="text-2xl font-bold text-brand-primary">{t.admin.settings.title}</h1>
+          <h1 className="text-xl font-bold text-brand-primary sm:text-2xl">{t.admin.settings.title}</h1>
           <p className="mt-1 text-sm text-brand-muted">{t.admin.settings.subtitle}</p>
         </header>
 
         <div className="grid gap-6 lg:grid-cols-2">
           {/* Admin Profile */}
-          <section className="rounded-lg border border-brand-border bg-brand-surface p-6 space-y-4">
+          <section className="rounded-lg border border-brand-border bg-brand-surface p-4 space-y-4 sm:p-6">
             <h2 className="text-base font-semibold text-brand-primary">
               {t.admin.settings.profileSection}
             </h2>
@@ -50,18 +50,18 @@ export function AdminSettingsView({ currentPath }: AdminSettingsViewProps) {
           </section>
 
           {/* Language Preference */}
-          <section className="rounded-lg border border-brand-border bg-brand-surface p-6 space-y-4">
+          <section className="rounded-lg border border-brand-border bg-brand-surface p-4 space-y-4 sm:p-6">
             <h2 className="text-base font-semibold text-brand-primary">
               {t.admin.settings.languageSection}
             </h2>
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-sm text-brand-muted">{t.nav.languageLabel}</span>
               <LanguageSwitch />
             </div>
           </section>
 
           {/* Platform Information */}
-          <section className="rounded-lg border border-brand-border bg-brand-surface p-6 space-y-3">
+          <section className="rounded-lg border border-brand-border bg-brand-surface p-4 space-y-3 sm:p-6">
             <h2 className="text-base font-semibold text-brand-primary">
               {t.admin.settings.platformSection}
             </h2>
@@ -70,7 +70,7 @@ export function AdminSettingsView({ currentPath }: AdminSettingsViewProps) {
           </section>
 
           {/* Admin Provisioning Guide */}
-          <section className="rounded-lg border border-brand-border bg-brand-surface p-6 space-y-3">
+          <section className="rounded-lg border border-brand-border bg-brand-surface p-4 space-y-3 sm:p-6">
             <h2 className="text-base font-semibold text-brand-primary">
               {t.admin.settings.provisioningSection}
             </h2>

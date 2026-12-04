@@ -8,6 +8,12 @@ import { FamilyTreeExplorer } from '@/components/family-tree/FamilyTreeExplorer'
   title="Family Tree"
   description="Interactive genealogy explorer for Bhattarai Bamsa Sirapati Sakha."
 >
-  <PublicNavbar client:load currentPath="/family-tree" />
-  <FamilyTreeExplorer client:load />
+  <PublicNavbar
+    client:load
+    currentPath="/family-tree"
+    transition:persist="public-navbar"
+  />
+  <main id="main-content" class="flex-1" transition:animate="fade">
+    <FamilyTreeExplorer client:load />
+  </main>
 </BaseLayout>

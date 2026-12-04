@@ -13,9 +13,13 @@ const currentPath = Astro.url.pathname;
 ---
 
 <BaseLayout title={title} description={description}>
-  <PublicNavbar client:load currentPath={currentPath} />
-  <main id="main-content" class="flex-1">
+  <PublicNavbar
+    client:load
+    currentPath={currentPath}
+    transition:persist="public-navbar"
+  />
+  <main id="main-content" class="flex-1" transition:animate="fade">
     <slot />
   </main>
-  <PublicFooter client:load />
+  <PublicFooter client:load transition:persist="public-footer" />
 </BaseLayout>

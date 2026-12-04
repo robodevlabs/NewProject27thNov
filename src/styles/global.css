@@ -37,7 +37,10 @@
     color: var(--brand-text);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
     text-rendering: optimizeLegibility;
+    scroll-padding-top: 6rem;
   }
 
   body {
@@ -54,64 +57,72 @@
     color: var(--brand-primary);
     letter-spacing: -0.02em;
     line-height: 1.25;
+    text-wrap: balance;
+  }
+
+  img,
+  video,
+  canvas {
+    max-width: 100%;
   }
 
   :focus-visible {
     outline: 2px solid var(--brand-accent);
     outline-offset: 2px;
   }
+
+  /* Mobile browsers zoom the viewport when a focused form control is under
+     16px. Keep controls legible and prevent that disruptive zoom. The
+     !important is intentional: utility classes such as text-sm would
+     otherwise win over this base-layer rule. */
+  @media (max-width: 767px) {
+    input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='range']),
+    select,
+    textarea {
+      font-size: 1rem !important;
+      min-height: 2.75rem;
+    }
+
+    textarea {
+      min-height: 5rem;
+    }
+  }
 }
 
-/* Static pages are generated in English. When a Nepali visitor loads a page,
-   BaseLayout marks the document as pending and this rule keeps the English
-   island markup invisible until React has hydrated with the stored language. */
-html[data-language-pending='ne'] astro-island[ssr] {
-  visibility: hidden;
-}
-
-/* Covers the hidden English markup while the Nepali page hydrates. The ring
-   fades in only if hydration takes longer than a moment. */
-.language-pending-loader {
-  display: none;
-}
-
-html[data-language-pending='ne'] .language-pending-loader {
+/* Slim top-edge progress bar for client-side navigation. It only appears when
+   a route change takes longer than a moment, so fast navigations stay quiet. */
+.navigation-progress {
   position: fixed;
-  inset: 0;
-  z-index: 60;
-  display: grid;
-  place-items: center;
-  background: var(--brand-background);
-}
-
-.language-pending-loader__ring {
-  width: 1.75rem;
-  height: 1.75rem;
-  border: 2px solid var(--brand-border);
-  border-top-color: var(--brand-accent);
-  border-radius: 9999px;
+  inset-inline: 0;
+  top: 0;
+  z-index: 70;
+  height: 2px;
+  pointer-events: none;
   opacity: 0;
-  animation:
-    brb-loader-spin 0.7s linear infinite,
-    brb-loader-fade 0.2s ease 0.2s forwards;
+  transform: scaleX(0);
+  transform-origin: left center;
+  background: var(--brand-accent);
+  transition:
+    transform 180ms ease-out,
+    opacity 180ms ease-out;
 }
 
-@keyframes brb-loader-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-@keyframes brb-loader-fade {
-  to {
-    opacity: 1;
-  }
+.navigation-progress[data-active='true'] {
+  opacity: 1;
+  transform: scaleX(0.82);
+  transition:
+    transform 8s cubic-bezier(0.1, 0.65, 0.2, 1),
+    opacity 120ms ease-out;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .language-pending-loader__ring {
-    animation: none;
-    opacity: 1;
+  .navigation-progress {
+    transition: opacity 120ms ease-out;
+  }
+
+  .navigation-progress[data-active='true'] {
+    transform: scaleX(1);
+    transition: opacity 120ms ease-out;
   }
 }
 

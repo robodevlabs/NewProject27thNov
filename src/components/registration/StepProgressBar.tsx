@@ -20,14 +20,14 @@ export function StepProgressBar({
   return (
     <nav aria-label="Registration progress" className="w-full">
       {/* Compact mobile summary */}
-      <div className="flex items-center justify-between text-[11px] sm:hidden">
+      <div className="flex items-center justify-between gap-3 text-xs sm:hidden">
         <span className="font-semibold text-brand-primary">
           {t.contribute.stepPrefix} {formatLocaleNumber(currentStep, language)}{' '}
           {t.contribute.ofPrefix} {formatLocaleNumber(labels.length, language)}
         </span>
         <span className="font-medium text-brand-accent">{labels[currentStep - 1]}</span>
       </div>
-      <div className="mt-1.5 h-1 w-full overflow-hidden rounded-full bg-brand-border/70 sm:hidden">
+      <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-brand-border/70 sm:hidden">
         <div
           className="h-full bg-brand-primary transition-all duration-300"
           style={{ width: `${(currentStep / labels.length) * 100}%` }}
@@ -60,7 +60,7 @@ export function StepProgressBar({
                 <div className="flex w-full items-center justify-between">
                   <span
                     className={cn(
-                      'text-[11px] font-semibold tracking-wider uppercase',
+                      'text-xs font-semibold tracking-wider uppercase',
                       isCurrent
                         ? 'text-brand-accent'
                         : isCompleted

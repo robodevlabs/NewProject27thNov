@@ -22,12 +22,12 @@ export function FoundingAncestorSection({ sirapati }: FoundingAncestorSectionPro
 
   return (
     <section className="border-b border-brand-border bg-brand-surface">
-      <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
-        <div className="grid items-center gap-10 md:grid-cols-12 lg:gap-14">
+      <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-20 lg:px-8">
+        <div className="grid items-center gap-8 md:grid-cols-12 md:gap-10 lg:gap-14">
           {/* Left: Approved Photo OR Refined Typographic Archival Plate */}
           <div className="md:col-span-5">
             {photoUrl ? (
-              <figure className="overflow-hidden rounded-xl border border-brand-border bg-brand-bg p-3">
+              <figure className="mx-auto max-w-sm overflow-hidden rounded-xl border border-brand-border bg-brand-bg p-3 md:max-w-none">
                 <div className="aspect-4/5 overflow-hidden rounded-lg bg-brand-surface">
                   <img
                     src={photoUrl}
@@ -44,7 +44,7 @@ export function FoundingAncestorSection({ sirapati }: FoundingAncestorSectionPro
             ) : (
               <div className="rounded-xl border border-brand-border bg-brand-bg p-4 sm:p-5">
                 <div className="flex flex-col items-center justify-center rounded-lg border border-brand-accent/40 bg-brand-surface px-6 py-12 text-center">
-                  <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-brand-accent">
+                  <span className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-accent">
                     {formatGenerationHeader(19, language)}
                   </span>
 
@@ -70,7 +70,7 @@ export function FoundingAncestorSection({ sirapati }: FoundingAncestorSectionPro
                     ))}
                   </div>
 
-                  <p className="mt-4 text-[11px] uppercase tracking-widest text-brand-muted">
+                  <p className="mt-4 text-xs uppercase tracking-widest text-brand-muted">
                     {t.home.sirapatiPlateNote}
                   </p>
                 </div>
@@ -117,7 +117,7 @@ export function FoundingAncestorSection({ sirapati }: FoundingAncestorSectionPro
             <div className="mt-7">
               <a
                 href={PUBLIC_ROUTES.history}
-                className="inline-flex items-center gap-2 text-sm font-semibold text-brand-primary transition-colors hover:text-brand-accent"
+                className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-brand-primary transition-colors hover:text-brand-accent"
               >
                 <span>{t.home.sirapatiHistoryLink}</span>
                 <ArrowRight className="h-4 w-4 text-brand-accent" aria-hidden="true" />

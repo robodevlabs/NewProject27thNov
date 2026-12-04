@@ -1,14 +1,14 @@
 import * as React from 'react';
 import { ArrowLeft, ArrowRight, CheckCircle2 } from 'lucide-react';
 import { PUBLIC_ROUTES } from '@/constants/routes';
-import {
-  formatLocaleNumber,
-  formatSiblingPosition,
-  useLanguage,
-} from '@/hooks/use-language';
+import { formatSiblingPosition, useLanguage } from '@/hooks/use-language';
 import { isSupabaseConfigured } from '@/lib/config/env';
 import { optimizePortraitImage } from '@/lib/utils/image-upload';
-import { listApprovedPersons } from '@/services/persons.service';
+import { useIsomorphicLayoutEffect } from '@/hooks/use-isomorphic-layout-effect';
+import {
+  listApprovedPersons,
+  peekApprovedPersons,
+} from '@/services/persons.service';
 import { uploadPendingRegistrationPhoto } from '@/services/storage.service';
 import { createSubmission } from '@/services/submissions.service';
 import {
@@ -74,6 +74,15 @@ export function ContributePageView({
   const [submitError, setSubmitError] = React.useState<string | null>(null);
   const [submittedRefId, setSubmittedRefId] = React.useState<string | null>(null);
 
+  useIsomorphicLayoutEffect(() => {
+    if (personsOverride !== undefined) return;
+    const cached = peekApprovedPersons();
+    if (cached) {
+      setPersons(cached);
+      setLoadingPersons(false);
+    }
+  }, [personsOverride]);
+
   React.useEffect(() => {
     if (personsOverride !== undefined) {
       setPersons(personsOverride);
@@ -81,7 +90,7 @@ export function ContributePageView({
       return;
     }
     let mounted = true;
-    setLoadingPersons(true);
+    if (!peekApprovedPersons()) setLoadingPersons(true);
     listApprovedPersons()
       .then((list) => {
         if (!mounted) return;
@@ -373,7 +382,7 @@ export function ContributePageView({
     <div className={containerClass}>
       {/* Section / Page Header */}
       <header className="border-b border-brand-border pb-4 sm:pb-6">
-        <p className="text-[11px] font-semibold uppercase tracking-widest text-brand-accent sm:text-xs">
+        <p className="text-xs font-semibold uppercase tracking-widest text-brand-accent">
           {t.contribute.eyebrow}
         </p>
         {embedded ? (
@@ -480,7 +489,7 @@ export function ContributePageView({
             type="button"
             onClick={handleBack}
             disabled={currentStep === 1 || isSubmitting}
-            className="inline-flex h-10 items-center gap-2 rounded-md border border-brand-border bg-brand-surface px-4 text-sm font-medium text-brand-primary transition-colors hover:border-brand-accent disabled:cursor-not-allowed disabled:opacity-40 sm:h-12 sm:px-5 sm:text-base"
+            className="inline-flex h-11 items-center gap-2 rounded-md border border-brand-border bg-brand-surface px-4 text-sm font-medium text-brand-primary transition-colors hover:border-brand-accent disabled:cursor-not-allowed disabled:opacity-40 sm:h-12 sm:px-5 sm:text-base"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             {t.contribute.backBtn}
@@ -490,7 +499,7 @@ export function ContributePageView({
             <button
               type="button"
               onClick={handleContinue}
-              className="inline-flex h-10 items-center gap-2 rounded-md bg-brand-primary px-5 text-sm font-semibold text-brand-surface transition-colors hover:bg-brand-primary/90 sm:h-12 sm:px-6 sm:text-base"
+              className="inline-flex h-11 items-center gap-2 rounded-md bg-brand-primary px-5 text-sm font-semibold text-brand-surface transition-colors hover:bg-brand-primary/90 sm:h-12 sm:px-6 sm:text-base"
             >
               {t.contribute.continueBtn}
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -500,7 +509,7 @@ export function ContributePageView({
               type="button"
               onClick={handleSubmit}
               disabled={isSubmitting}
-              className="inline-flex h-10 items-center gap-2 rounded-md bg-brand-primary px-6 text-sm font-semibold text-brand-surface transition-colors hover:bg-brand-primary/90 disabled:opacity-60 sm:h-12 sm:px-7 sm:text-base"
+              className="inline-flex h-11 items-center gap-2 rounded-md bg-brand-primary px-6 text-sm font-semibold text-brand-surface transition-colors hover:bg-brand-primary/90 disabled:opacity-60 sm:h-12 sm:px-7 sm:text-base"
             >
               {isSubmitting ? t.contribute.submittingBtn : t.contribute.submitBtn}
             </button>

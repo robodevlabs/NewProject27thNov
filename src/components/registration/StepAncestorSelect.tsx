@@ -132,7 +132,7 @@ export function StepAncestorSelect({
               id={`ancestor-level-${level.levelIndex}`}
               value={level.selectedChildId}
               onChange={(e) => handleSelectAtLevel(level.levelIndex, e.target.value)}
-              className="mt-2.5 h-10 sm:h-12 w-full rounded-md border border-brand-border bg-brand-bg px-3 text-base text-brand-text focus:border-brand-primary focus:outline-none"
+              className="mt-2.5 h-11 w-full rounded-md border border-brand-border bg-brand-bg px-3 text-base text-brand-text focus:border-brand-primary focus:outline-none sm:h-12"
             >
               <option value="">
                 {level.levelIndex === 1

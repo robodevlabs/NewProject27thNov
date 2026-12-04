@@ -378,11 +378,11 @@ export function AdminSubmissionDetailView({ currentPath }: AdminSubmissionDetail
           <div>
             <a
               href={ADMIN_ROUTES.submissions}
-              className="text-xs font-medium text-brand-primary hover:text-brand-accent"
+              className="inline-flex min-h-9 items-center text-sm font-medium text-brand-primary hover:text-brand-accent"
             >
               {d.backToList}
             </a>
-            <h1 className="mt-1 text-2xl font-bold text-brand-primary">{d.title}</h1>
+            <h1 className="mt-1 text-xl font-bold text-brand-primary sm:text-2xl">{d.title}</h1>
           </div>
 
           {detail && (
@@ -417,14 +417,14 @@ export function AdminSubmissionDetailView({ currentPath }: AdminSubmissionDetail
         {loading ? (
           <DetailPageSkeleton />
         ) : !detail ? (
-          <div className="rounded-lg border border-brand-border bg-brand-surface p-8 text-center text-sm text-brand-muted">
+          <div className="rounded-lg border border-brand-border bg-brand-surface p-6 text-center text-sm text-brand-muted sm:p-8">
             {t.admin.emptyState}
           </div>
         ) : (
           <div className="space-y-6">
             {/* Applicant Info + Manual Phone Verification */}
-            <div className="grid gap-6 lg:grid-cols-2">
-              <section className="rounded-lg border border-brand-border bg-brand-surface p-5 space-y-4">
+            <div className="grid gap-4 lg:grid-cols-2 lg:gap-6">
+              <section className="rounded-lg border border-brand-border bg-brand-surface p-4 space-y-4 sm:p-5">
                 <div className="flex items-center justify-between gap-2">
                   <h2 className="text-sm font-semibold uppercase tracking-wider text-brand-accent">
                     {d.applicantSection}
@@ -433,7 +433,7 @@ export function AdminSubmissionDetailView({ currentPath }: AdminSubmissionDetail
                     <button
                       type="button"
                       onClick={() => setEditingApplicant(true)}
-                      className="inline-flex items-center gap-1 rounded-md border border-brand-border px-2.5 py-1 text-xs font-medium text-brand-primary hover:bg-brand-bg"
+                      className="inline-flex min-h-11 items-center gap-1 rounded-md border border-brand-border px-3 text-sm font-medium text-brand-primary hover:bg-brand-bg sm:min-h-0 sm:px-2.5 sm:py-1 sm:text-xs"
                     >
                       <Edit3 className="h-3 w-3" aria-hidden="true" />
                       <span>{d.editApplicantBtn}</span>
@@ -515,7 +515,7 @@ export function AdminSubmissionDetailView({ currentPath }: AdminSubmissionDetail
                       <button
                         type="submit"
                         disabled={savingApplicant}
-                        className="inline-flex h-8 items-center gap-1.5 rounded-md bg-brand-primary px-3 text-xs font-medium text-brand-surface disabled:opacity-50"
+                        className="inline-flex h-11 items-center gap-1.5 rounded-md bg-brand-primary px-3 text-sm font-medium text-brand-surface disabled:opacity-50 sm:h-8 sm:text-xs"
                       >
                         <Save className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>{d.saveApplicantBtn}</span>
@@ -523,7 +523,7 @@ export function AdminSubmissionDetailView({ currentPath }: AdminSubmissionDetail
                       <button
                         type="button"
                         onClick={() => setEditingApplicant(false)}
-                        className="inline-flex h-8 items-center gap-1.5 rounded-md border border-brand-border px-3 text-xs font-medium text-brand-muted"
+                        className="inline-flex h-11 items-center gap-1.5 rounded-md border border-brand-border px-3 text-sm font-medium text-brand-muted sm:h-8 sm:text-xs"
                       >
                         <X className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>{d.cancelBtn}</span>
@@ -566,7 +566,7 @@ export function AdminSubmissionDetailView({ currentPath }: AdminSubmissionDetail
               </section>
 
               {/* Manual Phone Verification */}
-              <section className="rounded-lg border border-brand-border bg-brand-surface p-5 space-y-4">
+              <section className="rounded-lg border border-brand-border bg-brand-surface p-4 space-y-4 sm:p-5">
                 <h2 className="text-sm font-semibold uppercase tracking-wider text-brand-accent">
                   {d.verificationSection}
                 </h2>
@@ -575,7 +575,7 @@ export function AdminSubmissionDetailView({ currentPath }: AdminSubmissionDetail
                 {detail.submitter_phone ? (
                   <a
                     href={`tel:${detail.submitter_phone}`}
-                    className="inline-flex h-10 items-center gap-2 rounded-md bg-brand-primary px-4 text-xs font-semibold text-brand-surface hover:bg-brand-primary/90"
+                    className="inline-flex h-11 items-center gap-2 rounded-md bg-brand-primary px-4 text-sm font-semibold text-brand-surface hover:bg-brand-primary/90 sm:h-10 sm:text-xs"
                   >
                     <Phone className="h-4 w-4 text-brand-accent" aria-hidden="true" />
                     <span>
@@ -605,7 +605,7 @@ export function AdminSubmissionDetailView({ currentPath }: AdminSubmissionDetail
                       type="button"
                       onClick={handleSaveNote}
                       disabled={savingNote}
-                      className="inline-flex h-8 items-center gap-1.5 rounded-md border border-brand-border bg-brand-bg px-3 text-xs font-medium text-brand-primary hover:border-brand-accent disabled:opacity-50"
+                      className="inline-flex h-11 items-center gap-1.5 rounded-md border border-brand-border bg-brand-bg px-3 text-sm font-medium text-brand-primary hover:border-brand-accent disabled:opacity-50 sm:h-8 sm:text-xs"
                     >
                       <Save className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>{savingNote ? '…' : d.saveNoteBtn}</span>
@@ -623,7 +623,7 @@ export function AdminSubmissionDetailView({ currentPath }: AdminSubmissionDetail
             </div>
 
             {/* Existing Approved Ancestors */}
-            <section className="rounded-lg border border-brand-border bg-brand-surface p-5 space-y-4">
+            <section className="rounded-lg border border-brand-border bg-brand-surface p-4 space-y-4 sm:p-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="text-sm font-semibold uppercase tracking-wider text-brand-accent">
                   {d.existingAncestorsSection}
@@ -675,7 +675,7 @@ export function AdminSubmissionDetailView({ currentPath }: AdminSubmissionDetail
             </section>
 
             {/* Complete Family Chain Preview */}
-            <section className="rounded-lg border border-brand-border bg-brand-surface p-5 space-y-3">
+            <section className="rounded-lg border border-brand-border bg-brand-surface p-4 space-y-3 sm:p-5">
               <div>
                 <h2 className="text-sm font-semibold uppercase tracking-wider text-brand-accent">
                   {d.chainTitle}
@@ -687,7 +687,7 @@ export function AdminSubmissionDetailView({ currentPath }: AdminSubmissionDetail
                   <React.Fragment key={anc.id}>
                     {idx > 0 && <span className="text-brand-muted">→</span>}
                     <span className="inline-flex items-center gap-1.5 rounded-md border border-brand-primary/30 bg-brand-primary/10 px-2.5 py-1 font-medium text-brand-primary">
-                      <span className="rounded-xs bg-brand-primary px-1.5 py-0.5 text-[10px] text-brand-surface">
+                      <span className="rounded-xs bg-brand-primary px-1.5 py-0.5 text-xs text-brand-surface">
                         {d.existingBadge}
                       </span>
                       <span>
@@ -705,7 +705,7 @@ export function AdminSubmissionDetailView({ currentPath }: AdminSubmissionDetail
                         <span className="text-brand-muted">→</span>
                       )}
                       <span className="inline-flex items-center gap-1.5 rounded-md border border-brand-accent/50 bg-brand-accent/15 px-2.5 py-1 font-medium text-brand-primary">
-                        <span className="rounded-xs bg-brand-accent px-1.5 py-0.5 text-[10px] text-brand-primary">
+                        <span className="rounded-xs bg-brand-accent px-1.5 py-0.5 text-xs text-brand-primary">
                           {isApplicant ? d.applicantBadge : d.proposedBadge}
                         </span>
                         <span>
@@ -750,7 +750,7 @@ export function AdminSubmissionDetailView({ currentPath }: AdminSubmissionDetail
             </section>
 
             {/* Proposed Family Members */}
-            <section className="rounded-lg border border-brand-border bg-brand-surface p-5 space-y-4">
+            <section className="rounded-lg border border-brand-border bg-brand-surface p-4 space-y-4 sm:p-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <h2 className="text-sm font-semibold uppercase tracking-wider text-brand-accent">
@@ -939,7 +939,7 @@ export function AdminSubmissionDetailView({ currentPath }: AdminSubmissionDetail
                               <label className="block text-xs font-medium text-brand-muted">
                                 {d.photoLabel}
                               </label>
-                              <label className="mt-1 inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-md border border-brand-border bg-brand-surface px-3 text-xs font-medium text-brand-primary hover:border-brand-accent">
+                              <label className="mt-1 inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-md border border-brand-border bg-brand-surface px-3 text-sm font-medium text-brand-primary hover:border-brand-accent sm:h-9 sm:text-xs">
                                 <Upload className="h-3.5 w-3.5" aria-hidden="true" />
                                 <span>{uploadingPhoto ? d.photoUploading : d.uploadPhotoBtn}</span>
                                 <input
@@ -988,7 +988,7 @@ export function AdminSubmissionDetailView({ currentPath }: AdminSubmissionDetail
                               type="button"
                               onClick={() => handleSaveMember(m.id)}
                               disabled={savingMember || memberDraft.full_name.trim().length < 2}
-                              className="inline-flex h-8 items-center gap-1.5 rounded-md bg-brand-primary px-3 text-xs font-medium text-brand-surface disabled:opacity-50"
+                              className="inline-flex h-11 items-center gap-1.5 rounded-md bg-brand-primary px-3 text-sm font-medium text-brand-surface disabled:opacity-50 sm:h-8 sm:text-xs"
                             >
                               <Save className="h-3.5 w-3.5" aria-hidden="true" />
                               <span>{d.saveMemberBtn}</span>
@@ -999,7 +999,7 @@ export function AdminSubmissionDetailView({ currentPath }: AdminSubmissionDetail
                                 setEditingMemberId(null);
                                 setMemberDraft(null);
                               }}
-                              className="inline-flex h-8 items-center gap-1.5 rounded-md border border-brand-border bg-brand-surface px-3 text-xs font-medium text-brand-muted"
+                              className="inline-flex h-11 items-center gap-1.5 rounded-md border border-brand-border bg-brand-surface px-3 text-sm font-medium text-brand-muted sm:h-8 sm:text-xs"
                             >
                               <X className="h-3.5 w-3.5" aria-hidden="true" />
                               <span>{d.cancelBtn}</span>
@@ -1025,7 +1025,7 @@ export function AdminSubmissionDetailView({ currentPath }: AdminSubmissionDetail
                                   {m.full_name_ne ? ` (${m.full_name_ne})` : ''}
                                 </p>
                                 {isApplicant && (
-                                  <span className="rounded-xs bg-brand-accent/20 px-1.5 py-0.5 text-[10px] font-semibold text-brand-primary">
+                                  <span className="rounded-xs bg-brand-accent/20 px-1.5 py-0.5 text-xs font-semibold text-brand-primary">
                                     {d.applicantBadge}
                                   </span>
                                 )}
@@ -1056,7 +1056,7 @@ export function AdminSubmissionDetailView({ currentPath }: AdminSubmissionDetail
                             <button
                               type="button"
                               onClick={() => startEditMember(m)}
-                              className="inline-flex items-center gap-1 rounded-md border border-brand-border bg-brand-surface px-2.5 py-1 text-xs font-medium text-brand-primary hover:border-brand-accent"
+                              className="inline-flex min-h-11 items-center gap-1 rounded-md border border-brand-border bg-brand-surface px-3 text-sm font-medium text-brand-primary hover:border-brand-accent sm:min-h-0 sm:px-2.5 sm:py-1 sm:text-xs"
                             >
                               <Edit3 className="h-3 w-3" aria-hidden="true" />
                               <span>{d.editMemberBtn}</span>
@@ -1072,13 +1072,13 @@ export function AdminSubmissionDetailView({ currentPath }: AdminSubmissionDetail
 
             {/* Action Bar */}
             {canModify && (
-              <div className="flex flex-wrap items-center gap-3 rounded-lg border border-brand-border bg-brand-surface p-5">
+              <div className="flex flex-wrap items-center gap-3 rounded-lg border border-brand-border bg-brand-surface p-4 sm:p-5">
                 {detail.status === 'submitted' && (
                   <button
                     type="button"
                     onClick={handleMarkUnderReview}
                     disabled={submittingAction}
-                    className="h-9 rounded-md border border-brand-border bg-brand-bg px-4 text-xs font-medium text-brand-primary hover:border-brand-accent disabled:opacity-50"
+                    className="h-11 rounded-md border border-brand-border bg-brand-bg px-4 text-sm font-medium text-brand-primary hover:border-brand-accent disabled:opacity-50 sm:h-9 sm:text-xs"
                   >
                     {d.markUnderReviewBtn}
                   </button>
@@ -1091,7 +1091,7 @@ export function AdminSubmissionDetailView({ currentPath }: AdminSubmissionDetail
                     setModalText('');
                   }}
                   disabled={submittingAction}
-                  className="h-9 rounded-md border border-red-200 bg-red-50 px-4 text-xs font-medium text-red-700 hover:bg-red-100 disabled:opacity-50"
+                  className="h-11 rounded-md border border-red-200 bg-red-50 px-4 text-sm font-medium text-red-700 hover:bg-red-100 disabled:opacity-50 sm:h-9 sm:text-xs"
                 >
                   {d.rejectBtn}
                 </button>
@@ -1103,7 +1103,7 @@ export function AdminSubmissionDetailView({ currentPath }: AdminSubmissionDetail
                     setModalText(verificationNote);
                   }}
                   disabled={submittingAction || validationIssues.length > 0}
-                  className="ml-auto h-9 rounded-md bg-brand-primary px-5 text-xs font-semibold text-brand-surface hover:bg-brand-primary/90 disabled:opacity-50"
+                  className="h-11 w-full rounded-md bg-brand-primary px-5 text-sm font-semibold text-brand-surface hover:bg-brand-primary/90 disabled:opacity-50 sm:ml-auto sm:h-9 sm:w-auto sm:text-xs"
                 >
                   {d.approveBtn}
                 </button>
@@ -1118,7 +1118,7 @@ export function AdminSubmissionDetailView({ currentPath }: AdminSubmissionDetail
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-brand-primary/35 p-4">
           <form
             onSubmit={handleModalSubmit}
-            className="w-full max-w-md space-y-4 rounded-lg border border-brand-border bg-brand-surface p-6 shadow-md"
+            className="w-full max-w-md space-y-4 rounded-lg border border-brand-border bg-brand-surface p-4 shadow-md sm:p-6"
           >
             <h3 className="text-lg font-semibold text-brand-primary">
               {modalMode === 'approve' ? d.approveModal.title : d.rejectModal.title}
@@ -1154,7 +1154,7 @@ export function AdminSubmissionDetailView({ currentPath }: AdminSubmissionDetail
               <button
                 type="button"
                 onClick={() => setModalMode(null)}
-                className="h-9 rounded-md border border-brand-border px-4 text-xs font-medium text-brand-muted"
+                className="h-11 rounded-md border border-brand-border px-4 text-sm font-medium text-brand-muted sm:h-9 sm:text-xs"
               >
                 {d.cancelBtn}
               </button>
@@ -1162,7 +1162,7 @@ export function AdminSubmissionDetailView({ currentPath }: AdminSubmissionDetail
                 type="submit"
                 disabled={submittingAction || (modalMode === 'reject' && !modalText.trim())}
                 className={cn(
-                  'h-9 rounded-md px-4 text-xs font-semibold text-brand-surface disabled:opacity-50',
+                  'h-11 rounded-md px-4 text-sm font-semibold text-brand-surface disabled:opacity-50 sm:h-9 sm:text-xs',
                   modalMode === 'reject' ? 'bg-red-700' : 'bg-brand-primary'
                 )}
               >

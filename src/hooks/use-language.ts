@@ -1,13 +1,11 @@
-import { useCallback, useEffect, useLayoutEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { en, type TranslationDictionary } from '@/data/translations/en';
 import { ne } from '@/data/translations/ne';
+import { useIsomorphicLayoutEffect } from '@/hooks/use-isomorphic-layout-effect';
 export type Language = 'en' | 'ne';
 
 const STORAGE_KEY = 'brb_language';
 const LANGUAGE_EVENT = 'brb:language-change';
-
-// Layout effects are client-only; this keeps server rendering warning-free.
-const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
 const DICTIONARIES = {
   en,
@@ -20,15 +18,23 @@ export function readStoredLanguage(): Language {
   if (typeof window === 'undefined') {
     return 'en';
   }
-  const stored = window.localStorage.getItem(STORAGE_KEY);
-  return stored === 'ne' ? 'ne' : 'en';
+  try {
+    const stored = window.localStorage.getItem(STORAGE_KEY);
+    return stored === 'ne' ? 'ne' : 'en';
+  } catch {
+    return 'en';
+  }
 }
 
 export function setStoredLanguage(lang: Language): void {
   if (typeof window === 'undefined') {
     return;
   }
-  window.localStorage.setItem(STORAGE_KEY, lang);
+  try {
+    window.localStorage.setItem(STORAGE_KEY, lang);
+  } catch {
+    // Language still applies for this page when storage is unavailable.
+  }
   document.documentElement.lang = lang;
   document.documentElement.dataset.lang = lang;
   document.documentElement.dataset.i18nReady = '1';
@@ -122,16 +128,13 @@ export function useLanguage() {
   const [language, setLanguageState] = useState<Language>('en');
 
   // Apply the stored language synchronously after hydration, before the browser
-  // paints. The server-rendered English markup stays hidden until this runs.
+  // paints, so the initial English markup is replaced without a visible delay.
   useIsomorphicLayoutEffect(() => {
     const initial = readStoredLanguage();
     setLanguageState(initial);
     document.documentElement.lang = initial;
     document.documentElement.dataset.lang = initial;
-    // Reveal body synchronously after React applies the stored language
-    requestAnimationFrame(() => {
-      document.documentElement.dataset.i18nReady = '1';
-    });
+    document.documentElement.dataset.i18nReady = '1';
 
     const handleLanguageChange = (event: Event) => {
       const custom = event as CustomEvent<Language>;

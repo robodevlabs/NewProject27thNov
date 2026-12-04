@@ -35,7 +35,7 @@ export function AncestralBranchesDirectory({
 
   return (
     <section className="border-b border-brand-border bg-brand-bg">
-      <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
+      <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-20 lg:px-8">
         <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <div className="max-w-2xl">
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-brand-accent">
@@ -51,7 +51,7 @@ export function AncestralBranchesDirectory({
 
           <a
             href={PUBLIC_ROUTES.familyTree}
-            className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-brand-primary hover:text-brand-accent"
+            className="inline-flex min-h-11 shrink-0 items-center gap-1.5 text-sm font-semibold text-brand-primary hover:text-brand-accent"
           >
             <span>{t.home.exploreCta}</span>
             <ArrowRight className="h-4 w-4 text-brand-accent" aria-hidden="true" />
@@ -65,7 +65,7 @@ export function AncestralBranchesDirectory({
             <button
               type="button"
               onClick={onRetry}
-              className="inline-flex items-center gap-1.5 rounded-md border border-brand-border bg-brand-bg px-3 py-1.5 text-xs font-medium text-brand-primary hover:border-brand-accent"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-md border border-brand-border bg-brand-bg px-4 py-2 text-sm font-medium text-brand-primary hover:border-brand-accent"
             >
               <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{t.home.branchesRetry}</span>
@@ -121,7 +121,7 @@ export function AncestralBranchesDirectory({
                   <a
                     key={branch.index}
                     href={`${PUBLIC_ROUTES.familyTree}?branch=${branch.index}`}
-                    className="group flex flex-col justify-between gap-4 px-5 py-5 transition-colors hover:bg-brand-bg/60 sm:flex-row sm:items-center sm:px-7"
+                    className="group flex flex-col justify-between gap-4 px-4 py-4 transition-colors hover:bg-brand-bg/60 sm:flex-row sm:items-center sm:px-7 sm:py-5"
                   >
                     <div className="flex min-w-0 items-center gap-4 sm:gap-6">
                       {/* Portrait if approved, otherwise refined typographic numeral seal */}
@@ -155,12 +155,12 @@ export function AncestralBranchesDirectory({
                           </span>
                         </div>
 
-                        <h3 className="font-editorial mt-1 truncate text-xl font-medium text-brand-primary transition-colors group-hover:text-brand-accent sm:text-2xl">
+                        <h3 className="font-editorial mt-1 break-words text-lg font-medium leading-snug text-brand-primary transition-colors group-hover:text-brand-accent sm:text-2xl">
                           {displayName}
                         </h3>
 
                         {secondaryName && secondaryName !== displayName && (
-                          <p className="mt-0.5 truncate text-xs text-brand-muted">
+                          <p className="mt-0.5 break-words text-sm text-brand-muted">
                             {secondaryName}
                           </p>
                         )}

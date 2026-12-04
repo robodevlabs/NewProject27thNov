@@ -98,7 +98,7 @@ export function SiblingOrderPanel({
         <button
           type="button"
           onClick={handleSuggestByDob}
-          className="inline-flex h-8 items-center gap-1.5 rounded border border-brand-border bg-brand-bg px-2.5 text-xs font-medium text-brand-primary hover:border-brand-accent"
+          className="inline-flex h-11 items-center gap-1.5 rounded border border-brand-border bg-brand-bg px-3 text-sm font-medium text-brand-primary hover:border-brand-accent sm:h-8 sm:px-2.5 sm:text-xs"
         >
           <Calendar className="h-3.5 w-3.5 text-brand-accent" aria-hidden="true" />
           <span>{c.suggestByDobBtn}</span>
@@ -129,14 +129,14 @@ export function SiblingOrderPanel({
             className="flex items-center justify-between gap-2 rounded-md border border-brand-border bg-brand-bg px-3 py-2"
           >
             <div className="flex min-w-0 items-center gap-2.5">
-              <span className="inline-flex h-6 shrink-0 items-center justify-center rounded-full bg-brand-primary px-2.5 text-[11px] font-semibold text-brand-surface">
+              <span className="inline-flex h-7 shrink-0 items-center justify-center rounded-full bg-brand-primary px-2.5 text-xs font-semibold text-brand-surface">
                 {formatSiblingPosition(idx + 1, draft.length, language)}
               </span>
               <div className="min-w-0">
-                <p className="truncate text-sm font-medium text-brand-primary">
+                <p className="break-words text-sm font-medium leading-snug text-brand-primary">
                   {getPublicDisplayName(child, language)}
                 </p>
-                <p className="text-[11px] text-brand-muted">
+                <p className="text-xs text-brand-muted">
                   {child.birth_date ? child.birth_date : t.tree.dobUnknown}
                 </p>
               </div>
@@ -148,7 +148,7 @@ export function SiblingOrderPanel({
                 onClick={() => moveItem(idx, -1)}
                 disabled={idx === 0 || saving}
                 aria-label="Move up"
-                className="inline-flex h-7 w-7 items-center justify-center rounded border border-brand-border bg-brand-surface text-brand-primary hover:border-brand-accent disabled:opacity-35"
+                className="inline-flex h-11 w-11 items-center justify-center rounded border border-brand-border bg-brand-surface text-brand-primary hover:border-brand-accent disabled:opacity-35 sm:h-7 sm:w-7"
               >
                 <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
@@ -157,7 +157,7 @@ export function SiblingOrderPanel({
                 onClick={() => moveItem(idx, 1)}
                 disabled={idx === draft.length - 1 || saving}
                 aria-label="Move down"
-                className="inline-flex h-7 w-7 items-center justify-center rounded border border-brand-border bg-brand-surface text-brand-primary hover:border-brand-accent disabled:opacity-35"
+                className="inline-flex h-11 w-11 items-center justify-center rounded border border-brand-border bg-brand-surface text-brand-primary hover:border-brand-accent disabled:opacity-35 sm:h-7 sm:w-7"
               >
                 <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
@@ -171,7 +171,7 @@ export function SiblingOrderPanel({
           type="button"
           onClick={handleSave}
           disabled={saving || (!hasChanges && saved)}
-          className="inline-flex h-9 items-center gap-1.5 rounded-md bg-brand-primary px-4 text-xs font-semibold text-brand-surface hover:bg-brand-primary/90 disabled:opacity-50"
+          className="inline-flex h-11 items-center gap-1.5 rounded-md bg-brand-primary px-4 text-sm font-semibold text-brand-surface hover:bg-brand-primary/90 disabled:opacity-50 sm:h-9 sm:text-xs"
         >
           <Check className="h-3.5 w-3.5" aria-hidden="true" />
           <span>{saving ? '…' : c.confirmOrderBtn}</span>

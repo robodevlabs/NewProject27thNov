@@ -44,7 +44,7 @@ export function ArchivalLineageHero({
           {/* Interactive Lineage Chart (First on Mobile, Right on Desktop) */}
           <div className="order-1 lg:order-2 lg:col-span-5">
             <div className="rounded-xl border border-brand-accent/30 bg-[#1B2838] p-4 shadow-sm sm:p-6">
-              <div className="flex items-center justify-between border-b border-brand-surface/10 pb-2.5 text-[11px] font-medium uppercase tracking-wider text-brand-bg/65">
+              <div className="flex items-center justify-between gap-2 border-b border-brand-surface/10 pb-2.5 text-xs font-medium uppercase tracking-wider text-brand-bg/65">
                 <span>{t.home.lineageCaption}</span>
                 <span className="font-mono text-brand-accent">
                   {formatLocaleNumber(19, language)} → {formatLocaleNumber(20, language)}
@@ -53,7 +53,7 @@ export function ArchivalLineageHero({
 
               {/* Root Ancestor Anchor */}
               <div className="mt-4 flex flex-col items-center text-center">
-                <span className="text-[11px] font-medium uppercase tracking-widest text-brand-accent">
+                <span className="text-xs font-medium uppercase tracking-widest text-brand-accent">
                   {formatGenerationHeader(19, language)}
                 </span>
                 <a
@@ -128,13 +128,13 @@ export function ArchivalLineageHero({
                       onFocus={() => setHoveredBranchIdx(branch.index)}
                       onBlur={() => setHoveredBranchIdx(null)}
                       className={cn(
-                        'flex min-h-10 items-center justify-center rounded-md border px-2 py-1.5 text-center transition-colors focus-visible:outline-2 focus-visible:outline-brand-accent sm:min-h-12 sm:px-2.5 sm:py-2',
+                        'flex min-h-11 items-center justify-center rounded-md border px-2 py-2 text-center transition-colors focus-visible:outline-2 focus-visible:outline-brand-accent sm:min-h-12 sm:px-2.5',
                         isHighlighted
                           ? 'border-brand-accent bg-brand-accent text-brand-primary'
                           : 'border-brand-surface/18 bg-brand-primary/80 text-brand-surface hover:border-brand-accent/70'
                       )}
                     >
-                      <span className="font-editorial line-clamp-2 text-xs font-medium leading-snug sm:text-sm">
+                      <span className="font-editorial line-clamp-2 text-sm font-medium leading-snug">
                         {label}
                       </span>
                     </a>
@@ -157,7 +157,7 @@ export function ArchivalLineageHero({
 
           {/* Editorial Copy & CTAs (Second on Mobile, Left on Desktop) */}
           <div className="order-2 lg:order-1 lg:col-span-7">
-            <div className="inline-flex items-center gap-2 border-b border-brand-accent/40 pb-1.5 text-[11px] font-medium uppercase tracking-[0.16em] text-brand-accent sm:text-xs">
+            <div className="inline-flex items-center gap-2 border-b border-brand-accent/40 pb-1.5 text-xs font-medium uppercase tracking-[0.16em] text-brand-accent">
               <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-brand-accent" />
               <span>{t.home.eyebrow}</span>
             </div>
@@ -182,7 +182,7 @@ export function ArchivalLineageHero({
 
               <a
                 href={PUBLIC_ROUTES.history}
-                className="inline-flex h-10 items-center gap-2 rounded-md border border-brand-surface/25 bg-brand-surface/5 px-5 text-sm font-medium text-brand-surface transition-colors hover:border-brand-accent/70 hover:bg-brand-surface/10 sm:h-11 sm:px-6"
+                className="inline-flex h-11 items-center gap-2 rounded-md border border-brand-surface/25 bg-brand-surface/5 px-5 text-sm font-medium text-brand-surface transition-colors hover:border-brand-accent/70 hover:bg-brand-surface/10 sm:px-6"
               >
                 <BookOpen className="h-4 w-4 text-brand-accent" aria-hidden="true" />
                 <span>{t.home.historyCta}</span>
@@ -190,7 +190,7 @@ export function ArchivalLineageHero({
 
               <a
                 href="#register-family"
-                className="inline-flex h-10 items-center gap-1.5 px-2 text-sm font-medium text-brand-bg/80 underline-offset-4 transition-colors hover:text-brand-accent hover:underline"
+                className="inline-flex min-h-11 items-center gap-1.5 px-2 py-2 text-sm font-medium text-brand-bg/80 underline-offset-4 transition-colors hover:text-brand-accent hover:underline"
               >
                 <UserPlus className="h-4 w-4 text-brand-accent" aria-hidden="true" />
                 <span>{t.home.contributeCta}</span>

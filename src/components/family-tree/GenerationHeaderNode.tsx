@@ -22,7 +22,7 @@ export const GenerationHeaderNode = React.memo(function GenerationHeaderNode({
       <span
         className={cn(
           'rounded-full border border-brand-border bg-brand-surface font-semibold tracking-wide text-brand-primary shadow-2xs',
-          compact ? 'px-2.5 py-0.5 text-[10px]' : 'px-3.5 py-1 text-xs'
+          compact ? 'px-2.5 py-0.5 text-xs' : 'px-3.5 py-1 text-xs'
         )}
       >
         {formatGenerationHeader(data.generationNo, language)}

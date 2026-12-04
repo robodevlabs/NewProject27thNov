@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { navigate } from 'astro:transitions/client';
 import {
   ChevronRight,
   GitFork,
@@ -12,7 +13,11 @@ import {
   formatSiblingPosition,
   useLanguage,
 } from '@/hooks/use-language';
-import { listApprovedPersons } from '@/services/persons.service';
+import { useIsomorphicLayoutEffect } from '@/hooks/use-isomorphic-layout-effect';
+import {
+  listApprovedPersons,
+  peekApprovedPersons,
+} from '@/services/persons.service';
 import {
   buildAncestryPath,
   buildChildrenMap,
@@ -61,6 +66,16 @@ export function FamilyTreeExplorer({
     return () => mq.removeEventListener('change', update);
   }, []);
 
+  // Repeat visits can render the cached tree before the first frame.
+  useIsomorphicLayoutEffect(() => {
+    if (personsOverride !== undefined) return;
+    const cached = peekApprovedPersons();
+    if (cached) {
+      setPersons(cached);
+      setLoading(false);
+    }
+  }, [personsOverride]);
+
   React.useEffect(() => {
     if (personsOverride !== undefined) {
       setPersons(personsOverride);
@@ -68,7 +83,7 @@ export function FamilyTreeExplorer({
       return;
     }
     let mounted = true;
-    setLoading(true);
+    if (!peekApprovedPersons()) setLoading(true);
     setLoadError(false);
     listApprovedPersons()
       .then((list) => {
@@ -217,7 +232,10 @@ export function FamilyTreeExplorer({
   );
 
   const handleOpenProfile = React.useCallback((id: string) => {
-    window.location.href = PUBLIC_ROUTES.familyMember(id);
+    const href = PUBLIC_ROUTES.familyMember(id);
+    void navigate(href).catch(() => {
+      window.location.href = href;
+    });
   }, []);
 
   const handleReturnToRoot = React.useCallback(() => {
@@ -303,7 +321,7 @@ export function FamilyTreeExplorer({
         'flex flex-col overflow-hidden bg-brand-bg',
         embedded
           ? 'h-[500px] w-full rounded-xl border border-brand-border sm:h-[640px]'
-          : 'h-[calc(100dvh-6.5rem)] w-full md:h-[calc(100vh-4rem)]'
+          : 'h-[calc(100dvh-7rem)] w-full md:h-[calc(100vh-4rem)]'
       )}
     >
       {/* Top Control Bar */}
@@ -328,7 +346,7 @@ export function FamilyTreeExplorer({
                 <span className="font-semibold text-brand-primary">
                   {getPublicDisplayName(selectedMember, language)}
                 </span>
-                <span className="text-[11px] text-brand-muted">
+                <span className="text-xs text-brand-muted">
                   · {formatGenerationHeader(selectedMember.generation_number, language)}
                 </span>
               </div>
@@ -339,7 +357,7 @@ export function FamilyTreeExplorer({
             {/* Search by Name */}
             <div className="relative w-full sm:w-56 md:w-64">
               <Search
-                className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-brand-muted"
+                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-brand-muted"
                 aria-hidden="true"
               />
               <input
@@ -348,7 +366,7 @@ export function FamilyTreeExplorer({
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder={t.tree.searchPlaceholder}
                 aria-label={t.tree.searchPlaceholder}
-                className="h-8 w-full rounded-md border border-brand-border bg-brand-bg pl-8 pr-3 text-xs text-brand-text placeholder:text-brand-muted"
+                className="h-11 w-full rounded-md border border-brand-border bg-brand-bg pl-9 pr-3 text-base text-brand-text placeholder:text-brand-muted sm:h-9 sm:text-xs"
               />
 
               {normalizedQuery.length > 0 && (
@@ -363,12 +381,12 @@ export function FamilyTreeExplorer({
                               handleFocusMember(match.id);
                               setSearchQuery('');
                             }}
-                            className="flex w-full items-center justify-between px-3 py-2 text-left text-xs hover:bg-brand-bg"
+                            className="flex min-h-11 w-full items-center justify-between gap-3 px-3 py-2.5 text-left text-sm hover:bg-brand-bg"
                           >
                             <span className="font-medium text-brand-primary">
                               {getPublicDisplayName(match, language)}
                             </span>
-                            <span className="text-[11px] text-brand-muted">
+                            <span className="shrink-0 text-xs text-brand-muted">
                               {formatGenerationHeader(match.generation_number, language)}
                             </span>
                           </button>
@@ -376,7 +394,7 @@ export function FamilyTreeExplorer({
                       ))}
                     </ul>
                   ) : (
-                    <p className="px-3 py-2 text-xs text-brand-muted">{t.tree.noMatches}</p>
+                    <p className="px-3 py-2.5 text-sm text-brand-muted">{t.tree.noMatches}</p>
                   )}
                 </div>
               )}
@@ -387,7 +405,7 @@ export function FamilyTreeExplorer({
                 aria-label={t.tree.allGenerations}
                 value={activeGenFilter}
                 onChange={(e) => handleGenerationChange(e.target.value)}
-                className="h-8 rounded-md border border-brand-border bg-brand-bg px-2.5 text-xs text-brand-text"
+                className="h-11 min-w-0 flex-1 rounded-md border border-brand-border bg-brand-bg px-2.5 text-sm text-brand-text sm:h-9 sm:flex-none sm:text-xs"
               >
                 <option value="all">{t.tree.allGenerations}</option>
                 {availableGenerations.map((gen) => (
@@ -402,7 +420,7 @@ export function FamilyTreeExplorer({
               aria-label={t.tree.allBranches}
               value={activeBranchFilter}
               onChange={(e) => handleBranchChange(e.target.value)}
-              className="h-8 rounded-md border border-brand-border bg-brand-bg px-2 text-xs text-brand-text sm:px-2.5"
+              className="h-11 min-w-0 flex-1 rounded-md border border-brand-border bg-brand-bg px-2.5 text-sm text-brand-text sm:h-9 sm:flex-none sm:text-xs"
             >
               <option value="all">{t.tree.allBranches}</option>
               {BRANCHES.map((b) => (
@@ -415,11 +433,12 @@ export function FamilyTreeExplorer({
             <button
               type="button"
               onClick={handleReturnToRoot}
+              aria-label={t.tree.fitToScreen}
               title={t.tree.fitToScreen}
-              className="inline-flex h-8 items-center gap-1.5 rounded-md border border-brand-border bg-brand-surface px-2.5 text-xs font-medium text-brand-primary hover:border-brand-accent"
+              className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-md border border-brand-border bg-brand-surface px-3 text-sm font-medium text-brand-primary hover:border-brand-accent sm:h-9 sm:text-xs"
             >
               <Maximize2 className="hidden h-3.5 w-3.5 md:inline" aria-hidden="true" />
-              <RotateCcw className="h-3.5 w-3.5 md:hidden" aria-hidden="true" />
+              <RotateCcw className="h-4 w-4 md:hidden" aria-hidden="true" />
               <span className="hidden lg:inline">{t.tree.fitToScreen}</span>
             </button>
           </div>
@@ -427,7 +446,7 @@ export function FamilyTreeExplorer({
 
         {/* Ancestry Breadcrumb Bar */}
         {ancestryPath.length > 0 && (
-          <div className="flex items-center justify-between gap-3 border-t border-brand-border bg-brand-bg/70 px-4 py-1.5 text-xs sm:px-6">
+          <div className="flex items-center justify-between gap-3 border-t border-brand-border bg-brand-bg/70 px-3 py-1.5 text-xs sm:px-6">
             <nav
               aria-label={t.tree.ancestryBreadcrumb}
               className="flex min-w-0 items-center gap-1 overflow-x-auto whitespace-nowrap"
@@ -445,8 +464,8 @@ export function FamilyTreeExplorer({
                     onClick={() => handleFocusMember(node.id)}
                     className={
                       node.id === selectedId
-                        ? 'shrink-0 font-semibold text-brand-primary'
-                        : 'shrink-0 text-brand-muted hover:text-brand-primary hover:underline'
+                        ? 'inline-flex min-h-9 shrink-0 items-center font-semibold text-brand-primary'
+                        : 'inline-flex min-h-9 shrink-0 items-center text-brand-muted hover:text-brand-primary hover:underline'
                     }
                   >
                     {getPublicDisplayName(node, language)}
@@ -461,8 +480,24 @@ export function FamilyTreeExplorer({
       {/* Main Viewport Canvas */}
       <div className="relative flex-1 overflow-hidden">
         {loading ? (
-          <div className="flex h-full items-center justify-center p-8 text-sm text-brand-muted">
-            {t.admin.loadingData}
+          <div
+            role="status"
+            aria-busy="true"
+            className="flex h-full items-center justify-center overflow-hidden bg-brand-bg p-6"
+          >
+            <div className="flex w-full max-w-2xl flex-col items-center gap-4">
+              <div className="skeleton-shimmer h-20 w-40 rounded-lg sm:h-24 sm:w-48" />
+              <div className="h-6 w-px bg-brand-border" aria-hidden="true" />
+              <div className="flex w-full items-start justify-center gap-3 sm:gap-6">
+                {Array.from({ length: 3 }).map((_, index) => (
+                  <div
+                    key={index}
+                    className="skeleton-shimmer h-20 w-28 rounded-lg sm:h-24 sm:w-36"
+                  />
+                ))}
+              </div>
+              <span className="sr-only">{t.admin.loadingData}</span>
+            </div>
           </div>
         ) : loadError ? (
           <div className="flex h-full items-center justify-center p-8 text-center text-sm text-brand-muted">

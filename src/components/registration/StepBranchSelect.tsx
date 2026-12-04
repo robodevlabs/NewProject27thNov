@@ -71,7 +71,7 @@ export function StepBranchSelect({
           )}
         </div>
         <div className="min-w-0">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-brand-accent sm:text-xs">
+          <p className="text-xs font-semibold uppercase tracking-wider text-brand-accent">
             {t.contribute.foundingAncestorLabel}
           </p>
           <p className="text-base font-semibold text-brand-primary sm:text-lg">{rootName}</p>
@@ -83,13 +83,13 @@ export function StepBranchSelect({
 
       {/* Six 20th-Generation Branches */}
       {loading ? (
-        <div className="grid grid-cols-2 gap-2.5 sm:gap-3.5 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-2.5 min-[380px]:grid-cols-2 sm:gap-3.5 lg:grid-cols-3">
           {BRANCH_INDICES.map((idx) => (
-            <div key={idx} className="skeleton-shimmer h-18 rounded-lg sm:h-24" />
+            <div key={idx} className="skeleton-shimmer h-20 rounded-lg sm:h-24" />
           ))}
         </div>
       ) : (
-        <div className="grid grid-cols-2 gap-2.5 sm:gap-4 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-2.5 min-[380px]:grid-cols-2 sm:gap-4 lg:grid-cols-3">
           {BRANCH_INDICES.map((idx, pos) => {
             const branch =
               branches.find((b) => b.sibling_order === idx) ??
@@ -113,7 +113,7 @@ export function StepBranchSelect({
                 onClick={() => onSelectBranch(branch?.id ?? null, idx)}
                 aria-pressed={isSelected}
                 className={cn(
-                  'group relative flex min-h-16 items-center gap-2.5 rounded-lg border p-2.5 text-left transition-all sm:min-h-24 sm:gap-3.5 sm:p-4',
+                  'group relative flex min-h-[4.5rem] items-center gap-3 rounded-lg border p-3 text-left transition-all sm:min-h-24 sm:gap-3.5 sm:p-4',
                   isSelected
                     ? 'border-brand-primary bg-brand-primary/5 ring-2 ring-brand-primary'
                     : 'border-brand-border bg-brand-surface hover:border-brand-accent'
@@ -134,17 +134,17 @@ export function StepBranchSelect({
                 </div>
 
                 <div className="min-w-0 flex-1">
-                  <p className="text-[10px] font-semibold uppercase tracking-wider text-brand-accent sm:text-[11px]">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-brand-accent">
                     {positionLabel}
                   </p>
-                  <p className="truncate text-sm font-semibold text-brand-primary sm:text-base">
+                  <p className="line-clamp-2 break-words text-sm font-semibold leading-snug text-brand-primary sm:text-base">
                     {displayName}
                   </p>
                   <p className="mt-0.5 hidden text-xs text-brand-muted sm:block">
                     {formatGenerationHeader(20, language)}
                   </p>
                   {branch && (
-                    <p className="mt-0.5 text-[11px] text-brand-muted sm:mt-1 sm:text-xs">
+                    <p className="mt-0.5 text-xs text-brand-muted sm:mt-1">
                       {formatLocaleNumber(descendantCount, language)}{' '}
                       {t.contribute.recordedDescendantsLabel}
                     </p>

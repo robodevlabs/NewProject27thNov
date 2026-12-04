@@ -134,7 +134,7 @@ export function StepMissingGenerations({
             <button
               type="button"
               onClick={onRemoveLastGeneration}
-              className="inline-flex h-10 sm:h-11 items-center gap-1.5 rounded-md border border-brand-border bg-brand-surface px-4 text-sm font-medium text-brand-primary hover:border-brand-accent"
+              className="inline-flex h-11 items-center gap-1.5 rounded-md border border-brand-border bg-brand-surface px-4 text-sm font-medium text-brand-primary hover:border-brand-accent"
             >
               <Minus className="h-4 w-4" aria-hidden="true" />
               {t.contribute.removeLastGenBtn}
@@ -143,7 +143,7 @@ export function StepMissingGenerations({
           <button
             type="button"
             onClick={onAddGeneration}
-            className="inline-flex h-10 sm:h-11 items-center gap-1.5 rounded-md border border-brand-primary bg-brand-primary px-4 text-sm font-medium text-brand-surface hover:bg-brand-primary/90"
+            className="inline-flex h-11 items-center gap-1.5 rounded-md border border-brand-primary bg-brand-primary px-4 text-sm font-medium text-brand-surface hover:bg-brand-primary/90"
           >
             <Plus className="h-4 w-4" aria-hidden="true" />
             {t.contribute.addNextGenBtn}

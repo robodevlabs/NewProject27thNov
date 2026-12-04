@@ -24,6 +24,7 @@ import {
   removeAsset,
   uploadAsset,
 } from '@/services/storage.service';
+import { invalidateApprovedPersons } from '@/services/persons.service';
 
 // ─── Auth ────────────────────────────────────────────────────────────────────
 
@@ -305,6 +306,7 @@ export async function approveSubmission(
     );
   }
 
+  invalidateApprovedPersons();
   return { data: data as Record<string, unknown>, error: null };
 }
 
@@ -461,6 +463,7 @@ export async function updatePersonAdmin(
     p_private_patch: privatePatch,
   });
   if (error) return { data: null, error: error.message };
+  invalidateApprovedPersons();
   return { data: data as PublicPerson, error: null };
 }
 
@@ -473,6 +476,7 @@ export async function archivePersonAdmin(
     p_reason: reason,
   });
   if (error) return { data: null, error: error.message };
+  invalidateApprovedPersons();
   return { data: data as PublicPerson, error: null };
 }
 
@@ -485,6 +489,7 @@ export async function createPersonAdmin(
     p_private_data: privateData,
   });
   if (error) return { data: null, error: error.message };
+  invalidateApprovedPersons();
   return { data: data as PublicPerson, error: null };
 }
 
@@ -531,6 +536,7 @@ export async function reorderSiblingsAdmin(
     p_ordered_child_ids: orderedChildIds,
   });
   if (error) return { data: null, error: error.message };
+  invalidateApprovedPersons();
   return { data: (data ?? []) as PublicPerson[], error: null };
 }
 

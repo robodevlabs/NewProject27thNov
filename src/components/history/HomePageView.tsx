@@ -1,6 +1,10 @@
 import * as React from 'react';
 import { isSupabaseConfigured } from '@/lib/config/env';
-import { listApprovedPersons } from '@/services/persons.service';
+import { useIsomorphicLayoutEffect } from '@/hooks/use-isomorphic-layout-effect';
+import {
+  listApprovedPersons,
+  peekApprovedPersons,
+} from '@/services/persons.service';
 import type { PublicPerson } from '@/types/genealogy';
 import { ArchivalLineageHero } from '@/components/home/ArchivalLineageHero';
 import { FoundingAncestorSection } from '@/components/home/FoundingAncestorSection';
@@ -14,6 +18,15 @@ export function HomePageView() {
   const [loading, setLoading] = React.useState(true);
   const [error, setError] = React.useState(false);
 
+  // Repeat visits can paint the cached public records before the first frame.
+  useIsomorphicLayoutEffect(() => {
+    const cached = peekApprovedPersons();
+    if (cached) {
+      setPersons(cached);
+      setLoading(false);
+    }
+  }, []);
+
   const loadPersons = React.useCallback(async () => {
     if (!isSupabaseConfigured()) {
       setLoading(false);
@@ -21,7 +34,8 @@ export function HomePageView() {
       return;
     }
 
-    setLoading(true);
+    // Keep existing content visible while silently refreshing stale data.
+    if (!peekApprovedPersons()) setLoading(true);
     setError(false);
     try {
       const approved = await listApprovedPersons();

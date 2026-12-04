@@ -6,13 +6,11 @@ import { SITE_CONFIG } from '@/constants/site';
 interface Props {
   title?: string;
   description?: string;
-  enableTransitions?: boolean;
 }
 
 const {
   title = SITE_CONFIG.name,
   description = SITE_CONFIG.description,
-  enableTransitions = false,
 } = Astro.props;
 
 const pageTitle = title === SITE_CONFIG.name ? title : `${title} — ${SITE_CONFIG.name}`;
@@ -24,14 +22,15 @@ const pageTitle = title === SITE_CONFIG.name ? title : `${title} — ${SITE_CONF
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content={description} />
+    <meta name="theme-color" content="#F6F3EC" />
     <script is:inline>
-      // Apply the saved language before the first paint. Static pages are built
-      // in English, so Nepali visitors must not see the English markup while
-      // React islands hydrate.
+      // Correct the document language before the first paint. Static HTML is
+      // built in English, so Nepali visitors get an immediate language update
+      // without hiding the header or waiting for React to hydrate.
       (function () {
         var root = document.documentElement;
 
-        var storedLanguage = function () {
+        var readLanguage = function () {
           try {
             return window.localStorage.getItem('brb_language') === 'ne' ? 'ne' : 'en';
           } catch (error) {
@@ -39,92 +38,30 @@ const pageTitle = title === SITE_CONFIG.name ? title : `${title} — ${SITE_CONF
           }
         };
 
-        var lang = storedLanguage();
-        root.lang = lang;
+        var applyLanguage = function (event) {
+          var lang = readLanguage();
+          root.lang = lang;
+          root.dataset.lang = lang;
+          root.dataset.i18nReady = '1';
+          // Sync the incoming document too, so the language never flips back
+          // to English between the swap and React hydration.
+          var nextDocument = event && event.newDocument;
+          if (nextDocument && nextDocument.documentElement) {
+            nextDocument.documentElement.lang = lang;
+            nextDocument.documentElement.dataset.lang = lang;
+          }
+        };
 
-        if (lang !== 'ne') {
-          return;
+        applyLanguage();
+
+        if (!window.__brbLanguageSyncBound) {
+          window.__brbLanguageSyncBound = true;
+          document.addEventListener('astro:before-swap', applyLanguage);
+          document.addEventListener('astro:after-swap', applyLanguage);
+          document.addEventListener('astro:page-load', applyLanguage);
         }
-
-        var fallbackTimer = null;
-        var observer = null;
-
-        var reveal = function () {
-          if (fallbackTimer) {
-            window.clearTimeout(fallbackTimer);
-            fallbackTimer = null;
-          }
-          root.removeAttribute('data-language-pending');
-        };
-
-        var armFallback = function () {
-          if (fallbackTimer) {
-            window.clearTimeout(fallbackTimer);
-          }
-          // Never leave the page hidden if hydration fails entirely.
-          fallbackTimer = window.setTimeout(reveal, 10000);
-        };
-
-        var watchHydration = function () {
-          if (!document.querySelector('astro-island[ssr]')) {
-            reveal();
-            return;
-          }
-
-          if (observer || !window.MutationObserver) {
-            return;
-          }
-
-          observer = new MutationObserver(function () {
-            if (!document.querySelector('astro-island[ssr]')) {
-              observer.disconnect();
-              observer = null;
-              reveal();
-            }
-          });
-
-          observer.observe(root, {
-            subtree: true,
-            attributes: true,
-            attributeFilter: ['ssr'],
-          });
-        };
-
-        root.setAttribute('data-language-pending', 'ne');
-        armFallback();
-
-        if (document.readyState === 'loading') {
-          document.addEventListener('DOMContentLoaded', watchHydration, { once: true });
-        } else {
-          watchHydration();
-        }
-
-        // Admin routes use Astro's ClientRouter; guard each client-side swap too.
-        document.addEventListener('astro:before-swap', function () {
-          if (storedLanguage() === 'ne') {
-            root.lang = 'ne';
-            root.setAttribute('data-language-pending', 'ne');
-            armFallback();
-          } else {
-            reveal();
-          }
-        });
-        document.addEventListener('astro:after-swap', function () {
-          if (storedLanguage() === 'ne') {
-            root.lang = 'ne';
-          }
-          watchHydration();
-        });
-        document.addEventListener('astro:page-load', watchHydration);
       })();
     </script>
-    <noscript>
-      <style>
-        html[data-language-pending='ne'] astro-island[ssr] {
-          visibility: visible;
-        }
-      </style>
-    </noscript>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -134,40 +71,41 @@ const pageTitle = title === SITE_CONFIG.name ? title : `${title} — ${SITE_CONF
     />
     <title>{pageTitle}</title>
     <script is:inline>
+      // A slim, delayed progress bar gives feedback only when a client-side
+      // navigation actually takes long enough to notice.
       (function () {
-        try {
-          var lang = localStorage.getItem('brb_language') === 'ne' ? 'ne' : 'en';
-          var root = document.documentElement;
-          root.lang = lang;
-          root.dataset.lang = lang;
-          if (lang === 'ne') {
-            window.setTimeout(function () {
-              root.dataset.i18nReady = '1';
-            }, 300);
+        if (window.__brbNavigationProgressBound) return;
+        window.__brbNavigationProgressBound = true;
+
+        var timer = null;
+        var getBar = function () {
+          return document.getElementById('navigation-progress');
+        };
+        var hide = function () {
+          if (timer) {
+            window.clearTimeout(timer);
+            timer = null;
           }
-        } catch (e) {}
+          var bar = getBar();
+          if (bar) bar.removeAttribute('data-active');
+        };
+        var showSoon = function () {
+          if (timer) window.clearTimeout(timer);
+          timer = window.setTimeout(function () {
+            var bar = getBar();
+            if (bar) bar.setAttribute('data-active', 'true');
+          }, 160);
+        };
+
+        document.addEventListener('astro:before-preparation', showSoon);
+        document.addEventListener('astro:page-load', hide);
+        document.addEventListener('astro:before-swap', hide);
       })();
-      document.addEventListener('astro:after-swap', function () {
-        try {
-          var lang = localStorage.getItem('brb_language') === 'ne' ? 'ne' : 'en';
-          var root = document.documentElement;
-          root.lang = lang;
-          root.dataset.lang = lang;
-          root.dataset.i18nReady = '1';
-        } catch (e) {}
-      });
     </script>
-    <style is:inline>
-      html[data-lang='ne']:not([data-i18n-ready='1']) body {
-        opacity: 0;
-      }
-    </style>
-    {enableTransitions && <ClientRouter />}
+    <ClientRouter />
   </head>
   <body class="flex min-h-screen flex-col bg-brand-bg text-brand-text antialiased">
-    <div class="language-pending-loader" aria-hidden="true">
-      <span class="language-pending-loader__ring"></span>
-    </div>
+    <div id="navigation-progress" class="navigation-progress" aria-hidden="true"></div>
     <a
       href="#main-content"
       class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-brand-primary focus:px-3 focus:py-2 focus:text-sm focus:font-medium focus:text-brand-surface"

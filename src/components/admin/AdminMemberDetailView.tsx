@@ -272,11 +272,11 @@ export function AdminMemberDetailView({ currentPath }: AdminMemberDetailViewProp
         <div>
           <a
             href={ADMIN_ROUTES.members}
-            className="text-xs font-medium text-brand-primary hover:text-brand-accent"
+            className="inline-flex min-h-9 items-center text-sm font-medium text-brand-primary hover:text-brand-accent"
           >
             {t.admin.members.detail.backToList}
           </a>
-          <h1 className="mt-1 text-2xl font-bold text-brand-primary">
+          <h1 className="mt-1 text-xl font-bold text-brand-primary sm:text-2xl">
             {t.admin.members.detail.title}
           </h1>
         </div>
@@ -296,13 +296,13 @@ export function AdminMemberDetailView({ currentPath }: AdminMemberDetailViewProp
         {loading ? (
           <DetailPageSkeleton />
         ) : !detail ? (
-          <div className="rounded-lg border border-brand-border bg-brand-surface p-8 text-center text-sm text-brand-muted">
+          <div className="rounded-lg border border-brand-border bg-brand-surface p-6 text-center text-sm text-brand-muted sm:p-8">
             {t.admin.emptyState}
           </div>
         ) : (
           <div className="space-y-6">
             {/* Profile Photograph Management */}
-            <section className="rounded-lg border border-brand-border bg-brand-surface p-5 sm:p-6">
+            <section className="rounded-lg border border-brand-border bg-brand-surface p-4 sm:p-6">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="text-sm font-semibold uppercase tracking-wider text-brand-accent">
                   {d.photoSection}
@@ -361,7 +361,7 @@ export function AdminMemberDetailView({ currentPath }: AdminMemberDetailViewProp
                         type="button"
                         onClick={handleConfirmPhotoUpload}
                         disabled={photoBusy !== null}
-                        className="inline-flex h-10 items-center gap-2 rounded-md bg-brand-primary px-4 text-xs font-semibold text-brand-surface hover:bg-brand-primary/90 disabled:opacity-50"
+                        className="inline-flex h-11 items-center gap-2 rounded-md bg-brand-primary px-4 text-sm font-semibold text-brand-surface hover:bg-brand-primary/90 disabled:opacity-50 sm:h-10 sm:text-xs"
                       >
                         {photoBusy === 'uploading' ? (
                           <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -376,7 +376,7 @@ export function AdminMemberDetailView({ currentPath }: AdminMemberDetailViewProp
                         type="button"
                         onClick={clearPendingPreview}
                         disabled={photoBusy !== null}
-                        className="inline-flex h-10 items-center gap-1.5 rounded-md border border-brand-border bg-brand-surface px-3.5 text-xs font-medium text-brand-primary hover:border-brand-accent disabled:opacity-50"
+                        className="inline-flex h-11 items-center gap-1.5 rounded-md border border-brand-border bg-brand-surface px-3.5 text-sm font-medium text-brand-primary hover:border-brand-accent disabled:opacity-50 sm:h-10 sm:text-xs"
                       >
                         <X className="h-4 w-4" aria-hidden="true" />
                         <span>{d.photoCancelPreviewBtn}</span>
@@ -386,7 +386,7 @@ export function AdminMemberDetailView({ currentPath }: AdminMemberDetailViewProp
                     <div className="flex flex-wrap items-center gap-2.5">
                       <label
                         htmlFor="admin-member-photo-input"
-                        className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-md bg-brand-primary px-4 text-xs font-semibold text-brand-surface hover:bg-brand-primary/90"
+                        className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-md bg-brand-primary px-4 text-sm font-semibold text-brand-surface hover:bg-brand-primary/90 sm:h-10 sm:text-xs"
                       >
                         <Upload className="h-4 w-4" aria-hidden="true" />
                         <span>{detail.photo_path ? d.photoReplaceBtn : d.photoUploadBtn}</span>
@@ -401,7 +401,7 @@ export function AdminMemberDetailView({ currentPath }: AdminMemberDetailViewProp
                             setConfirmingRemovePhoto(true);
                           }}
                           disabled={photoBusy !== null}
-                          className="inline-flex h-10 items-center gap-1.5 rounded-md border border-red-200 bg-red-50 px-3.5 text-xs font-medium text-red-700 hover:bg-red-100 disabled:opacity-50"
+                          className="inline-flex h-11 items-center gap-1.5 rounded-md border border-red-200 bg-red-50 px-3.5 text-sm font-medium text-red-700 hover:bg-red-100 disabled:opacity-50 sm:h-10 sm:text-xs"
                         >
                           <Trash2 className="h-4 w-4" aria-hidden="true" />
                           <span>{d.photoRemoveBtn}</span>
@@ -418,7 +418,7 @@ export function AdminMemberDetailView({ currentPath }: AdminMemberDetailViewProp
                           type="button"
                           onClick={handleConfirmRemovePhoto}
                           disabled={photoBusy !== null}
-                          className="inline-flex h-9 items-center gap-1.5 rounded-md bg-red-700 px-3.5 text-xs font-semibold text-white hover:bg-red-800 disabled:opacity-50"
+                          className="inline-flex h-11 items-center gap-1.5 rounded-md bg-red-700 px-3.5 text-sm font-semibold text-white hover:bg-red-800 disabled:opacity-50 sm:h-9 sm:text-xs"
                         >
                           {photoBusy === 'removing' && (
                             <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
@@ -431,7 +431,7 @@ export function AdminMemberDetailView({ currentPath }: AdminMemberDetailViewProp
                           type="button"
                           onClick={() => setConfirmingRemovePhoto(false)}
                           disabled={photoBusy !== null}
-                          className="inline-flex h-9 items-center rounded-md border border-brand-border bg-brand-surface px-3 text-xs font-medium text-brand-primary hover:border-brand-accent"
+                          className="inline-flex h-11 items-center rounded-md border border-brand-border bg-brand-surface px-3 text-sm font-medium text-brand-primary hover:border-brand-accent sm:h-9 sm:text-xs"
                         >
                           {d.cancelBtn}
                         </button>
@@ -443,7 +443,7 @@ export function AdminMemberDetailView({ currentPath }: AdminMemberDetailViewProp
             </section>
 
             <form onSubmit={handleSave} className="space-y-6">
-            <section className="rounded-lg border border-brand-border bg-brand-surface p-6 space-y-4">
+            <section className="space-y-4 rounded-lg border border-brand-border bg-brand-surface p-4 sm:p-6">
               <h2 className="text-sm font-semibold uppercase tracking-wider text-brand-accent">
                 {t.member.personalSection}
               </h2>
@@ -566,7 +566,7 @@ export function AdminMemberDetailView({ currentPath }: AdminMemberDetailViewProp
             </section>
 
             {/* Private Details */}
-            <section className="rounded-lg border border-brand-border bg-brand-surface p-6 space-y-4">
+            <section className="space-y-4 rounded-lg border border-brand-border bg-brand-surface p-4 sm:p-6">
               <h2 className="text-sm font-semibold uppercase tracking-wider text-brand-accent">
                 {t.admin.members.detail.privateSection}
               </h2>
@@ -629,17 +629,17 @@ export function AdminMemberDetailView({ currentPath }: AdminMemberDetailViewProp
               </div>
             </section>
 
-            <div className="flex items-center justify-end gap-3">
+            <div className="flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-end sm:gap-3">
               <a
                 href={ADMIN_ROUTES.members}
-                className="inline-flex h-10 items-center rounded-md border border-brand-border bg-brand-surface px-4 text-xs font-medium text-brand-muted"
+                className="inline-flex h-11 w-full items-center justify-center rounded-md border border-brand-border bg-brand-surface px-4 text-sm font-medium text-brand-muted sm:h-10 sm:w-auto sm:text-xs"
               >
                 {t.admin.members.detail.cancelBtn}
               </a>
               <button
                 type="submit"
                 disabled={saving || !fullName.trim()}
-                className="h-10 rounded-md bg-brand-primary px-6 text-xs font-medium text-brand-surface disabled:opacity-50"
+                className="h-11 w-full rounded-md bg-brand-primary px-6 text-sm font-medium text-brand-surface disabled:opacity-50 sm:h-10 sm:w-auto sm:text-xs"
               >
                 {saving ? '…' : t.admin.members.detail.saveBtn}
               </button>

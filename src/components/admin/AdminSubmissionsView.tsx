@@ -87,7 +87,9 @@ export function AdminSubmissionsView({ currentPath }: AdminSubmissionsViewProps)
     <AdminShell currentPath={currentPath}>
       <div className="space-y-6">
         <header>
-          <h1 className="text-2xl font-bold text-brand-primary">{t.admin.submissions.title}</h1>
+          <h1 className="text-xl font-bold text-brand-primary sm:text-2xl">
+            {t.admin.submissions.title}
+          </h1>
           <p className="mt-1 text-sm text-brand-muted">{t.admin.submissions.subtitle}</p>
         </header>
 
@@ -102,7 +104,7 @@ export function AdminSubmissionsView({ currentPath }: AdminSubmissionsViewProps)
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder={t.admin.submissions.searchPlaceholder}
-            className="h-10 w-full rounded-md border border-brand-border bg-brand-surface pl-9 pr-3 text-sm text-brand-text"
+            className="h-11 w-full rounded-md border border-brand-border bg-brand-surface pl-9 pr-3 text-base text-brand-text sm:h-10 sm:text-sm"
           />
         </div>
 
@@ -114,7 +116,7 @@ export function AdminSubmissionsView({ currentPath }: AdminSubmissionsViewProps)
               type="button"
               onClick={() => setStatusFilter(tab.value)}
               className={cn(
-                'rounded-md border px-3 py-1.5 text-xs font-medium transition-colors',
+                'inline-flex min-h-11 items-center rounded-md border px-3.5 text-sm font-medium transition-colors sm:min-h-9 sm:px-3 sm:text-xs',
                 statusFilter === tab.value
                   ? 'border-brand-primary bg-brand-primary text-brand-surface'
                   : 'border-brand-border bg-brand-surface text-brand-muted hover:text-brand-primary'
@@ -132,18 +134,18 @@ export function AdminSubmissionsView({ currentPath }: AdminSubmissionsViewProps)
         )}
 
         {/* Submissions Table */}
-        <div className="overflow-x-auto rounded-lg border border-brand-border bg-brand-surface">
-          <table className="w-full text-left text-sm">
+        <div className="-mx-3 overflow-x-auto overscroll-x-contain rounded-none border-y border-brand-border bg-brand-surface sm:mx-0 sm:rounded-lg sm:border">
+          <table className="w-full min-w-[64rem] text-left text-sm">
             <thead className="border-b border-brand-border bg-brand-bg/60 text-xs text-brand-muted">
               <tr>
-                <th className="px-4 py-3 font-medium">{t.admin.submissions.columns.submitter}</th>
-                <th className="px-4 py-3 font-medium">{t.admin.submissions.columns.contact}</th>
-                <th className="px-4 py-3 font-medium">{t.admin.submissions.columns.branch}</th>
-                <th className="px-4 py-3 font-medium">{t.admin.submissions.columns.latestAncestor}</th>
-                <th className="px-4 py-3 font-medium">{t.admin.submissions.columns.members}</th>
-                <th className="px-4 py-3 font-medium">{t.admin.submissions.columns.status}</th>
-                <th className="px-4 py-3 font-medium">{t.admin.submissions.columns.submittedAt}</th>
-                <th className="px-4 py-3" />
+                <th className="px-3 py-3 font-medium sm:px-4">{t.admin.submissions.columns.submitter}</th>
+                <th className="px-3 py-3 font-medium sm:px-4">{t.admin.submissions.columns.contact}</th>
+                <th className="px-3 py-3 font-medium sm:px-4">{t.admin.submissions.columns.branch}</th>
+                <th className="px-3 py-3 font-medium sm:px-4">{t.admin.submissions.columns.latestAncestor}</th>
+                <th className="px-3 py-3 font-medium sm:px-4">{t.admin.submissions.columns.members}</th>
+                <th className="px-3 py-3 font-medium sm:px-4">{t.admin.submissions.columns.status}</th>
+                <th className="px-3 py-3 font-medium sm:px-4">{t.admin.submissions.columns.submittedAt}</th>
+                <th className="px-3 py-3 sm:px-4" />
               </tr>
             </thead>
             <tbody
@@ -171,17 +173,17 @@ export function AdminSubmissionsView({ currentPath }: AdminSubmissionsViewProps)
 
                   return (
                     <tr key={sub.id} className="hover:bg-brand-bg/40">
-                      <td className="px-4 py-3">
+                      <td className="px-3 py-3 sm:px-4">
                         <p className="font-medium text-brand-text">{sub.submitter_name}</p>
                         {sub.submitter_name_ne && (
                           <p className="text-xs text-brand-muted">{sub.submitter_name_ne}</p>
                         )}
                       </td>
-                      <td className="px-4 py-3 text-xs">
+                      <td className="px-3 py-3 sm:px-4 text-xs">
                         {sub.submitter_phone ? (
                           <a
                             href={`tel:${sub.submitter_phone}`}
-                            className="inline-flex items-center gap-1 font-medium text-brand-primary hover:text-brand-accent"
+                            className="inline-flex min-h-9 items-center gap-1 font-medium text-brand-primary hover:text-brand-accent"
                           >
                             <Phone className="h-3 w-3" aria-hidden="true" />
                             <span>{sub.submitter_phone}</span>
@@ -193,12 +195,12 @@ export function AdminSubmissionsView({ currentPath }: AdminSubmissionsViewProps)
                           <p className="mt-0.5 text-brand-muted">{sub.submitter_email}</p>
                         )}
                       </td>
-                      <td className="px-4 py-3 text-xs text-brand-text">
+                      <td className="px-3 py-3 sm:px-4 text-xs text-brand-text">
                         {branchNum != null
                           ? `${t.tree.branchPrefix} ${formatLocaleNumber(branchNum, language)}`
                           : '—'}
                       </td>
-                      <td className="px-4 py-3 text-xs text-brand-text">
+                      <td className="px-3 py-3 sm:px-4 text-xs text-brand-text">
                         {ancestorName ? (
                           <span>
                             {ancestorName}{' '}
@@ -211,19 +213,19 @@ export function AdminSubmissionsView({ currentPath }: AdminSubmissionsViewProps)
                           <span className="text-brand-muted">{t.admin.submissions.noAncestor}</span>
                         )}
                       </td>
-                      <td className="px-4 py-3 text-xs text-brand-muted">
+                      <td className="px-3 py-3 sm:px-4 text-xs text-brand-muted">
                         {formatLocaleNumber(sub.member_count, language)}
                       </td>
-                      <td className="px-4 py-3">
+                      <td className="px-3 py-3 sm:px-4">
                         <StatusBadge status={sub.status} t={t} />
                       </td>
-                      <td className="whitespace-nowrap px-4 py-3 text-xs text-brand-muted">
+                      <td className="whitespace-nowrap px-3 py-3 text-xs text-brand-muted sm:px-4">
                         {new Date(sub.created_at).toLocaleDateString()}
                       </td>
-                      <td className="px-4 py-3 text-right">
+                      <td className="px-3 py-3 text-right sm:px-4">
                         <a
                           href={ADMIN_ROUTES.submissionDetail(sub.id)}
-                          className="text-xs font-medium text-brand-primary hover:text-brand-accent"
+                          className="inline-flex min-h-11 items-center rounded-md px-2 text-sm font-medium text-brand-primary hover:bg-brand-bg hover:text-brand-accent sm:min-h-9 sm:text-xs"
                         >
                           {t.admin.submissions.reviewAction} →
                         </a>
@@ -238,27 +240,27 @@ export function AdminSubmissionsView({ currentPath }: AdminSubmissionsViewProps)
 
         {/* Pagination */}
         {totalPages > 1 && (
-          <div className="flex items-center justify-between gap-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <span className="text-xs text-brand-muted">
               {formatLocaleNumber(count, language)} total
             </span>
-            <div className="flex gap-2">
+            <div className="flex items-center gap-1.5">
               <button
                 type="button"
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
                 disabled={page === 1}
-                className="rounded-md border border-brand-border px-3 py-1.5 text-xs font-medium text-brand-muted disabled:opacity-40"
+                className="inline-flex min-h-11 items-center rounded-md border border-brand-border px-3 text-sm font-medium text-brand-muted disabled:opacity-40"
               >
                 Previous
               </button>
-              <span className="flex items-center px-2 text-xs text-brand-muted">
+              <span className="flex items-center px-1.5 text-xs text-brand-muted">
                 {formatLocaleNumber(page, language)} / {formatLocaleNumber(totalPages, language)}
               </span>
               <button
                 type="button"
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                 disabled={page === totalPages}
-                className="rounded-md border border-brand-border px-3 py-1.5 text-xs font-medium text-brand-muted disabled:opacity-40"
+                className="inline-flex min-h-11 items-center rounded-md border border-brand-border px-3 text-sm font-medium text-brand-muted disabled:opacity-40"
               >
                 Next
               </button>

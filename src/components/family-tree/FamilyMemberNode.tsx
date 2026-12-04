@@ -52,7 +52,7 @@ export const FamilyMemberNode = React.memo(function FamilyMemberNode({
         }
       }}
       className={cn(
-        'group relative flex cursor-pointer flex-col rounded-lg border bg-brand-surface transition-all select-none',
+        'group relative flex cursor-pointer touch-manipulation flex-col rounded-lg border bg-brand-surface transition-all select-none',
         compact ? 'h-[176px] w-[128px]' : 'h-[248px] w-[176px]',
         isRoot
           ? 'border-brand-primary ring-1 ring-brand-accent/40 shadow-sm'
@@ -111,7 +111,7 @@ export const FamilyMemberNode = React.memo(function FamilyMemberNode({
           title={displayName}
           className={cn(
             'line-clamp-2 font-semibold leading-snug',
-            compact ? 'text-[11px] leading-tight' : 'text-[13px]',
+            compact ? 'text-xs leading-tight' : 'text-[13px]',
             isRoot ? 'text-brand-surface' : 'text-brand-primary'
           )}
         >
@@ -121,7 +121,7 @@ export const FamilyMemberNode = React.memo(function FamilyMemberNode({
         <p
           className={cn(
             'font-medium',
-            compact ? 'mt-0.5 text-[10px]' : 'mt-1 text-[11px]',
+            compact ? 'mt-0.5 text-xs' : 'mt-1 text-xs',
             isRoot ? 'text-brand-accent' : 'text-brand-muted'
           )}
         >
@@ -140,16 +140,17 @@ export const FamilyMemberNode = React.memo(function FamilyMemberNode({
           aria-expanded={isExpanded}
           aria-label={isExpanded ? t.tree.collapseBranch : t.tree.expandBranch}
           className={cn(
-            'nodrag absolute -right-3 top-1/2 z-10 inline-flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full border shadow-2xs transition-colors',
+            'nodrag absolute top-1/2 z-10 inline-flex -translate-y-1/2 items-center justify-center rounded-full border shadow-2xs transition-colors',
+            compact ? '-right-4 h-10 w-10' : '-right-3 h-7 w-7',
             isRoot
               ? 'border-brand-accent bg-brand-primary text-brand-surface hover:bg-brand-accent'
               : 'border-brand-border bg-brand-surface text-brand-primary hover:border-brand-accent hover:text-brand-accent'
           )}
         >
           {isExpanded ? (
-            <Minus className="h-3 w-3" aria-hidden="true" />
+            <Minus className={compact ? 'h-4 w-4' : 'h-3 w-3'} aria-hidden="true" />
           ) : (
-            <Plus className="h-3 w-3" aria-hidden="true" />
+            <Plus className={compact ? 'h-4 w-4' : 'h-3 w-3'} aria-hidden="true" />
           )}
         </button>
       )}

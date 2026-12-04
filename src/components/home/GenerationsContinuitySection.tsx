@@ -91,8 +91,8 @@ export function GenerationsContinuitySection({
                     <span
                       className={
                         stage.isCommunity
-                          ? 'rounded-sm border border-brand-accent/40 bg-brand-accent/15 px-2 py-0.5 text-[11px] font-medium text-brand-primary'
-                          : 'rounded-sm border border-brand-border bg-brand-surface px-2 py-0.5 text-[11px] font-medium text-brand-muted'
+                          ? 'rounded-sm border border-brand-accent/40 bg-brand-accent/15 px-2 py-0.5 text-xs font-medium text-brand-primary'
+                          : 'rounded-sm border border-brand-border bg-brand-surface px-2 py-0.5 text-xs font-medium text-brand-muted'
                       }
                     >
                       {stage.badge}

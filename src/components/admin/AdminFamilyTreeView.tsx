@@ -13,12 +13,12 @@ export function AdminFamilyTreeView({ currentPath }: AdminFamilyTreeViewProps) {
     <AdminShell currentPath={currentPath}>
       <div className="space-y-4">
         <header>
-          <h1 className="text-2xl font-bold text-brand-primary">{t.admin.tree.title}</h1>
+          <h1 className="text-xl font-bold text-brand-primary sm:text-2xl">{t.admin.tree.title}</h1>
           <p className="mt-1 text-sm text-brand-muted">{t.admin.tree.subtitle}</p>
         </header>
 
-        <div className="rounded-lg border border-brand-border bg-brand-surface">
-          <FamilyTreeExplorer />
+        <div className="min-w-0">
+          <FamilyTreeExplorer embedded />
         </div>
       </div>
     </AdminShell>

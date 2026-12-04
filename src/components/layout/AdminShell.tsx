@@ -30,6 +30,21 @@ export function AdminShell({ currentPath, children }: AdminShellProps) {
   const [mobileOpen, setMobileOpen] = React.useState(false);
   const [signingOut, setSigningOut] = React.useState(false);
 
+  // Close the mobile drawer with Escape and prevent the page behind it from scrolling.
+  React.useEffect(() => {
+    if (!mobileOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMobileOpen(false);
+    };
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [mobileOpen]);
+
   // Auth guard redirect
   React.useEffect(() => {
     if (!loading && !session) {
@@ -68,27 +83,32 @@ export function AdminShell({ currentPath, children }: AdminShellProps) {
     <div className="flex min-h-screen flex-col bg-brand-bg">
       {/* ─── Top bar ─────────────────────────────────────────────────────── */}
       <header className="sticky top-0 z-40 border-b border-brand-border bg-brand-surface">
-        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-3">
+        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-2 px-3 sm:gap-4 sm:px-6 lg:px-8">
+          <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             <button
               type="button"
               aria-expanded={mobileOpen}
               aria-label={mobileOpen ? t.nav.closeMenu : t.nav.openMenu}
               onClick={() => setMobileOpen((p) => !p)}
-              className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-brand-border text-brand-primary lg:hidden"
+              className="-ml-1 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md border border-brand-border text-brand-primary hover:bg-brand-bg lg:hidden"
             >
-              {mobileOpen ? <X className="h-4 w-4" aria-hidden /> : <Menu className="h-4 w-4" aria-hidden />}
+              {mobileOpen ? <X className="h-5 w-5" aria-hidden /> : <Menu className="h-5 w-5" aria-hidden />}
             </button>
-            <a href={ADMIN_ROUTES.overview} className="text-sm font-semibold text-brand-primary sm:text-base">
+            <a
+              href={ADMIN_ROUTES.overview}
+              className="min-w-0 truncate text-sm font-semibold text-brand-primary sm:text-base"
+            >
               {t.site.shortName}
             </a>
-            <span className="rounded-sm border border-brand-accent/40 bg-brand-accent/15 px-2 py-0.5 text-xs font-medium text-brand-primary">
+            <span className="hidden shrink-0 rounded-sm border border-brand-accent/40 bg-brand-accent/15 px-2 py-0.5 text-xs font-medium text-brand-primary sm:inline-flex">
               {t.admin.portalLabel}
             </span>
           </div>
 
-          <div className="flex items-center gap-3">
-            <LanguageSwitch />
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
+            <div className="hidden sm:block">
+              <LanguageSwitch />
+            </div>
 
             {adminProfile && (
               <span className="hidden text-xs font-medium text-brand-muted sm:flex sm:items-center sm:gap-1.5">
@@ -101,7 +121,7 @@ export function AdminShell({ currentPath, children }: AdminShellProps) {
 
             <a
               href={PUBLIC_ROUTES.home}
-              className="hidden items-center gap-1.5 rounded-md border border-brand-border px-2.5 py-1.5 text-xs font-medium text-brand-muted hover:bg-brand-bg hover:text-brand-primary sm:inline-flex"
+              className="hidden min-h-9 items-center gap-1.5 rounded-md border border-brand-border px-2.5 py-1.5 text-xs font-medium text-brand-muted hover:bg-brand-bg hover:text-brand-primary sm:inline-flex"
             >
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden />
               {t.nav.publicSite}
@@ -111,19 +131,20 @@ export function AdminShell({ currentPath, children }: AdminShellProps) {
               type="button"
               onClick={handleSignOut}
               disabled={signingOut}
-              className="inline-flex items-center gap-1.5 rounded-md border border-brand-border px-2.5 py-1.5 text-xs font-medium text-brand-muted hover:bg-brand-bg hover:text-brand-primary disabled:opacity-50"
+              aria-label={t.admin.logout}
+              className="inline-flex h-11 w-11 items-center justify-center rounded-md border border-brand-border text-brand-muted hover:bg-brand-bg hover:text-brand-primary disabled:opacity-50 sm:h-auto sm:w-auto sm:gap-1.5 sm:px-2.5 sm:py-1.5"
             >
-              <LogOut className="h-3.5 w-3.5" aria-hidden />
+              <LogOut className="h-4 w-4 sm:h-3.5 sm:w-3.5" aria-hidden />
               <span className="hidden sm:block">{t.admin.logout}</span>
             </button>
           </div>
         </div>
       </header>
 
-      <div className="mx-auto flex w-full max-w-7xl flex-1 gap-6 px-4 py-6 sm:px-6 lg:px-8">
+      <div className="mx-auto flex w-full max-w-7xl flex-1 gap-6 px-3 py-4 sm:px-6 sm:py-6 lg:px-8">
         {/* ─── Desktop Sidebar ───────────────────────────────────────────── */}
         <aside className="hidden w-56 shrink-0 lg:block">
-          <nav aria-label="Administrative navigation" className="sticky top-20 space-y-0.5">
+          <nav aria-label="Administrative navigation" className="sticky top-[4.5rem] space-y-0.5">
             {navItems.map((item) => {
               const Icon = item.icon;
               const active = isActive(item.href);
@@ -154,9 +175,26 @@ export function AdminShell({ currentPath, children }: AdminShellProps) {
             onClick={() => setMobileOpen(false)}
           >
             <aside
-              className="h-full w-64 border-r border-brand-border bg-brand-surface p-4"
+              role="dialog"
+              aria-modal="true"
+              aria-label={t.admin.portalLabel}
+              className="h-full w-[min(18rem,calc(100vw-3rem))] overflow-y-auto border-r border-brand-border bg-brand-surface p-4"
               onClick={(e) => e.stopPropagation()}
             >
+              <div className="mb-3 flex items-center justify-between gap-2">
+                <span className="text-sm font-semibold text-brand-primary">
+                  {t.admin.portalLabel}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setMobileOpen(false)}
+                  aria-label={t.nav.closeMenu}
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-md border border-brand-border text-brand-primary hover:bg-brand-bg"
+                >
+                  <X className="h-5 w-5" aria-hidden />
+                </button>
+              </div>
+
               <nav aria-label="Mobile administrative navigation" className="space-y-0.5">
                 {navItems.map((item) => {
                   const Icon = item.icon;
@@ -168,7 +206,7 @@ export function AdminShell({ currentPath, children }: AdminShellProps) {
                       aria-current={active ? 'page' : undefined}
                       onClick={() => setMobileOpen(false)}
                       className={cn(
-                        'flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium',
+                        'flex min-h-11 items-center gap-2.5 rounded-md px-3 py-2.5 text-sm font-medium',
                         active
                           ? 'bg-brand-primary text-brand-surface'
                           : 'text-brand-muted hover:bg-brand-bg hover:text-brand-primary'
@@ -181,18 +219,22 @@ export function AdminShell({ currentPath, children }: AdminShellProps) {
                 })}
                 <a
                   href={PUBLIC_ROUTES.home}
-                  className="mt-4 flex items-center gap-2 rounded-md border border-brand-border px-3 py-2 text-xs font-medium text-brand-muted"
+                  className="mt-4 flex min-h-11 items-center gap-2 rounded-md border border-brand-border px-3 py-2.5 text-sm font-medium text-brand-muted"
                 >
                   <ArrowLeft className="h-3.5 w-3.5" aria-hidden />
                   {t.nav.publicSite}
                 </a>
               </nav>
+
+              <div className="mt-4 border-t border-brand-border pt-4">
+                <LanguageSwitch />
+              </div>
             </aside>
           </div>
         )}
 
         {/* ─── Main content ──────────────────────────────────────────────── */}
-        <main id="main-content" className="min-w-0 flex-1 space-y-6">
+        <main id="main-content" className="min-w-0 flex-1 space-y-4 sm:space-y-6">
           {showAuthSkeleton ? <ShellAuthSkeleton /> : children}
         </main>
       </div>
