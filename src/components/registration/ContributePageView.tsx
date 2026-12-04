@@ -7,7 +7,9 @@ import {
   useLanguage,
 } from '@/hooks/use-language';
 import { isSupabaseConfigured } from '@/lib/config/env';
+import { optimizePortraitImage } from '@/lib/utils/image-upload';
 import { listApprovedPersons } from '@/services/persons.service';
+import { uploadPendingRegistrationPhoto } from '@/services/storage.service';
 import { createSubmission } from '@/services/submissions.service';
 import {
   buildChildrenMap,
@@ -257,6 +259,22 @@ export function ContributePageView({
         throw new Error(t.contribute.submitErrorFallback);
       }
 
+      // Upload optional member photographs into the private pending-member-photos bucket
+      const pendingPhotoPaths: Array<string | null> = [];
+      for (const member of members) {
+        if (!member.photoFile) {
+          pendingPhotoPaths.push(null);
+          continue;
+        }
+        try {
+          const optimized = await optimizePortraitImage(member.photoFile);
+          const uploaded = await uploadPendingRegistrationPhoto(optimized);
+          pendingPhotoPaths.push(uploaded.path);
+        } catch {
+          throw new Error(t.contribute.photoUploadError);
+        }
+      }
+
       const submission = await createSubmission({
         submitterName: applicant.fullName.trim(),
         submitterNameNe: applicant.fullNameNe.trim() || null,
@@ -280,6 +298,7 @@ export function ContributePageView({
               : member.livingStatus === 'deceased'
               ? false
               : null,
+          pendingPhotoPath: pendingPhotoPaths[index] ?? null,
           contactEmail:
             index === members.length - 1 ? contact.email.trim() || null : null,
           contactPhone:
@@ -295,6 +314,11 @@ export function ContributePageView({
   };
 
   const handleReset = () => {
+    for (const member of members) {
+      if (member.photoPreviewUrl) {
+        URL.revokeObjectURL(member.photoPreviewUrl);
+      }
+    }
     setCurrentStep(1);
     setMaxCompletedStep(0);
     setSelectedBranchIndex(null);

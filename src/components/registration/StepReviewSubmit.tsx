@@ -116,29 +116,38 @@ export function StepReviewSubmit({
             return (
               <li
                 key={member.clientId}
-                className="flex flex-wrap items-center justify-between gap-2 py-3.5 first:pt-0 last:pb-0"
+                className="flex flex-wrap items-center justify-between gap-2.5 py-3.5 first:pt-0 last:pb-0"
               >
-                <div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-base font-semibold text-brand-primary">
-                      {member.fullName.trim()}
-                    </span>
-                    {member.fullNameNe.trim() && (
-                      <span className="text-base text-brand-muted">
-                        ({member.fullNameNe.trim()})
+                <div className="flex items-center gap-3">
+                  {member.photoPreviewUrl && (
+                    <img
+                      src={member.photoPreviewUrl}
+                      alt={member.fullName.trim()}
+                      className="h-11 w-11 shrink-0 rounded-md border border-brand-border object-cover object-top"
+                    />
+                  )}
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-base font-semibold text-brand-primary">
+                        {member.fullName.trim()}
                       </span>
-                    )}
-                    {isApplicant && (
-                      <span className="rounded-sm border border-brand-accent/40 bg-brand-accent/10 px-2 py-0.5 text-xs font-semibold text-brand-primary">
-                        {t.contribute.applicantBadge}
-                      </span>
-                    )}
+                      {member.fullNameNe.trim() && (
+                        <span className="text-base text-brand-muted">
+                          ({member.fullNameNe.trim()})
+                        </span>
+                      )}
+                      {isApplicant && (
+                        <span className="rounded-sm border border-brand-accent/40 bg-brand-accent/10 px-2 py-0.5 text-xs font-semibold text-brand-primary">
+                          {t.contribute.applicantBadge}
+                        </span>
+                      )}
+                    </div>
+                    <p className="mt-0.5 text-sm text-brand-muted">
+                      {formatGenerationHeader(member.generationNo, language)} ·{' '}
+                      {t.contribute.childOfPrefix} {parentName}
+                      {member.birthDate.trim() ? ` · ${member.birthDate.trim()}` : ''}
+                    </p>
                   </div>
-                  <p className="mt-0.5 text-sm text-brand-muted">
-                    {formatGenerationHeader(member.generationNo, language)} ·{' '}
-                    {t.contribute.childOfPrefix} {parentName}
-                    {member.birthDate.trim() ? ` · ${member.birthDate.trim()}` : ''}
-                  </p>
                 </div>
 
                 <span className="text-sm text-brand-muted">

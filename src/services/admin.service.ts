@@ -20,6 +20,8 @@ import type { ApprovalStatus, Database, SubmissionStatus } from '@/types/databas
 import {
   createPrivateAssetSignedUrl,
   getPublicPhotoUrl,
+  promotePendingPhotoToPublic,
+  removeAsset,
   uploadAsset,
 } from '@/services/storage.service';
 
@@ -280,11 +282,29 @@ export async function approveSubmission(
   id: string,
   notes?: string
 ): Promise<{ data: Record<string, unknown> | null; error: string | null }> {
-  const { data, error } = await getSupabaseClient().rpc('approve_submission', {
+  const supabase = getSupabaseClient();
+  const { data: pendingMembers } = await supabase
+    .from('submission_members')
+    .select('pending_photo_path')
+    .eq('submission_id', id)
+    .not('pending_photo_path', 'is', null);
+
+  const { data, error } = await supabase.rpc('approve_submission', {
     p_submission_id: id,
     p_reviewer_notes: notes,
   });
   if (error) return { data: null, error: error.message };
+
+  const pendingPaths = (pendingMembers ?? [])
+    .map((m) => m.pending_photo_path)
+    .filter((p): p is string => Boolean(p && p.trim()));
+
+  if (pendingPaths.length > 0) {
+    await Promise.allSettled(
+      pendingPaths.map((path) => promotePendingPhotoToPublic(path))
+    );
+  }
+
   return { data: data as Record<string, unknown>, error: null };
 }
 
@@ -482,6 +502,22 @@ export async function uploadApprovedMemberPhoto(
     return {
       path: null,
       error: error instanceof Error ? error.message : 'Failed to upload photograph.',
+    };
+  }
+}
+
+export async function removeApprovedMemberPhoto(
+  objectPath: string
+): Promise<{ error: string | null }> {
+  if (!objectPath || objectPath.startsWith('/') || objectPath.startsWith('http')) {
+    return { error: null };
+  }
+  try {
+    await removeAsset('publicPhotos', objectPath);
+    return { error: null };
+  } catch (error) {
+    return {
+      error: error instanceof Error ? error.message : 'Failed to remove photograph.',
     };
   }
 }

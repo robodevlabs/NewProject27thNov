@@ -1,9 +1,28 @@
 import * as React from 'react';
-import { CheckCircle2 } from 'lucide-react';
+import {
+  CheckCircle2,
+  Image as ImageIcon,
+  Loader2,
+  Trash2,
+  Upload,
+  X,
+} from 'lucide-react';
 import { ADMIN_ROUTES } from '@/constants/routes';
 import { useLanguage } from '@/hooks/use-language';
 import { AdminShell } from '@/components/layout/AdminShell';
-import { getPersonById, updatePersonAdmin, type PersonDetail } from '@/services/admin.service';
+import {
+  getApprovedPhotoUrl,
+  getPersonById,
+  removeApprovedMemberPhoto,
+  updatePersonAdmin,
+  uploadApprovedMemberPhoto,
+  type PersonDetail,
+} from '@/services/admin.service';
+import { getApprovedPhotoSrc, getPersonInitials } from '@/lib/genealogy/person-helpers';
+import {
+  optimizePortraitImage,
+  validateImageFile,
+} from '@/lib/utils/image-upload';
 import { DetailPageSkeleton } from '@/components/admin/AdminSkeletons';
 
 interface AdminMemberDetailViewProps {
@@ -18,6 +37,23 @@ export function AdminMemberDetailView({ currentPath }: AdminMemberDetailViewProp
   const [saving, setSaving] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const [saved, setSaved] = React.useState(false);
+
+  // Photo management state
+  const fileInputRef = React.useRef<HTMLInputElement | null>(null);
+  const [pendingPhotoFile, setPendingPhotoFile] = React.useState<File | null>(null);
+  const [pendingPreviewUrl, setPendingPreviewUrl] = React.useState<string | null>(null);
+  const [photoBusy, setPhotoBusy] = React.useState<'uploading' | 'removing' | null>(null);
+  const [photoError, setPhotoError] = React.useState<string | null>(null);
+  const [photoSuccess, setPhotoSuccess] = React.useState<string | null>(null);
+  const [confirmingRemovePhoto, setConfirmingRemovePhoto] = React.useState(false);
+
+  React.useEffect(() => {
+    return () => {
+      if (pendingPreviewUrl) {
+        URL.revokeObjectURL(pendingPreviewUrl);
+      }
+    };
+  }, [pendingPreviewUrl]);
 
   // Public fields
   const [fullName, setFullName] = React.useState('');
@@ -109,6 +145,127 @@ export function AdminMemberDetailView({ currentPath }: AdminMemberDetailViewProp
     setSaved(true);
   };
 
+  const clearPendingPreview = () => {
+    if (pendingPreviewUrl) {
+      URL.revokeObjectURL(pendingPreviewUrl);
+    }
+    setPendingPhotoFile(null);
+    setPendingPreviewUrl(null);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
+  };
+
+  const handleSelectPhoto = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setPhotoError(null);
+    setPhotoSuccess(null);
+    setConfirmingRemovePhoto(false);
+
+    const validationError = validateImageFile(file, {
+      invalidType: t.contribute.photoInvalidType,
+      fileTooLarge: t.contribute.photoTooLarge,
+    });
+    if (validationError) {
+      setPhotoError(validationError);
+      if (fileInputRef.current) fileInputRef.current.value = '';
+      return;
+    }
+
+    if (pendingPreviewUrl) {
+      URL.revokeObjectURL(pendingPreviewUrl);
+    }
+    setPendingPhotoFile(file);
+    setPendingPreviewUrl(URL.createObjectURL(file));
+  };
+
+  const handleConfirmPhotoUpload = async () => {
+    if (!detail || !pendingPhotoFile || photoBusy) return;
+
+    setPhotoBusy('uploading');
+    setPhotoError(null);
+    setPhotoSuccess(null);
+
+    const oldPhotoPath = detail.photo_path;
+
+    try {
+      const optimized = await optimizePortraitImage(pendingPhotoFile);
+      const { path: newPath, error: uploadErr } = await uploadApprovedMemberPhoto(optimized);
+      if (uploadErr || !newPath) {
+        setPhotoError(uploadErr ?? t.contribute.photoUploadError);
+        return;
+      }
+
+      const { data: updated, error: dbErr } = await updatePersonAdmin(
+        detail.id,
+        { photo_path: newPath },
+        {}
+      );
+
+      if (dbErr) {
+        // Clean up newly uploaded file since DB update failed
+        await removeApprovedMemberPhoto(newPath).catch(() => undefined);
+        setPhotoError(dbErr);
+        return;
+      }
+
+      // Remove previous storage object only after new upload + DB update both succeeded
+      if (oldPhotoPath && oldPhotoPath !== newPath) {
+        await removeApprovedMemberPhoto(oldPhotoPath).catch(() => undefined);
+      }
+
+      setDetail((prev) =>
+        prev ? { ...prev, ...(updated ?? {}), photo_path: newPath } : prev
+      );
+      clearPendingPreview();
+      setPhotoSuccess(t.admin.members.detail.photoUploadedSuccess);
+    } finally {
+      setPhotoBusy(null);
+    }
+  };
+
+  const handleConfirmRemovePhoto = async () => {
+    if (!detail || !detail.photo_path || photoBusy) return;
+
+    setPhotoBusy('removing');
+    setPhotoError(null);
+    setPhotoSuccess(null);
+
+    const oldPhotoPath = detail.photo_path;
+
+    try {
+      const { data: updated, error: dbErr } = await updatePersonAdmin(
+        detail.id,
+        { photo_path: null },
+        {}
+      );
+
+      if (dbErr) {
+        setPhotoError(dbErr);
+        return;
+      }
+
+      await removeApprovedMemberPhoto(oldPhotoPath).catch(() => undefined);
+
+      setDetail((prev) =>
+        prev ? { ...prev, ...(updated ?? {}), photo_path: null } : prev
+      );
+      setConfirmingRemovePhoto(false);
+      setPhotoSuccess(t.admin.members.detail.photoRemovedSuccess);
+    } finally {
+      setPhotoBusy(null);
+    }
+  };
+
+  const d = t.admin.members.detail;
+  const currentPhotoSrc = detail
+    ? getApprovedPhotoSrc(detail) ??
+      (detail.photo_path ? getApprovedPhotoUrl(detail.photo_path) : null)
+    : null;
+  const displayedPhotoSrc = pendingPreviewUrl ?? currentPhotoSrc;
+
   return (
     <AdminShell currentPath={currentPath}>
       <div className="space-y-6">
@@ -143,7 +300,149 @@ export function AdminMemberDetailView({ currentPath }: AdminMemberDetailViewProp
             {t.admin.emptyState}
           </div>
         ) : (
-          <form onSubmit={handleSave} className="space-y-6">
+          <div className="space-y-6">
+            {/* Profile Photograph Management */}
+            <section className="rounded-lg border border-brand-border bg-brand-surface p-5 sm:p-6">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="text-sm font-semibold uppercase tracking-wider text-brand-accent">
+                  {d.photoSection}
+                </h2>
+                <span className="text-xs text-brand-muted">{d.photoHint}</span>
+              </div>
+
+              {photoError && (
+                <div className="mt-3 rounded-md border border-red-200 bg-red-50 px-3.5 py-2 text-xs text-red-700">
+                  {photoError}
+                </div>
+              )}
+              {photoSuccess && (
+                <div className="mt-3 flex items-center gap-2 rounded-md border border-brand-primary/25 bg-brand-primary/10 px-3.5 py-2 text-xs font-medium text-brand-primary">
+                  <CheckCircle2 className="h-4 w-4 shrink-0" />
+                  <span>{photoSuccess}</span>
+                </div>
+              )}
+
+              <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-center">
+                <div className="h-28 w-28 shrink-0 overflow-hidden rounded-lg border border-brand-border bg-brand-bg">
+                  {displayedPhotoSrc ? (
+                    <img
+                      src={displayedPhotoSrc}
+                      alt={detail.full_name}
+                      className="h-full w-full object-cover object-top"
+                    />
+                  ) : (
+                    <div className="flex h-full w-full flex-col items-center justify-center text-center text-brand-muted">
+                      <span className="font-editorial text-2xl font-semibold text-brand-primary">
+                        {getPersonInitials(detail.full_name)}
+                      </span>
+                      <ImageIcon className="mt-1 h-4 w-4" aria-hidden="true" />
+                    </div>
+                  )}
+                </div>
+
+                <div className="flex-1 space-y-3">
+                  {!detail.photo_path && !pendingPreviewUrl && (
+                    <p className="text-xs text-brand-muted">{d.photoEmpty}</p>
+                  )}
+
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    onChange={handleSelectPhoto}
+                    disabled={photoBusy !== null}
+                    className="sr-only"
+                    id="admin-member-photo-input"
+                  />
+
+                  {pendingPreviewUrl ? (
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <button
+                        type="button"
+                        onClick={handleConfirmPhotoUpload}
+                        disabled={photoBusy !== null}
+                        className="inline-flex h-10 items-center gap-2 rounded-md bg-brand-primary px-4 text-xs font-semibold text-brand-surface hover:bg-brand-primary/90 disabled:opacity-50"
+                      >
+                        {photoBusy === 'uploading' ? (
+                          <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                        ) : (
+                          <Upload className="h-4 w-4" aria-hidden="true" />
+                        )}
+                        <span>
+                          {photoBusy === 'uploading' ? d.photoUploading : d.photoConfirmUploadBtn}
+                        </span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={clearPendingPreview}
+                        disabled={photoBusy !== null}
+                        className="inline-flex h-10 items-center gap-1.5 rounded-md border border-brand-border bg-brand-surface px-3.5 text-xs font-medium text-brand-primary hover:border-brand-accent disabled:opacity-50"
+                      >
+                        <X className="h-4 w-4" aria-hidden="true" />
+                        <span>{d.photoCancelPreviewBtn}</span>
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <label
+                        htmlFor="admin-member-photo-input"
+                        className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-md bg-brand-primary px-4 text-xs font-semibold text-brand-surface hover:bg-brand-primary/90"
+                      >
+                        <Upload className="h-4 w-4" aria-hidden="true" />
+                        <span>{detail.photo_path ? d.photoReplaceBtn : d.photoUploadBtn}</span>
+                      </label>
+
+                      {detail.photo_path && !confirmingRemovePhoto && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setPhotoError(null);
+                            setPhotoSuccess(null);
+                            setConfirmingRemovePhoto(true);
+                          }}
+                          disabled={photoBusy !== null}
+                          className="inline-flex h-10 items-center gap-1.5 rounded-md border border-red-200 bg-red-50 px-3.5 text-xs font-medium text-red-700 hover:bg-red-100 disabled:opacity-50"
+                        >
+                          <Trash2 className="h-4 w-4" aria-hidden="true" />
+                          <span>{d.photoRemoveBtn}</span>
+                        </button>
+                      )}
+                    </div>
+                  )}
+
+                  {confirmingRemovePhoto && (
+                    <div className="rounded-md border border-red-200 bg-red-50/70 p-3">
+                      <p className="text-xs font-medium text-red-800">{d.photoRemoveConfirmMsg}</p>
+                      <div className="mt-2.5 flex flex-wrap gap-2">
+                        <button
+                          type="button"
+                          onClick={handleConfirmRemovePhoto}
+                          disabled={photoBusy !== null}
+                          className="inline-flex h-9 items-center gap-1.5 rounded-md bg-red-700 px-3.5 text-xs font-semibold text-white hover:bg-red-800 disabled:opacity-50"
+                        >
+                          {photoBusy === 'removing' && (
+                            <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                          )}
+                          <span>
+                            {photoBusy === 'removing' ? d.photoRemoving : d.photoConfirmRemoveBtn}
+                          </span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setConfirmingRemovePhoto(false)}
+                          disabled={photoBusy !== null}
+                          className="inline-flex h-9 items-center rounded-md border border-brand-border bg-brand-surface px-3 text-xs font-medium text-brand-primary hover:border-brand-accent"
+                        >
+                          {d.cancelBtn}
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </section>
+
+            <form onSubmit={handleSave} className="space-y-6">
             <section className="rounded-lg border border-brand-border bg-brand-surface p-6 space-y-4">
               <h2 className="text-sm font-semibold uppercase tracking-wider text-brand-accent">
                 {t.member.personalSection}
@@ -346,6 +645,7 @@ export function AdminMemberDetailView({ currentPath }: AdminMemberDetailViewProp
               </button>
             </div>
           </form>
+          </div>
         )}
       </div>
     </AdminShell>

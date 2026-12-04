@@ -75,3 +75,63 @@ export async function createPrivateAssetSignedUrl(
 
   return data.signedUrl;
 }
+
+/**
+ * Deletes an object from a Supabase Storage bucket.
+ */
+export async function removeAsset(
+  bucketKey: StorageBucketKey,
+  objectPath: string
+): Promise<void> {
+  if (!objectPath) return;
+  const supabase = getSupabaseClient();
+  const bucket = STORAGE_BUCKETS[bucketKey];
+
+  const { error } = await supabase.storage.from(bucket).remove([objectPath]);
+  if (error) {
+    throw new Error(`Failed to remove asset from ${bucket}: ${error.message}`);
+  }
+}
+
+/**
+ * Uploads an optional registration portrait into the private pending-member-photos bucket.
+ */
+export async function uploadPendingRegistrationPhoto(file: File): Promise<UploadedAsset> {
+  const extension = file.name.split('.').pop()?.toLowerCase() || 'jpg';
+  const safeExtension = /^[a-z0-9]+$/.test(extension) ? extension : 'jpg';
+  const objectPath = `submissions/${crypto.randomUUID()}.${safeExtension}`;
+  return uploadAsset('pendingPhotos', objectPath, file);
+}
+
+/**
+ * Promotes a pending registration photo from the private pending-member-photos bucket
+ * into the public-member-photos bucket at the same object path, then cleans up the pending copy.
+ */
+export async function promotePendingPhotoToPublic(pendingPath: string): Promise<void> {
+  if (!pendingPath) return;
+  const supabase = getSupabaseClient();
+
+  const { data: blob, error: downloadError } = await supabase.storage
+    .from(STORAGE_BUCKETS.pendingPhotos)
+    .download(pendingPath);
+
+  if (downloadError || !blob) {
+    throw new Error(
+      `Failed to download pending photo: ${downloadError?.message ?? 'Unknown error'}`
+    );
+  }
+
+  const { error: uploadError } = await supabase.storage
+    .from(STORAGE_BUCKETS.publicPhotos)
+    .upload(pendingPath, blob, {
+      upsert: true,
+      contentType: blob.type || undefined,
+    });
+
+  if (uploadError) {
+    throw new Error(`Failed to publish approved photo: ${uploadError.message}`);
+  }
+
+  // Best-effort cleanup of the pending copy after public upload succeeds.
+  await supabase.storage.from(STORAGE_BUCKETS.pendingPhotos).remove([pendingPath]);
+}

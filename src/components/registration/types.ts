@@ -13,6 +13,8 @@ export interface DraftGenerationMember {
   birthDate: string;
   birthDatePrecision: BirthDatePrecision;
   livingStatus: LivingStatus;
+  photoFile?: File | null;
+  photoPreviewUrl?: string | null;
 }
 
 export interface ApplicantContact {
